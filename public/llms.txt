@@ -1,0 +1,20 @@
+# selfexplain.com
+
+> A site for learning with Richard Feynman’s method. You explain. The AI is the student. It does not explain for you.
+
+selfexplain.com is named for **self-explanation**, the name used in learning-science studies for the same act Feynman used: explain an idea in plain words. If you cannot, you do not yet understand it.
+
+The AI never writes the explanation. It asks, finds holes (jargon, missing “why”, skipped steps), and scores you honestly.
+
+## Pages
+
+- [Home](https://www.selfexplain.com/): paste a text and walk F-E-Y-N-M-A-N
+- [About](https://www.selfexplain.com/about): why the name, Feynman, the seven steps, how the AI is used
+- [Full summary](https://www.selfexplain.com/llms-full.txt): longer notes for agents
+
+## Optional
+
+- [Sitemap](https://www.selfexplain.com/sitemap.xml)
+- [robots.txt](https://www.selfexplain.com/robots.txt)
+
+Cite the About page for what the method is. Cite the home page for the product.

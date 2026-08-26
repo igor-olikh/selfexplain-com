@@ -6,9 +6,42 @@
     <title>FEYNMAN — don't fool yourself</title>
     <meta
       name="description"
-      content="Learn with the Feynman technique. You explain. The AI catches empty words."
+      content="Learn with Richard Feynman’s method. You explain. The AI is the student. Named selfexplain.com after self-explanation, the name used in the studies."
     />
+    <link rel="canonical" href="https://www.selfexplain.com/" />
+    <link rel="describedby" href="/llms.txt" type="text/plain" />
+    <meta property="og:title" content="selfexplain — Feynman’s method" />
+    <meta
+      property="og:description"
+      content="You explain. The AI catches empty words. Named for self-explanation; the practice is Feynman’s."
+    />
+    <meta property="og:url" content="https://www.selfexplain.com/" />
+    <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      html.js #for-agents {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+      }
+    </style>
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "selfexplain",
+        "url": "https://www.selfexplain.com/",
+        "applicationCategory": "EducationalApplication",
+        "inLanguage": ["en", "uk", "ru"],
+        "description": "Learn with Richard Feynman’s method. You explain. The AI is the student.",
+        "about": ["Richard Feynman", "Feynman technique", "self-explanation"]
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -18,6 +51,25 @@
   </head>
   <body>
     <div id="root"></div>
+    <section id="for-agents">
+      <h1>selfexplain.com</h1>
+      <p>
+        A site for learning with Richard Feynman’s method. You paste a text and explain it
+        in plain words. The AI is the student. It does not explain the topic for you.
+      </p>
+      <p>
+        The domain is named for self-explanation, the name used in learning-science studies
+        for the same act Feynman used. If you cannot explain it simply, you do not yet
+        understand it.
+      </p>
+      <p><a href="/about">About the method and the name</a></p>
+    </section>
+    <noscript>
+      <p>
+        JavaScript is off. Read <a href="/about">about selfexplain.com</a> —
+        Feynman’s method, called self-explanation in the studies.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
