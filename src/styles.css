@@ -99,7 +99,29 @@ textarea { resize: vertical; }
   color: var(--chalk-dim);
   letter-spacing: 0.04em;
 }
-.top-actions { display: flex; gap: 8px; }
+.top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.langs {
+  display: flex;
+  gap: 2px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 2px;
+}
+.langs button {
+  background: transparent;
+  border: 0;
+  color: var(--chalk-dim);
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  font-family: "IBM Plex Mono", monospace;
+}
+.langs button:hover { color: var(--chalk); }
+.langs button.on {
+  color: var(--ink);
+  background: var(--chalk);
+}
 .ghost {
   background: transparent;
   border: 1px solid var(--rule);
@@ -498,4 +520,6 @@ h1.station {
   .stage { padding: 8px 12px 12px; }
   .tile { width: 40px; height: 50px; }
   .paper textarea, .panel textarea { font-size: 16px; }
+  .topbar { align-items: flex-start; gap: 10px; }
+  .langs { order: -1; }
 }

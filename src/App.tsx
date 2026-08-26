@@ -2,11 +2,19 @@ import { useEffect, useMemo, useState } from "react";
 import { DEMO } from "./demo";
 import { step, status as apiStatus, testKey } from "./api";
 import {
+  LANGS,
+  LANG_LOCALE,
+  t,
+  type Lang,
+} from "./i18n";
+import {
   addPage,
   getBook,
   getKey,
+  getLang,
   getModel,
   setKey,
+  setLang as saveLang,
   setModel,
 } from "./storage";
 import {
@@ -23,21 +31,24 @@ import {
 
 type Screen = "home" | "run" | "book" | "read";
 
-const KIND: Record<string, string> = {
-  jargon: "умное слово без смысла",
-  skipped_why: "нет «почему»",
-  missing_step: "пропущен шаг",
-  contradiction: "не сходится с текстом",
-  vague: "туман",
-  circular: "круг: сказал то же другими словами",
-  incomplete: "не договорил",
-};
-
 function countWords(s: string) {
   return s.trim().split(/\s+/).filter(Boolean).length;
 }
 
+function kindLabel(lang: Lang, kind: string) {
+  const key = `kind.${kind}`;
+  const label = t(lang, key);
+  return label === key ? kind : label;
+}
+
+function quizLabel(lang: Lang, kind: string) {
+  const key = `quiz.${kind}`;
+  const label = t(lang, key);
+  return label === key ? kind : label;
+}
+
 export function App() {
+  const [lang, setLangState] = useState<Lang>(getLang);
   const [screen, setScreen] = useState<Screen>("home");
   const [source, setSource] = useState("");
   const [stepI, setStepI] = useState(0);
@@ -78,12 +89,28 @@ export function App() {
   const [reading, setReading] = useState<Page | null>(null);
 
   const current = STEPS[stepI];
+  const stepTitle = t(lang, `steps.${current.key}.title`);
+  const stepHint = t(lang, `steps.${current.key}.hint`);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = t(lang, "meta.title");
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", t(lang, "meta.description"));
+  }, [lang]);
 
   useEffect(() => {
     apiStatus()
       .then((s) => setEnvKey(Boolean(s.envKey)))
       .catch(() => {});
   }, []);
+
+  function setLang(next: Lang) {
+    saveLang(next);
+    setLangState(next);
+    setErr("");
+    setKeyOk("");
+  }
 
   function resetRun() {
     setStepI(0);
@@ -115,8 +142,7 @@ export function App() {
     try {
       return (await step(name, payload)) as T;
     } catch (e) {
-      const m = e instanceof Error ? e.message : "Ошибка";
-      setErr(m);
+      setErr(e instanceof Error ? e.message : t(lang, "err.generic"));
       throw e;
     } finally {
       setBusy(false);
@@ -125,12 +151,12 @@ export function App() {
 
   async function start() {
     if (countWords(source) < 40) {
-      setErr("Мало текста. Вставь хотя бы страницу мысли, не одно предложение.");
+      setErr(t(lang, "err.short"));
       return;
     }
     if (!getKey() && !envKey) {
       setSettings(true);
-      setErr("Сначала ключ OpenRouter.");
+      setErr(t(lang, "err.needKey"));
       return;
     }
     resetRun();
@@ -156,7 +182,7 @@ export function App() {
 
   async function goYoung() {
     if (countWords(explanation) < 40) {
-      setErr("Напиши объяснение своими словами. Короткий абзац — это ещё не мысль.");
+      setErr(t(lang, "err.explainShort"));
       return;
     }
     try {
@@ -229,7 +255,7 @@ export function App() {
 
   async function testAnalogy() {
     if (countWords(analogy) < 12) {
-      setErr("Аналогия — это сравнение. Одно предложение минимум.");
+      setErr(t(lang, "err.analogyShort"));
       return;
     }
     try {
@@ -257,7 +283,7 @@ export function App() {
 
   async function makeQuiz() {
     if (countWords(finalText) < 30) {
-      setErr("Сначала напиши чистое объяснение заново. Без книги.");
+      setErr(t(lang, "err.finalShort"));
       return;
     }
     try {
@@ -312,11 +338,11 @@ export function App() {
     setBusy(true);
     try {
       await testKey(keyDraft, modelDraft);
-      setKeyOk("Ключ принят.");
+      setKeyOk(t(lang, "settings.ok"));
       setEnvKey(true);
     } catch (e) {
       setKeyOk("");
-      setErr(e instanceof Error ? e.message : "Ключ не подошёл");
+      setErr(e instanceof Error ? e.message : t(lang, "err.BAD_KEY"));
     } finally {
       setBusy(false);
     }
@@ -345,19 +371,30 @@ export function App() {
             }}
           >
             <strong>FEYNMAN</strong>
-            <span>не обманывай себя</span>
+            <span>{t(lang, "brand.tag")}</span>
           </button>
           <div className="top-actions">
+            <div className="langs" role="group" aria-label="Language">
+              {LANGS.map((l) => (
+                <button
+                  key={l.id}
+                  className={l.id === lang ? "on" : ""}
+                  onClick={() => setLang(l.id)}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
             <button className="ghost" onClick={() => setScreen("book")}>
-              Тетрадь
+              {t(lang, "nav.book")}
             </button>
             <button className="ghost" onClick={() => setAbout(true)}>
-              Зачем
+              {t(lang, "nav.why")}
             </button>
             <button className="ghost" onClick={() => setSettings(true)}>
-              Ключ
+              {t(lang, "nav.key")}
             </button>
-            {busy && <span className="hint" style={{ margin: 0 }}>думает…</span>}
+            {busy && <span className="hint" style={{ margin: 0 }}>{t(lang, "nav.thinking")}</span>}
           </div>
         </header>
 
@@ -370,44 +407,40 @@ export function App() {
                 <h1 className="word">
                   FEYN<i>MAN</i>
                 </h1>
-                <p className="lede">Если не можешь объяснить просто — ты ещё не понял.</p>
-                <p className="sub">
-                  Вставь текст. Дальше ты учишь, ИИ — ученик. Он не расскажет тему за тебя.
-                  Он ловит жаргон, дыры и ложь самому себе. Семь букв — семь шагов. Это не
-                  чат.
-                </p>
+                <p className="lede">{t(lang, "home.lede")}</p>
+                <p className="sub">{t(lang, "home.sub")}</p>
                 <div className="letters-legend">
                   {STEPS.map((s, i) => (
                     <small key={i}>
-                      {s.letter} {s.title}
+                      {s.letter} {t(lang, `steps.${s.key}.title`)}
                     </small>
                   ))}
                 </div>
               </div>
               <div className="paste">
-                <h2>Текст, который хочешь понять</h2>
-                <p>Статья, конспект, глава. Лучше один механизм, не целая книга.</p>
+                <h2>{t(lang, "home.pasteTitle")}</h2>
+                <p>{t(lang, "home.pasteHint")}</p>
                 <textarea
                   value={source}
                   onChange={(e) => setSource(e.target.value)}
-                  placeholder="Вставь сюда…"
+                  placeholder={t(lang, "home.pastePh")}
                 />
                 <div className="row">
                   <button className="primary" onClick={start} disabled={busy}>
-                    Начать
+                    {t(lang, "home.start")}
                   </button>
                   <button
                     className="secondary"
                     onClick={() => {
-                      setSource(DEMO);
+                      setSource(DEMO[lang]);
                     }}
                   >
-                    Пример: сложный процент
+                    {t(lang, "home.demo")}
                   </button>
                 </div>
                 <div className="meta">
-                  <span>{countWords(source)} слов</span>
-                  <span>{getKey() || envKey ? "ключ есть" : "ключа нет"}</span>
+                  <span>{t(lang, "home.words", { n: countWords(source) })}</span>
+                  <span>{getKey() || envKey ? t(lang, "home.hasKey") : t(lang, "home.noKey")}</span>
                 </div>
               </div>
             </div>
@@ -415,10 +448,10 @@ export function App() {
 
           {screen === "book" && (
             <div>
-              <p className="kicker">NOTEBOOK</p>
-              <h1 className="station">Тетрадь вещей, которые ты понял</h1>
-              <p className="hint">Сюда падают финальные объяснения. Если пусто — ещё ничего не добил до конца.</p>
-              {book.length === 0 && <p className="hint">Пусто.</p>}
+              <p className="kicker">{t(lang, "book.kicker")}</p>
+              <h1 className="station">{t(lang, "book.title")}</h1>
+              <p className="hint">{t(lang, "book.hint")}</p>
+              {book.length === 0 && <p className="hint">{t(lang, "book.empty")}</p>}
               <div className="book">
                 {book.map((p) => (
                   <button
@@ -431,7 +464,8 @@ export function App() {
                   >
                     <b>{p.concept}</b>
                     <small>
-                      {new Date(p.at).toLocaleString("ru")} · {p.score}/10
+                      {new Date(p.at).toLocaleString(LANG_LOCALE[lang])} ·{" "}
+                      {t(lang, "book.score", { score: p.score })}
                     </small>
                     <p>{p.final}</p>
                   </button>
@@ -442,10 +476,11 @@ export function App() {
 
           {screen === "read" && reading && (
             <div>
-              <p className="kicker">PAGE</p>
+              <p className="kicker">{t(lang, "read.kicker")}</p>
               <h1 className="station">{reading.concept}</h1>
               <p className="hint">
-                {new Date(reading.at).toLocaleString("ru")} · оценка {reading.score}/10
+                {new Date(reading.at).toLocaleString(LANG_LOCALE[lang])} ·{" "}
+                {t(lang, "read.score", { score: reading.score })}
               </p>
               <div className="paper">
                 <p style={{ fontFamily: "Fraunces, serif", fontSize: 18, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>
@@ -454,7 +489,7 @@ export function App() {
               </div>
               <div className="row" style={{ marginTop: 12 }}>
                 <button className="ghost" onClick={() => setScreen("book")}>
-                  Назад
+                  {t(lang, "read.back")}
                 </button>
               </div>
             </div>
@@ -464,19 +499,18 @@ export function App() {
             <div className={`work ${current.key === "young" || current.key === "material" ? "split" : ""}`}>
               <section>
                 <p className="kicker">
-                  {current.letter} — {current.hint}
+                  {current.letter} — {stepHint}
                 </p>
-                <h1 className="station">{current.title}</h1>
+                <h1 className="station">{stepTitle}</h1>
 
                 {current.key === "focus" && (
                   <>
-                    <p className="hint">
-                      Нельзя «пройти Фейнманом» целую главу. Выбери одну идею. Если текст широкий — это
-                      предупреждение, не приговор.
-                    </p>
+                    <p className="hint">{t(lang, "focus.hint")}</p>
                     {tooBroad && warning && <p className="warn">{warning}</p>}
                     <div className="concepts">
-                      {busy && concepts.length === 0 && <p className="hint">Режу текст на идеи…</p>}
+                      {busy && concepts.length === 0 && (
+                        <p className="hint">{t(lang, "focus.cutting")}</p>
+                      )}
                       {concepts.map((c) => (
                         <button key={c.id} className="card" onClick={() => pickConcept(c)}>
                           <b>{c.name}</b>
@@ -489,24 +523,21 @@ export function App() {
 
                 {current.key === "explain" && (
                   <>
-                    <p className="hint">
-                      Текст спрятан. Объясни «{concept?.name}» так, будто рядом умный 12-летний. Что
-                      это. Почему так. Без слов, которые сам не можешь открыть.
-                    </p>
+                    <p className="hint">{t(lang, "explain.hint", { name: concept?.name || "" })}</p>
                     <div className="paper">
                       <textarea
                         value={explanation}
                         onChange={(e) => setExplanation(e.target.value)}
-                        placeholder="Это когда… Потому что…"
+                        placeholder={t(lang, "explain.ph")}
                       />
                       <div className="meta">
-                        <span>{countWords(explanation)} слов</span>
-                        <span>не подглядывай</span>
+                        <span>{t(lang, "home.words", { n: countWords(explanation) })}</span>
+                        <span>{t(lang, "explain.dontPeek")}</span>
                       </div>
                     </div>
                     <div className="row">
                       <button className="primary" onClick={goYoung} disabled={busy}>
-                        Учить ученика
+                        {t(lang, "explain.next")}
                       </button>
                     </div>
                   </>
@@ -514,15 +545,12 @@ export function App() {
 
                 {current.key === "young" && (
                   <>
-                    <p className="hint">
-                      Он не знает тему. Если ты сказал «капитализация» и не объяснил — он спросит, что
-                      это. Отвечай. Минимум три круга.
-                    </p>
+                    <p className="hint">{t(lang, "young.hint")}</p>
                     <div className="chat">
-                      {qa.map((t, i) => (
+                      {qa.map((turn, i) => (
                         <div key={i}>
-                          <div className="bubble kid">— {t.q}</div>
-                          <div className="bubble you">{t.a}</div>
+                          <div className="bubble kid">— {turn.q}</div>
+                          <div className="bubble you">{turn.a}</div>
                         </div>
                       ))}
                       {pendingQ && <div className="bubble kid">— {pendingQ}</div>}
@@ -531,7 +559,7 @@ export function App() {
                       <textarea
                         value={answer}
                         onChange={(e) => setAnswer(e.target.value)}
-                        placeholder="Ответь ученику…"
+                        placeholder={t(lang, "young.ph")}
                         style={{ minHeight: 90 }}
                         onKeyDown={(e) => {
                           if ((e.metaKey || e.ctrlKey) && e.key === "Enter") sendAnswer();
@@ -540,41 +568,39 @@ export function App() {
                     </div>
                     <div className="row">
                       <button className="primary" onClick={sendAnswer} disabled={busy}>
-                        Ответить
+                        {t(lang, "young.reply")}
                       </button>
                       <button
                         className="ghost"
                         onClick={goGaps}
                         disabled={busy || qa.length < 3}
                       >
-                        Хватит вопросов — ищи дыры
+                        {t(lang, "young.enough")}
                       </button>
                     </div>
                     {qa.length < 3 && (
-                      <p className="hint">Ещё {3 - qa.length} ответа, потом можно дальше.</p>
+                      <p className="hint">{t(lang, "young.more", { n: 3 - qa.length })}</p>
                     )}
                   </>
                 )}
 
                 {current.key === "gaps" && (
                   <>
-                    <p className="hint">
-                      Дыра — место, где ты запнулся, спрятался за словом или перескочил «почему».
-                    </p>
+                    <p className="hint">{t(lang, "gaps.hint")}</p>
                     {gapSummary && <p className={solid ? "okmsg" : "warn"}>{gapSummary}</p>}
                     <div className="holes">
                       {holes.map((h) => (
                         <div className="hole" key={h.id}>
-                          <b>{KIND[h.kind] || h.kind}</b>
+                          <b>{kindLabel(lang, h.kind)}</b>
                           <q>«{h.quote}»</q>
                           <p>{h.why}</p>
-                          <p>Искать в тексте: {h.look_for}</p>
+                          <p>{t(lang, "gaps.look", { text: h.look_for })}</p>
                         </div>
                       ))}
                     </div>
                     <div className="row">
                       <button className="primary" onClick={goMaterial} disabled={busy}>
-                        Открыть текст на дырах
+                        {t(lang, "gaps.next")}
                       </button>
                     </div>
                   </>
@@ -582,15 +608,12 @@ export function App() {
 
                 {current.key === "material" && (
                   <>
-                    <p className="hint">
-                      Не перечитывай всё. Только куски, которые закрывают дыры. Потом своими словами —
-                      что теперь ясно.
-                    </p>
+                    <p className="hint">{t(lang, "material.hint")}</p>
                     <div className="paper" style={{ minHeight: 180 }}>
                       <textarea
                         value={materialNotes}
                         onChange={(e) => setMaterialNotes(e.target.value)}
-                        placeholder="Теперь я вижу, что…"
+                        placeholder={t(lang, "material.ph")}
                       />
                     </div>
                     <div className="row">
@@ -599,7 +622,7 @@ export function App() {
                         onClick={goAnalogy}
                         disabled={busy || countWords(materialNotes) < 15}
                       >
-                        К аналогии
+                        {t(lang, "material.next")}
                       </button>
                     </div>
                   </>
@@ -607,44 +630,37 @@ export function App() {
 
                 {current.key === "analogy" && (
                   <>
-                    <p className="hint">
-                      Сравни идею с чем-то из жизни. Не красиво — точно. ИИ не придумает за тебя. Он
-                      скажет, где сравнение врёт.
-                    </p>
+                    <p className="hint">{t(lang, "analogy.hint")}</p>
                     <div className="paper" style={{ minHeight: 140 }}>
                       <textarea
                         value={analogy}
                         onChange={(e) => setAnalogy(e.target.value)}
-                        placeholder="Это как…"
+                        placeholder={t(lang, "analogy.ph")}
                         style={{ minHeight: 120 }}
                       />
                     </div>
                     <div className="row">
                       <button className="primary" onClick={testAnalogy} disabled={busy}>
-                        Проверить образ
+                        {t(lang, "analogy.test")}
                       </button>
-                      <button
-                        className="ghost"
-                        onClick={goNail}
-                        disabled={!analogyFb}
-                      >
-                        Финальное объяснение
+                      <button className="ghost" onClick={goNail} disabled={!analogyFb}>
+                        {t(lang, "analogy.next")}
                       </button>
                     </div>
                     {analogyFb && (
                       <div className="holes" style={{ marginTop: 12 }}>
                         {analogyFb.maps?.map((m, i) => (
                           <p key={`m${i}`} className="okmsg">
-                            Сходится: {m}
+                            {t(lang, "analogy.maps", { text: m })}
                           </p>
                         ))}
                         {analogyFb.breaks?.map((m, i) => (
                           <p key={`b${i}`} className="warn">
-                            Ломается: {m}
+                            {t(lang, "analogy.breaks", { text: m })}
                           </p>
                         ))}
                         {analogyFb.question && (
-                          <p className="hint">Вопрос: {analogyFb.question}</p>
+                          <p className="hint">{t(lang, "analogy.q", { text: analogyFb.question })}</p>
                         )}
                       </div>
                     )}
@@ -655,31 +671,28 @@ export function App() {
                   <>
                     {!questions.length && !grade && (
                       <>
-                        <p className="hint">
-                          Книга снова закрыта. Напиши объяснение чисто. Короче, чем в первый раз.
-                          Потом три вопроса из памяти.
-                        </p>
+                        <p className="hint">{t(lang, "nail.hint")}</p>
                         <div className="paper">
                           <textarea
                             value={finalText}
                             onChange={(e) => setFinalText(e.target.value)}
-                            placeholder="Если совсем коротко…"
+                            placeholder={t(lang, "nail.ph")}
                           />
                         </div>
                         <div className="row">
                           <button className="primary" onClick={makeQuiz} disabled={busy}>
-                            Проверка
+                            {t(lang, "nail.quiz")}
                           </button>
                         </div>
                       </>
                     )}
                     {questions.length > 0 && !grade && (
                       <>
-                        <p className="hint">Без текста. Пиши как есть.</p>
+                        <p className="hint">{t(lang, "nail.closed")}</p>
                         <div className="quiz">
                           {questions.map((q, i) => (
                             <div className="q" key={q.id}>
-                              <label>{q.kind}</label>
+                              <label>{quizLabel(lang, q.kind)}</label>
                               <p>{q.prompt}</p>
                               <textarea
                                 value={answers[i] || ""}
@@ -698,7 +711,7 @@ export function App() {
                             onClick={gradeIt}
                             disabled={busy || answers.some((a) => a.trim().length < 6)}
                           >
-                            Честная оценка
+                            {t(lang, "nail.grade")}
                           </button>
                         </div>
                       </>
@@ -712,7 +725,7 @@ export function App() {
                           </p>
                           {grade.owned?.length > 0 && (
                             <>
-                              <p className="okmsg">Понял</p>
+                              <p className="okmsg">{t(lang, "nail.owned")}</p>
                               <ul>
                                 {grade.owned.map((x, i) => (
                                   <li key={i}>{x}</li>
@@ -722,7 +735,7 @@ export function App() {
                           )}
                           {grade.still_fake?.length > 0 && (
                             <>
-                              <p className="warn">Ещё врёшь себе</p>
+                              <p className="warn">{t(lang, "nail.fake")}</p>
                               <ul>
                                 {grade.still_fake.map((x, i) => (
                                   <li key={i}>{x}</li>
@@ -730,13 +743,15 @@ export function App() {
                               </ul>
                             </>
                           )}
-                          {grade.next && <p className="hint">Дальше: {grade.next}</p>}
+                          {grade.next && (
+                            <p className="hint">{t(lang, "nail.next", { text: grade.next })}</p>
+                          )}
                           <div className="row">
                             <button className="primary" onClick={() => setScreen("home")}>
-                              Новый текст
+                              {t(lang, "nail.new")}
                             </button>
                             <button className="ghost" onClick={() => setScreen("book")}>
-                              Тетрадь
+                              {t(lang, "nail.book")}
                             </button>
                           </div>
                         </div>
@@ -747,8 +762,16 @@ export function App() {
               </section>
 
               {current.key === "young" && (
-                <aside className="panel" style={{ background: "transparent", color: "var(--chalk)", boxShadow: "none", border: "1px dashed var(--rule)" }}>
-                  <p className="kicker">ТВОЁ ОБЪЯСНЕНИЕ</p>
+                <aside
+                  className="panel"
+                  style={{
+                    background: "transparent",
+                    color: "var(--chalk)",
+                    boxShadow: "none",
+                    border: "1px dashed var(--rule)",
+                  }}
+                >
+                  <p className="kicker">{t(lang, "young.yours")}</p>
                   <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{explanation}</p>
                 </aside>
               )}
@@ -768,15 +791,15 @@ export function App() {
           )}
         </div>
 
-        <nav className="rail" aria-label="Шаги">
+        <nav className="rail" aria-label={t(lang, "nav.steps")}>
           {STEPS.map((s, i) => (
             <button
               key={i}
               className={`tile ${i === stepI && screen === "run" ? "on" : ""} ${doneLetters[i] ? "done" : ""}`}
-              title={`${s.letter} ${s.title}`}
+              title={`${s.letter} ${t(lang, `steps.${s.key}.title`)}`}
             >
               <b>{s.letter}</b>
-              <span>{s.title}</span>
+              <span>{t(lang, `steps.${s.key}.rail`)}</span>
             </button>
           ))}
         </nav>
@@ -785,33 +808,30 @@ export function App() {
       {settings && (
         <div className="modal-back" onClick={() => setSettings(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h2>Ключ OpenRouter</h2>
-            <p>
-              Сайт ходит в OpenRouter с твоей машины. Ключ живёт в браузере. Можно также положить его
-              в файл .env.
-            </p>
-            <label>Ключ</label>
+            <h2>{t(lang, "settings.title")}</h2>
+            <p>{t(lang, "settings.body")}</p>
+            <label>{t(lang, "settings.key")}</label>
             <input
               type="password"
               value={keyDraft}
               onChange={(e) => setKeyDraft(e.target.value)}
               placeholder="sk-or-…"
             />
-            <label>Модель</label>
+            <label>{t(lang, "settings.model")}</label>
             <select value={modelDraft} onChange={(e) => setModelDraft(e.target.value)}>
               {MODELS.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.label}
+                  {t(lang, m.labelKey)}
                 </option>
               ))}
             </select>
             {keyOk && <p className="okmsg">{keyOk}</p>}
             <div className="row">
               <button className="primary" onClick={saveSettings} disabled={busy}>
-                Проверить и сохранить
+                {t(lang, "settings.save")}
               </button>
               <button className="secondary" onClick={() => setSettings(false)}>
-                Закрыть
+                {t(lang, "settings.close")}
               </button>
             </div>
           </div>
@@ -821,42 +841,21 @@ export function App() {
       {about && (
         <div className="modal-back" onClick={() => setAbout(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h2>Как это устроено</h2>
-            <p>
-              Фейнман не публиковал «семь букв». Он проверял понимание так: объясни просто, найди
-              дыру, вернись к источнику, упрости. Буквы F-E-Y-N-M-A-N — это эти шаги, разложенные так,
-              чтобы их нельзя было проскочить.
-            </p>
+            <h2>{t(lang, "about.title")}</h2>
+            <p>{t(lang, "about.p1")}</p>
             <ol>
-              <li>
-                <b>F фокус.</b> Одна идея. Глава — слишком широко.
-              </li>
-              <li>
-                <b>E из памяти.</b> Пишешь без текста. Вспоминание учит лучше перечитывания.
-              </li>
-              <li>
-                <b>Y юный ум.</b> Учишь ребёнка. Готовность учить уже улучшает запоминание.
-              </li>
-              <li>
-                <b>N найти дыры.</b> Жаргон и пропущенное «почему» — не знание.
-              </li>
-              <li>
-                <b>M материал.</b> Назад к тексту только за дырами. Не всё сначала.
-              </li>
-              <li>
-                <b>A аналогия.</b> Образ, который ты сам придумал. Чужой образ не считается.
-              </li>
-              <li>
-                <b>N намертво.</b> Снова без книги и короткая проверка. Тест — лучший способ закрепить.
-              </li>
+              <li>{t(lang, "about.f")}</li>
+              <li>{t(lang, "about.e")}</li>
+              <li>{t(lang, "about.y")}</li>
+              <li>{t(lang, "about.n1")}</li>
+              <li>{t(lang, "about.m")}</li>
+              <li>{t(lang, "about.a")}</li>
+              <li>{t(lang, "about.n2")}</li>
             </ol>
-            <p>
-              ИИ здесь не учитель. Если он объяснит за тебя, ты получишь ощущение понимания без
-              понимания. Поэтому он только спрашивает, указывает дыры и оценивает честно.
-            </p>
+            <p>{t(lang, "about.p2")}</p>
             <div className="row">
               <button className="primary" onClick={() => setAbout(false)}>
-                Понятно
+                {t(lang, "about.ok")}
               </button>
             </div>
           </div>

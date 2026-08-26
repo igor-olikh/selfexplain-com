@@ -25,7 +25,7 @@ Hard rules:
 - NEVER give a model-answer paragraph "so they can compare".
 - Use the source text only as ground truth: to pick a sharp concept, to detect errors, to pull short verbatim passages, to write questions, to grade.
 - If they are wrong, do not correct with a lecture. Ask a question that makes the break visible.
-- Match the learner's language (Russian if they write Russian).
+- Match the learner's language (the language they write in). The UI language is a fallback.
 - Simple words. Short sentences. No cheerleading. No "great job". Honesty is the kindness.
 - Return ONLY valid JSON. No markdown fences.`;
 
@@ -207,7 +207,7 @@ app.get("/api/status", (req, res) => {
 
 app.post("/api/test", async (req, res) => {
   const key = req.body?.apiKey?.trim() || keyFrom(req);
-  if (!key) return res.status(400).json({ error: "Нет ключа OpenRouter" });
+  if (!key) return res.status(400).json({ error: "NO_KEY" });
   try {
     const r = await fetch("https://openrouter.ai/api/v1/key", {
       headers: { Authorization: `Bearer ${key}` },
@@ -228,24 +228,25 @@ app.post("/api/test", async (req, res) => {
     });
     res.json({ ok: true });
   } catch (e) {
-    res.status(e.status || 400).json({ error: e.message || "Ключ не подошёл" });
+    res.status(e.status || 400).json({ error: "BAD_KEY", message: e.message });
   }
 });
 
 app.post("/api/step", async (req, res) => {
   const key = req.body?.apiKey?.trim() || keyFrom(req);
   if (!key) {
-    return res.status(401).json({ error: "Нет ключа OpenRouter. Вставь его в настройки." });
+    return res.status(401).json({ error: "NO_KEY" });
   }
   const step = req.body?.step;
   const inst = STEP_INSTRUCTIONS[step];
-  if (!inst) return res.status(400).json({ error: "Неизвестный шаг" });
+  if (!inst) return res.status(400).json({ error: "BAD_STEP" });
 
   const p = req.body?.payload || {};
   const source = clip(p.source, MAX_SOURCE);
   if (step === "focus" && source.trim().length < 80) {
-    return res.status(400).json({ error: "Текста мало. Вставь хотя бы абзац, который хочешь понять." });
+    return res.status(400).json({ error: "SHORT_TEXT" });
   }
+  const uiLang = req.body?.lang === "uk" ? "Ukrainian" : req.body?.lang === "ru" ? "Russian" : "English";
 
   const userParts = [];
   if (source) userParts.push(`SOURCE:\n${source}`);
@@ -266,6 +267,7 @@ app.post("/api/step", async (req, res) => {
   if (Array.isArray(p.answers) && p.answers.length) {
     userParts.push(`LEARNER ANSWERS:\n${JSON.stringify(p.answers, null, 2)}`);
   }
+  userParts.push(`UI language: ${uiLang}. Write warning, hook, question, why, look_for, pointer, summary, verdict, quiz prompts, maps, breaks, owned, still_fake, next in this language — unless the learner is clearly writing in another language, then follow the learner. Quoted source stays verbatim.`);
   userParts.push(`Do the ${step} task. JSON only.`);
 
   try {
@@ -281,12 +283,13 @@ app.post("/api/step", async (req, res) => {
     res.json({ ok: true, model, data: json });
   } catch (e) {
     const status = e.status || 500;
-    let message = e.message || "Ошибка модели";
-    if (status === 401) message = "Ключ OpenRouter не принят.";
-    if (status === 402) message = "На OpenRouter нет денег на запрос.";
-    if (status === 429) message = "Слишком много запросов. Подожди минуту.";
+    let code = "MODEL";
+    if (status === 401) code = "BAD_KEY";
+    if (status === 402) code = "NO_CREDITS";
+    if (status === 429) code = "RATE_LIMIT";
     res.status(status === 401 || status === 402 || status === 429 ? status : 500).json({
-      error: message,
+      error: code,
+      message: e.message,
     });
   }
 });

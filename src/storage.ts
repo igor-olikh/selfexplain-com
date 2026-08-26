@@ -1,8 +1,10 @@
+import type { Lang } from "./i18n";
 import type { Page } from "./types";
 
 const KEY = "feynman.key";
 const MODEL = "feynman.model";
 const BOOK = "feynman.book";
+const LANG = "feynman.lang";
 
 export function getKey(): string {
   return localStorage.getItem(KEY) || "";
@@ -27,4 +29,12 @@ export function getBook(): Page[] {
 export function addPage(p: Page) {
   const book = [p, ...getBook()].slice(0, 40);
   localStorage.setItem(BOOK, JSON.stringify(book));
+}
+export function getLang(): Lang {
+  const v = localStorage.getItem(LANG);
+  if (v === "uk" || v === "ru" || v === "en") return v;
+  return "en";
+}
+export function setLang(v: Lang) {
+  localStorage.setItem(LANG, v);
 }

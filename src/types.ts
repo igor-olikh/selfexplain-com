@@ -1,11 +1,11 @@
 export const STEPS = [
-  { letter: "F", key: "focus", title: "Фокус", hint: "одна идея, не глава" },
-  { letter: "E", key: "explain", title: "Из памяти", hint: "книга закрыта" },
-  { letter: "Y", key: "young", title: "Юный ум", hint: "учишь двенадцатилетнего" },
-  { letter: "N", key: "gaps", title: "Найти дыры", hint: "где ты врёшь себе" },
-  { letter: "M", key: "material", title: "Материал", hint: "назад только к дырам" },
-  { letter: "A", key: "analogy", title: "Аналогия", hint: "сжать в образ" },
-  { letter: "N", key: "nail", title: "Намертво", hint: "заново и проверка" },
+  { letter: "F", key: "focus" },
+  { letter: "E", key: "explain" },
+  { letter: "Y", key: "young" },
+  { letter: "N", key: "gaps" },
+  { letter: "M", key: "material" },
+  { letter: "A", key: "analogy" },
+  { letter: "N", key: "nail" },
 ] as const;
 
 export type StepKey = (typeof STEPS)[number]["key"];
@@ -52,9 +52,9 @@ export type Page = {
 };
 
 export const MODELS = [
-  { id: "openai/gpt-4o-mini", label: "GPT-4o mini — дёшево, хватает" },
-  { id: "openai/gpt-4.1-mini", label: "GPT-4.1 mini" },
-  { id: "google/gemini-2.5-flash", label: "Gemini 2.5 Flash — быстро" },
-  { id: "anthropic/claude-sonnet-4", label: "Claude Sonnet — сильнее, дороже" },
-  { id: "deepseek/deepseek-chat", label: "DeepSeek — дёшево" },
+  { id: "openai/gpt-4o-mini", labelKey: "model.mini" },
+  { id: "openai/gpt-4.1-mini", labelKey: "model.41" },
+  { id: "google/gemini-2.5-flash", labelKey: "model.flash" },
+  { id: "anthropic/claude-sonnet-4", labelKey: "model.sonnet" },
+  { id: "deepseek/deepseek-chat", labelKey: "model.deepseek" },
 ] as const;
