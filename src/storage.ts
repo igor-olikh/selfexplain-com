@@ -1,0 +1,30 @@
+import type { Page } from "./types";
+
+const KEY = "feynman.key";
+const MODEL = "feynman.model";
+const BOOK = "feynman.book";
+
+export function getKey(): string {
+  return localStorage.getItem(KEY) || "";
+}
+export function setKey(v: string) {
+  localStorage.setItem(KEY, v.trim());
+}
+export function getModel(): string {
+  return localStorage.getItem(MODEL) || "openai/gpt-4o-mini";
+}
+export function setModel(v: string) {
+  localStorage.setItem(MODEL, v);
+}
+export function getBook(): Page[] {
+  try {
+    const raw = localStorage.getItem(BOOK);
+    return raw ? (JSON.parse(raw) as Page[]) : [];
+  } catch {
+    return [];
+  }
+}
+export function addPage(p: Page) {
+  const book = [p, ...getBook()].slice(0, 40);
+  localStorage.setItem(BOOK, JSON.stringify(book));
+}
