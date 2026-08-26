@@ -803,6 +803,11 @@ export function App() {
             </button>
           ))}
         </nav>
+        <p className="foot">
+          <button type="button" onClick={() => setAbout(true)}>
+            {t(lang, "foot.name")}
+          </button>
+        </p>
       </div>
 
       {settings && (
@@ -842,6 +847,14 @@ export function App() {
         <div className="modal-back" onClick={() => setAbout(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h2>{t(lang, "about.title")}</h2>
+            <div className="name-block">
+              <h3>{t(lang, "about.nameTitle")}</h3>
+              {t(lang, "about.name")
+                .split("\n\n")
+                .map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
+            </div>
             <p>{t(lang, "about.p1")}</p>
             <ol>
               <li>{t(lang, "about.f")}</li>
