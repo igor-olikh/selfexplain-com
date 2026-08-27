@@ -30,6 +30,35 @@ export async function testKey(apiKey: string, model?: string) {
   return parse(res, lang);
 }
 
+export type AuthUser = { id: string; email: string | null; provider: string };
+
+export async function authMe() {
+  const res = await fetch("/api/auth/me");
+  return parse(res);
+}
+
+export async function logout() {
+  const res = await fetch("/api/auth/logout", { method: "POST" });
+  return parse(res);
+}
+
+export async function fetchBook() {
+  const res = await fetch("/api/book");
+  const data = await parse(res);
+  return data.pages || [];
+}
+
+export async function pushBook(pages: { id: string; at: number; concept: string; final: string; score: number }[]) {
+  const lang = getLang();
+  const res = await fetch("/api/book", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pages }),
+  });
+  const data = await parse(res, lang);
+  return data.pages || [];
+}
+
 export async function step(name: string, payload: Record<string, unknown>) {
   const lang = getLang();
   const res = await fetch("/api/step", {

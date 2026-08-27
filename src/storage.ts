@@ -30,6 +30,9 @@ export function addPage(p: Page) {
   const book = [p, ...getBook()].slice(0, 40);
   localStorage.setItem(BOOK, JSON.stringify(book));
 }
+export function setBook(pages: Page[]) {
+  localStorage.setItem(BOOK, JSON.stringify(pages.slice(0, 40)));
+}
 export function getLang(): Lang {
   const v = localStorage.getItem(LANG);
   if (v === "uk" || v === "ru" || v === "en") return v;

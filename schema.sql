@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  email TEXT,
+  provider TEXT NOT NULL,
+  provider_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  UNIQUE (provider, provider_id)
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS pages (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  at INTEGER NOT NULL,
+  concept TEXT NOT NULL,
+  final TEXT NOT NULL,
+  score INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);
+CREATE INDEX IF NOT EXISTS idx_pages_user_at ON pages (user_id, at DESC);

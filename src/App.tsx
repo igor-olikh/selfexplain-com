@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { DEMO } from "./demo";
-import { step, status as apiStatus, testKey } from "./api";
+import {
+  authMe,
+  fetchBook,
+  logout,
+  pushBook,
+  step,
+  status as apiStatus,
+  testKey,
+  type AuthUser,
+} from "./api";
 import {
   LANGS,
   LANG_LOCALE,
@@ -13,6 +22,7 @@ import {
   getKey,
   getLang,
   getModel,
+  setBook as cacheBook,
   setKey,
   setLang as saveLang,
   setModel,
@@ -87,6 +97,11 @@ export function App() {
   const [grade, setGrade] = useState<Grade | null>(null);
   const [book, setBook] = useState<Page[]>(getBook());
   const [reading, setReading] = useState<Page | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [providers, setProviders] = useState<{ google: boolean; apple: boolean }>({
+    google: false,
+    apple: false,
+  });
 
   const current = STEPS[stepI];
   const stepTitle = t(lang, `steps.${current.key}.title`);
@@ -103,6 +118,39 @@ export function App() {
     apiStatus()
       .then((s) => setEnvKey(Boolean(s.envKey)))
       .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const login = q.get("login");
+    if (login === "ok") setKeyOk(t(getLang(), "auth.ok"));
+    if (login === "denied") setErr(t(getLang(), "auth.denied"));
+    if (login) {
+      const u = new URL(window.location.href);
+      u.searchParams.delete("login");
+      window.history.replaceState({}, "", u.pathname + u.search);
+    }
+    (async () => {
+      try {
+        const me = await authMe();
+        setProviders(me.providers || { google: false, apple: false });
+        const u = me.user || null;
+        setUser(u);
+        if (!u) return;
+        const local = getBook();
+        if (local.length) {
+          const merged = await pushBook(local);
+          setBook(merged);
+          cacheBook(merged);
+        } else {
+          const remote = await fetchBook();
+          setBook(remote);
+          cacheBook(remote);
+        }
+      } catch {
+        /* stay local */
+      }
+    })();
   }, []);
 
   function setLang(next: Lang) {
@@ -324,7 +372,16 @@ export function App() {
         score: data.score,
       };
       addPage(page);
-      setBook(getBook());
+      let next = getBook();
+      if (user) {
+        try {
+          next = await pushBook([page]);
+        } catch {
+          /* keep local */
+        }
+      }
+      setBook(next);
+      cacheBook(next);
     } catch {
       /* keep */
     }
@@ -385,6 +442,35 @@ export function App() {
                 </button>
               ))}
             </div>
+            {user ? (
+              <button
+                className="ghost"
+                onClick={async () => {
+                  try {
+                    await logout();
+                  } catch {
+                    /* ignore */
+                  }
+                  setUser(null);
+                }}
+                title={user.email || user.provider}
+              >
+                {t(lang, "nav.out")}
+              </button>
+            ) : (
+              <>
+                {providers.google && (
+                  <a className="ghost" href="/api/auth/google">
+                    {t(lang, "auth.google")}
+                  </a>
+                )}
+                {providers.apple && (
+                  <a className="ghost" href="/api/auth/apple">
+                    {t(lang, "auth.apple")}
+                  </a>
+                )}
+              </>
+            )}
             <button className="ghost" onClick={() => setScreen("book")}>
               {t(lang, "nav.book")}
             </button>
@@ -400,6 +486,7 @@ export function App() {
 
         <div className="stage">
           {err && <div className="err">{err}</div>}
+          {keyOk && !settings && <p className="okmsg">{keyOk}</p>}
 
           {screen === "home" && (
             <div className="hero">
@@ -451,6 +538,10 @@ export function App() {
               <p className="kicker">{t(lang, "book.kicker")}</p>
               <h1 className="station">{t(lang, "book.title")}</h1>
               <p className="hint">{t(lang, "book.hint")}</p>
+              <p className="hint">{t(lang, user ? "book.cloud" : "book.local")}</p>
+              {!user && (providers.google || providers.apple) && (
+                <p className="hint">{t(lang, "auth.hint")}</p>
+              )}
               {book.length === 0 && <p className="hint">{t(lang, "book.empty")}</p>}
               <div className="book">
                 {book.map((p) => (

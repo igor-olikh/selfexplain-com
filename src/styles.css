@@ -129,6 +129,9 @@ textarea { resize: vertical; }
   padding: 8px 12px;
   border-radius: 999px;
   font-size: 13px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
 }
 .ghost:hover { border-color: var(--chalk-dim); }
 

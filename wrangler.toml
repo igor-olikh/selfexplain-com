@@ -1,3 +1,8 @@
 name = "selfexplain"
 compatibility_date = "2026-08-26"
 pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "selfexplain"
+database_id = "f65ec60f-342c-4546-9631-2cc84d9dfa77"
