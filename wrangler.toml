@@ -2,6 +2,9 @@ name = "selfexplain"
 compatibility_date = "2026-08-26"
 pages_build_output_dir = "dist"
 
+[vars]
+APP_URL = "https://www.selfexplain.com"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "selfexplain"
