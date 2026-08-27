@@ -20,9 +20,19 @@ function isHttps(request) {
   return new URL(request.url).protocol === "https:";
 }
 
+function cookieDomain(request) {
+  const host = new URL(request.url).hostname;
+  if (host === "selfexplain.com" || host.endsWith(".selfexplain.com")) {
+    return "selfexplain.com";
+  }
+  return "";
+}
+
 function cookie(name, value, request, { maxAge, sameSite = "Lax" }) {
   let s = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=${sameSite}; HttpOnly`;
   if (isHttps(request)) s += "; Secure";
+  const domain = cookieDomain(request);
+  if (domain) s += `; Domain=${domain}`;
   return s;
 }
 
@@ -103,6 +113,19 @@ function redirect(url, cookies = []) {
   return new Response(null, { status: 302, headers });
 }
 
+async function saveOAuthState(env, provider, state) {
+  if (!env.DB) return;
+  try {
+    await env.DB.prepare(
+      "INSERT OR REPLACE INTO oauth_states (state, provider, expires_at) VALUES (?, ?, ?)"
+    )
+      .bind(state, provider, Date.now() + OAUTH_MINUTES * 60 * 1000)
+      .run();
+  } catch {
+    /* table missing until schema is applied */
+  }
+}
+
 async function startOAuth(request, env, provider) {
   const p = providers(env);
   if (!p[provider]) return json({ error: "AUTH_NOT_READY" }, 501);
@@ -115,6 +138,7 @@ async function startOAuth(request, env, provider) {
     }),
   ];
   const origin = originOf(request, env);
+  await saveOAuthState(env, provider, state);
   if (provider === "google") {
     const u = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     u.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
@@ -125,19 +149,66 @@ async function startOAuth(request, env, provider) {
     u.searchParams.set("prompt", "select_account");
     return redirect(u.toString(), cookies);
   }
-  const u = new URL("https://appleid.apple.com/auth/authorize");
-  u.searchParams.set("client_id", env.APPLE_CLIENT_ID);
-  u.searchParams.set("redirect_uri", `${origin}/api/auth/apple/callback`);
-  u.searchParams.set("response_type", "code");
-  u.searchParams.set("response_mode", "form_post");
-  u.searchParams.set("scope", "name email");
-  u.searchParams.set("state", state);
-  return redirect(u.toString(), cookies);
+  const params = new URLSearchParams({
+    client_id: env.APPLE_CLIENT_ID,
+    redirect_uri: `${origin}/api/auth/apple/callback`,
+    response_type: "code",
+    response_mode: "form_post",
+    scope: "name email",
+    state,
+  });
+  const href = `https://appleid.apple.com/auth/authorize?${params.toString().replace(/\+/g, "%20")}`;
+  const safe = href.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  const headers = new Headers({ "Content-Type": "text/html; charset=utf-8" });
+  for (const c of cookies) headers.append("Set-Cookie", c);
+  return new Response(
+    `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apple</title>
+<style>
+  html,body{margin:0;min-height:100%;background:#0b0d0c;color:#f2ead8;font:16px/1.4 system-ui,sans-serif;display:grid;place-items:center}
+  a{color:#f2ead8;text-decoration:none;border:1px solid rgba(242,234,216,.28);padding:12px 22px;border-radius:999px;display:inline-flex;align-items:center;gap:10px}
+  a:hover{border-color:#f2ead8}
+  svg{width:18px;height:18px}
+  p{margin:0 0 18px;color:#b9ae96;text-align:center}
+</style>
+</head>
+<body>
+  <div>
+    <p>selfexplain.com</p>
+    <a href="${safe}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.62c.02 2.43 2.13 3.24 2.15 3.25-.02.06-.33 1.14-1.1 2.26-.66.96-1.35 1.92-2.43 1.94-1.06.02-1.4-.63-2.61-.63s-1.59.61-2.59.65c-1.04.04-1.83-1.04-2.5-2-1.37-1.96-2.42-5.54-.99-7.96.71-1.2 1.98-1.96 3.36-1.98 1.05-.02 2.04.71 2.61.71.57 0 1.84-.87 3.11-.74.53.02 2.02.21 2.97 1.61-.08.05-1.77 1.03-1.75 3.09zm-1.87-6.22c.57-.69 1.52-1.21 2.31-1.23.1.93-.27 1.86-.82 2.53-.55.67-1.45 1.19-2.34 1.12-.11-.9.32-1.85.85-2.42z"/></svg>
+      Continue with Apple
+    </a>
+  </div>
+</body>
+</html>`,
+    { status: 200, headers }
+  );
 }
 
-function oauthStateOk(request, provider, state) {
+async function oauthStateOk(env, request, provider, state) {
+  if (!state) return false;
   const raw = readCookie(request, "se_oauth");
-  return Boolean(state && raw === `${provider}:${state}`);
+  const cookieOk = raw === `${provider}:${state}`;
+  if (!env.DB) return cookieOk;
+  try {
+    const row = await env.DB.prepare(
+      "SELECT provider FROM oauth_states WHERE state = ? AND expires_at > ?"
+    )
+      .bind(state, Date.now())
+      .first();
+    const dbOk = Boolean(row && row.provider === provider);
+    if (dbOk) {
+      await env.DB.prepare("DELETE FROM oauth_states WHERE state = ?").bind(state).run();
+    }
+    return cookieOk || dbOk;
+  } catch {
+    return cookieOk;
+  }
 }
 
 async function googleCallback(request, env) {
@@ -147,7 +218,7 @@ async function googleCallback(request, env) {
   if (err) return redirect(`${origin}/?login=denied`);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
-  if (!code || !oauthStateOk(request, "google", state)) {
+  if (!code || !(await oauthStateOk(env, request, "google", state))) {
     return redirect(`${origin}/?login=denied`);
   }
   const body = new URLSearchParams({
@@ -204,16 +275,18 @@ async function appleCallback(request, env) {
   let idToken = "";
   if (request.method === "POST") {
     const form = await request.formData();
+    if (form.get("error")) return redirect(`${origin}/?login=denied`);
     code = String(form.get("code") || "");
     state = String(form.get("state") || "");
     idToken = String(form.get("id_token") || "");
   } else {
     const url = new URL(request.url);
+    if (url.searchParams.get("error")) return redirect(`${origin}/?login=denied`);
     code = url.searchParams.get("code") || "";
     state = url.searchParams.get("state") || "";
     idToken = url.searchParams.get("id_token") || "";
   }
-  if (!code || !oauthStateOk(request, "apple", state)) {
+  if (!code || !(await oauthStateOk(env, request, "apple", state))) {
     return redirect(`${origin}/?login=denied`);
   }
   const secret = await appleClientSecret(env);

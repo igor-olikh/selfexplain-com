@@ -134,6 +134,17 @@ textarea { resize: vertical; }
   align-items: center;
 }
 .ghost:hover { border-color: var(--chalk-dim); }
+.auth-ico {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  justify-content: center;
+}
+.auth-ico svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
 
 .stage {
   flex: 1;

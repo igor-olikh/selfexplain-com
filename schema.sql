@@ -22,5 +22,11 @@ CREATE TABLE IF NOT EXISTS pages (
   score INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS oauth_states (
+  state TEXT PRIMARY KEY,
+  provider TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);
 CREATE INDEX IF NOT EXISTS idx_pages_user_at ON pages (user_id, at DESC);
