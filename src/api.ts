@@ -42,6 +42,62 @@ export async function logout() {
   return parse(res);
 }
 
+declare global {
+  interface Window {
+    AppleID?: {
+      auth: {
+        init: (cfg: Record<string, string | boolean>) => void;
+        signIn: () => Promise<{
+          authorization?: { code?: string; id_token?: string; state?: string };
+        }>;
+      };
+    };
+  }
+}
+
+function loadAppleJs() {
+  if (window.AppleID) return Promise.resolve();
+  return new Promise<void>((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js";
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error("apple js"));
+    document.head.appendChild(s);
+  });
+}
+
+export async function signInWithApple() {
+  await loadAppleJs();
+  const res = await fetch("/api/auth/apple/start");
+  const cfg = await parse(res);
+  if (!window.AppleID || !cfg.clientId) throw new Error("apple js");
+  window.AppleID.auth.init({
+    clientId: cfg.clientId,
+    scope: "name email",
+    redirectURI: cfg.redirectUri,
+    state: cfg.state,
+    usePopup: true,
+  });
+  const data = await window.AppleID.auth.signIn();
+  const a = data.authorization || {};
+  const f = document.createElement("form");
+  f.method = "POST";
+  f.action = "/api/auth/apple/callback";
+  for (const [name, value] of [
+    ["code", a.code],
+    ["id_token", a.id_token],
+    ["state", a.state || cfg.state],
+  ] as const) {
+    const i = document.createElement("input");
+    i.type = "hidden";
+    i.name = name;
+    i.value = String(value || "");
+    f.appendChild(i);
+  }
+  document.body.appendChild(f);
+  f.submit();
+}
+
 export async function fetchBook() {
   const res = await fetch("/api/book");
   const data = await parse(res);

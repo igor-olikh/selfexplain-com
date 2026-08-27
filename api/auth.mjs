@@ -149,16 +149,12 @@ async function startOAuth(request, env, provider) {
     u.searchParams.set("prompt", "select_account");
     return redirect(u.toString(), cookies);
   }
-  const params = new URLSearchParams({
-    client_id: env.APPLE_CLIENT_ID,
-    redirect_uri: `${origin}/api/auth/apple/callback`,
-    response_type: "code",
-    response_mode: "form_post",
-    scope: "name email",
+  const redirectUri = `${origin}/api/auth/apple/callback`;
+  const cfg = JSON.stringify({
+    clientId: env.APPLE_CLIENT_ID,
+    redirectUri,
     state,
   });
-  const href = `https://appleid.apple.com/auth/authorize?${params.toString().replace(/\+/g, "%20")}`;
-  const safe = href.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   const headers = new Headers({ "Content-Type": "text/html; charset=utf-8" });
   for (const c of cookies) headers.append("Set-Cookie", c);
   return new Response(
@@ -170,22 +166,75 @@ async function startOAuth(request, env, provider) {
 <title>Apple</title>
 <style>
   html,body{margin:0;min-height:100%;background:#0b0d0c;color:#f2ead8;font:16px/1.4 system-ui,sans-serif;display:grid;place-items:center}
-  a{color:#f2ead8;text-decoration:none;border:1px solid rgba(242,234,216,.28);padding:12px 22px;border-radius:999px;display:inline-flex;align-items:center;gap:10px}
-  a:hover{border-color:#f2ead8}
+  button{color:#f2ead8;background:transparent;font:inherit;cursor:pointer;border:1px solid rgba(242,234,216,.28);padding:12px 22px;border-radius:999px;display:inline-flex;align-items:center;gap:10px}
+  button:hover{border-color:#f2ead8}
   svg{width:18px;height:18px}
   p{margin:0 0 18px;color:#b9ae96;text-align:center}
+  .err{color:#d97a6c}
 </style>
 </head>
 <body>
   <div>
     <p>selfexplain.com</p>
-    <a href="${safe}">
+    <button type="button" id="go">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.62c.02 2.43 2.13 3.24 2.15 3.25-.02.06-.33 1.14-1.1 2.26-.66.96-1.35 1.92-2.43 1.94-1.06.02-1.4-.63-2.61-.63s-1.59.61-2.59.65c-1.04.04-1.83-1.04-2.5-2-1.37-1.96-2.42-5.54-.99-7.96.71-1.2 1.98-1.96 3.36-1.98 1.05-.02 2.04.71 2.61.71.57 0 1.84-.87 3.11-.74.53.02 2.02.21 2.97 1.61-.08.05-1.77 1.03-1.75 3.09zm-1.87-6.22c.57-.69 1.52-1.21 2.31-1.23.1.93-.27 1.86-.82 2.53-.55.67-1.45 1.19-2.34 1.12-.11-.9.32-1.85.85-2.42z"/></svg>
       Continue with Apple
-    </a>
+    </button>
+    <p id="msg" hidden class="err"></p>
   </div>
+  <script src="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js"></script>
+  <script>
+    const cfg = ${cfg};
+    const msg = document.getElementById("msg");
+    document.getElementById("go").addEventListener("click", async () => {
+      msg.hidden = true;
+      if (!window.AppleID) { msg.textContent = "Apple script did not load. Try Safari."; msg.hidden = false; return; }
+      AppleID.auth.init({ clientId: cfg.clientId, scope: "name email", redirectURI: cfg.redirectUri, state: cfg.state, usePopup: true });
+      try {
+        const data = await AppleID.auth.signIn();
+        const a = (data && data.authorization) || {};
+        const f = document.createElement("form");
+        f.method = "POST";
+        f.action = "/api/auth/apple/callback";
+        for (const [n, v] of [["code", a.code], ["id_token", a.id_token], ["state", a.state || cfg.state]]) {
+          const i = document.createElement("input");
+          i.type = "hidden"; i.name = n; i.value = v || "";
+          f.appendChild(i);
+        }
+        document.body.appendChild(f);
+        f.submit();
+      } catch (e) {
+        msg.textContent = "Closed or blocked. Try again, or open this site in Safari.";
+        msg.hidden = false;
+      }
+    });
+  </script>
 </body>
 </html>`,
+    { status: 200, headers }
+  );
+}
+
+async function appleStartJson(request, env) {
+  const p = providers(env);
+  if (!p.apple) return json({ error: "AUTH_NOT_READY" }, 501);
+  const state = crypto.randomUUID();
+  const cookies = [
+    cookie("se_oauth", `apple:${state}`, request, {
+      maxAge: OAUTH_MINUTES * 60,
+      sameSite: "None",
+    }),
+  ];
+  const origin = originOf(request, env);
+  await saveOAuthState(env, "apple", state);
+  const headers = new Headers({ "Content-Type": "application/json" });
+  for (const c of cookies) headers.append("Set-Cookie", c);
+  return new Response(
+    JSON.stringify({
+      clientId: env.APPLE_CLIENT_ID,
+      redirectUri: `${origin}/api/auth/apple/callback`,
+      state,
+    }),
     { status: 200, headers }
   );
 }
@@ -372,6 +421,7 @@ export async function dispatchAuth(request, env = {}) {
   }
 
   if (path === "/api/auth/google" && method === "GET") return startOAuth(request, env, "google");
+  if (path === "/api/auth/apple/start" && method === "GET") return appleStartJson(request, env);
   if (path === "/api/auth/apple" && method === "GET") return startOAuth(request, env, "apple");
   if (path === "/api/auth/google/callback" && method === "GET") {
     if (!env.DB) return json({ error: "AUTH_NOT_READY" }, 501);

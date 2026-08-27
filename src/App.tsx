@@ -5,6 +5,7 @@ import {
   fetchBook,
   logout,
   pushBook,
+  signInWithApple,
   step,
   status as apiStatus,
   testKey,
@@ -497,6 +498,12 @@ export function App() {
                     href="/api/auth/apple"
                     aria-label={t(lang, "auth.apple")}
                     title={t(lang, "auth.apple")}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      signInWithApple().catch(() => {
+                        window.location.href = "/api/auth/apple";
+                      });
+                    }}
                   >
                     <AppleMark />
                   </a>
