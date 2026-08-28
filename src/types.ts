@@ -57,4 +57,7 @@ export const MODELS = [
   { id: "google/gemini-2.5-flash", labelKey: "model.flash" },
   { id: "anthropic/claude-sonnet-4", labelKey: "model.sonnet" },
   { id: "deepseek/deepseek-chat", labelKey: "model.deepseek" },
+  { id: "z-ai/glm-5.2:free", labelKey: "model.glm52" },
+  { id: "z-ai/glm-5.3-flash", labelKey: "model.glm53" },
+  { id: "arcee-ai/trinity-large-thinking:free", labelKey: "model.trinity" },
 ] as const;

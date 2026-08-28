@@ -173,6 +173,9 @@ const en: Record<string, string> = {
   "model.flash": "Gemini 2.5 Flash — fast",
   "model.sonnet": "Claude Sonnet — stronger, costs more",
   "model.deepseek": "DeepSeek — cheap",
+  "model.glm52": "GLM 5.2 — free",
+  "model.glm53": "GLM 5.3 Flash — new, fast",
+  "model.trinity": "Trinity Large Thinking — free",
 };
 
 const uk: Record<string, string> = {
@@ -330,6 +333,9 @@ const uk: Record<string, string> = {
   "model.flash": "Gemini 2.5 Flash — швидко",
   "model.sonnet": "Claude Sonnet — сильніше, дорожче",
   "model.deepseek": "DeepSeek — дешево",
+  "model.glm52": "GLM 5.2 — безкоштовно",
+  "model.glm53": "GLM 5.3 Flash — нова, швидко",
+  "model.trinity": "Trinity Large Thinking — безкоштовно",
 };
 
 const ru: Record<string, string> = {
@@ -487,6 +493,9 @@ const ru: Record<string, string> = {
   "model.flash": "Gemini 2.5 Flash — быстро",
   "model.sonnet": "Claude Sonnet — сильнее, дороже",
   "model.deepseek": "DeepSeek — дёшево",
+  "model.glm52": "GLM 5.2 — бесплатно",
+  "model.glm53": "GLM 5.3 Flash — новая, быстро",
+  "model.trinity": "Trinity Large Thinking — бесплатно",
 };
 
 const TABLES: Record<Lang, Record<string, string>> = { en, uk, ru };
