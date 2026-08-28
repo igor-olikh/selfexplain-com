@@ -233,6 +233,7 @@ textarea { resize: vertical; }
 }
 .paste p { margin: 0 0 10px; color: var(--ink-soft); font-size: 13.5px; }
 .paste textarea {
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
   width: 100%;
   min-height: 180px;
   border: 0;
@@ -352,8 +353,15 @@ h1.station {
   color: var(--ink);
   line-height: 1.55;
   outline: none;
-  font-family: "Fraunces", serif;
-  font-size: 18px;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-size: 16px;
+}
+.paper-body {
+  margin: 0;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  white-space: pre-wrap;
 }
 .meta {
   display: flex;
@@ -412,7 +420,7 @@ h1.station {
   background: rgba(217,122,108,0.08);
 }
 .hole b { display: block; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gap); }
-.hole q { display: block; font-family: "Fraunces", serif; font-style: italic; margin: 6px 0; }
+.hole q { display: block; font-style: italic; margin: 6px 0; }
 .hole p { margin: 6px 0 0; color: var(--chalk-dim); font-size: 14px; }
 .hole-look {
   display: flex;
@@ -471,7 +479,7 @@ h1.station {
   border-radius: 4px;
 }
 .passage i { color: var(--ink-soft); font-size: 12px; display: block; margin-bottom: 6px; }
-.passage q { font-family: "Fraunces", serif; font-size: 16px; line-height: 1.45; }
+.passage q { font-size: 16px; line-height: 1.45; }
 
 .quiz { display: flex; flex-direction: column; gap: 14px; }
 .q {
@@ -481,7 +489,7 @@ h1.station {
   border: 1px solid var(--rule);
 }
 .q label { display: block; font-size: 13px; color: var(--amber); letter-spacing: 0.08em; margin-bottom: 4px; }
-.q p { margin: 0 0 8px; font-family: "Fraunces", serif; font-size: 18px; }
+.q p { margin: 0 0 8px; font-size: 16px; line-height: 1.45; }
 .q textarea {
   width: 100%;
   min-height: 72px;
@@ -589,6 +597,7 @@ h1.station {
 .page small { color: var(--ink-soft); }
 .page p {
   margin: 8px 0 0;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;

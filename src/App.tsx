@@ -707,9 +707,7 @@ export function App() {
                 {t(lang, "read.score", { score: reading.score })}
               </p>
               <div className="paper">
-                <p style={{ fontFamily: "Fraunces, serif", fontSize: 18, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>
-                  {reading.final}
-                </p>
+                <p className="paper-body">{reading.final}</p>
               </div>
               <div className="row" style={{ marginTop: 12 }}>
                 <button className="ghost" onClick={() => setScreen("book")}>
