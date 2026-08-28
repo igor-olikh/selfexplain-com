@@ -24,11 +24,13 @@ import {
   getLang,
   getModel,
   getReasoning,
+  getRun,
   setBook as cacheBook,
   setKey,
   setLang as saveLang,
   setModel,
   setReasoning,
+  setRun,
 } from "./storage";
 import {
   MODELS,
@@ -103,10 +105,11 @@ function AppleMark() {
 }
 
 export function App() {
+  const [boot] = useState(getRun);
   const [lang, setLangState] = useState<Lang>(getLang);
-  const [screen, setScreen] = useState<Screen>("home");
-  const [source, setSource] = useState("");
-  const [stepI, setStepI] = useState(0);
+  const [screen, setScreen] = useState<Screen>(boot?.screen || "home");
+  const [source, setSource] = useState(boot?.source || "");
+  const [stepI, setStepI] = useState(boot?.stepI || 0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [settings, setSettings] = useState(false);
@@ -117,32 +120,35 @@ export function App() {
   const [reasoningDraft, setReasoningDraft] = useState(getReasoning);
   const [keyOk, setKeyOk] = useState("");
 
-  const [tooBroad, setTooBroad] = useState(false);
-  const [warning, setWarning] = useState<string | null>(null);
-  const [concepts, setConcepts] = useState<Concept[]>([]);
-  const [concept, setConcept] = useState<Concept | null>(null);
-  const [explanation, setExplanation] = useState("");
-  const [qa, setQa] = useState<QA[]>([]);
-  const [pendingQ, setPendingQ] = useState("");
-  const [answer, setAnswer] = useState("");
-  const [holes, setHoles] = useState<Hole[]>([]);
-  const [gapSummary, setGapSummary] = useState("");
-  const [solid, setSolid] = useState(false);
-  const [passages, setPassages] = useState<Passage[]>([]);
-  const [materialNotes, setMaterialNotes] = useState("");
-  const [analogy, setAnalogy] = useState("");
+  const [tooBroad, setTooBroad] = useState(Boolean(boot?.tooBroad));
+  const [warning, setWarning] = useState<string | null>(boot?.warning ?? null);
+  const [concepts, setConcepts] = useState<Concept[]>(boot?.concepts || []);
+  const [concept, setConcept] = useState<Concept | null>(boot?.concept || null);
+  const [explanation, setExplanation] = useState(boot?.explanation || "");
+  const [qa, setQa] = useState<QA[]>(boot?.qa || []);
+  const [pendingQ, setPendingQ] = useState(boot?.pendingQ || "");
+  const [answer, setAnswer] = useState(boot?.answer || "");
+  const [holes, setHoles] = useState<Hole[]>(boot?.holes || []);
+  const [gapSummary, setGapSummary] = useState(boot?.gapSummary || "");
+  const [solid, setSolid] = useState(Boolean(boot?.solid));
+  const [passages, setPassages] = useState<Passage[]>(boot?.passages || []);
+  const [materialNotes, setMaterialNotes] = useState(boot?.materialNotes || "");
+  const [analogy, setAnalogy] = useState(boot?.analogy || "");
   const [analogyFb, setAnalogyFb] = useState<{
     maps: string[];
     breaks: string[];
     question: string;
     usable: boolean;
-  } | null>(null);
-  const [finalText, setFinalText] = useState("");
-  const [questions, setQuestions] = useState<Question[]>([]);
-  const [answers, setAnswers] = useState<string[]>(["", "", ""]);
-  const [grade, setGrade] = useState<Grade | null>(null);
+  } | null>(boot?.analogyFb || null);
+  const [finalText, setFinalText] = useState(boot?.finalText || "");
+  const [questions, setQuestions] = useState<Question[]>(boot?.questions || []);
+  const [answers, setAnswers] = useState<string[]>(boot?.answers || ["", "", ""]);
+  const [grade, setGrade] = useState<Grade | null>(boot?.grade || null);
   const [book, setBook] = useState<Page[]>(getBook());
-  const [reading, setReading] = useState<Page | null>(null);
+  const [reading, setReading] = useState<Page | null>(() => {
+    if (!boot?.readingId) return null;
+    return getBook().find((p) => p.id === boot.readingId) || null;
+  });
   const [user, setUser] = useState<AuthUser | null>(null);
   const [providers, setProviders] = useState<{ google: boolean; apple: boolean }>({
     google: false,
@@ -161,6 +167,58 @@ export function App() {
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute("content", t(lang, "meta.description"));
   }, [lang]);
+
+  useEffect(() => {
+    setRun({
+      screen,
+      source,
+      stepI,
+      tooBroad,
+      warning,
+      concepts,
+      concept,
+      explanation,
+      qa,
+      pendingQ,
+      answer,
+      holes,
+      gapSummary,
+      solid,
+      passages,
+      materialNotes,
+      analogy,
+      analogyFb,
+      finalText,
+      questions,
+      answers,
+      grade,
+      readingId: reading?.id || null,
+    });
+  }, [
+    screen,
+    source,
+    stepI,
+    tooBroad,
+    warning,
+    concepts,
+    concept,
+    explanation,
+    qa,
+    pendingQ,
+    answer,
+    holes,
+    gapSummary,
+    solid,
+    passages,
+    materialNotes,
+    analogy,
+    analogyFb,
+    finalText,
+    questions,
+    answers,
+    grade,
+    reading,
+  ]);
 
   useEffect(() => {
     if (screen !== "run" || current.key !== "young") return;

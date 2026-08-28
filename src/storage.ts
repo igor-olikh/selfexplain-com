@@ -1,11 +1,51 @@
 import type { Lang } from "./i18n";
-import type { Page } from "./types";
+import type {
+  Concept,
+  Grade,
+  Hole,
+  Page,
+  Passage,
+  QA,
+  Question,
+} from "./types";
 
 const KEY = "feynman.key";
 const MODEL = "feynman.model";
 const REASON = "feynman.reasoning";
 const BOOK = "feynman.book";
 const LANG = "feynman.lang";
+const RUN = "feynman.run";
+
+export type RunSave = {
+  screen: "home" | "run" | "book" | "read";
+  source: string;
+  stepI: number;
+  tooBroad: boolean;
+  warning: string | null;
+  concepts: Concept[];
+  concept: Concept | null;
+  explanation: string;
+  qa: QA[];
+  pendingQ: string;
+  answer: string;
+  holes: Hole[];
+  gapSummary: string;
+  solid: boolean;
+  passages: Passage[];
+  materialNotes: string;
+  analogy: string;
+  analogyFb: {
+    maps: string[];
+    breaks: string[];
+    question: string;
+    usable: boolean;
+  } | null;
+  finalText: string;
+  questions: Question[];
+  answers: string[];
+  grade: Grade | null;
+  readingId: string | null;
+};
 
 export function getKey(): string {
   return localStorage.getItem(KEY) || "";
@@ -49,4 +89,57 @@ export function getLang(): Lang {
 }
 export function setLang(v: Lang) {
   localStorage.setItem(LANG, v);
+}
+
+function asScreen(v: unknown): RunSave["screen"] {
+  if (v === "home" || v === "run" || v === "book" || v === "read") return v;
+  return "home";
+}
+
+export function getRun(): RunSave | null {
+  try {
+    const raw = localStorage.getItem(RUN);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== "object") return null;
+    return {
+      screen: asScreen(o.screen),
+      source: String(o.source || ""),
+      stepI: Math.min(6, Math.max(0, Number(o.stepI) || 0)),
+      tooBroad: Boolean(o.tooBroad),
+      warning: o.warning == null ? null : String(o.warning),
+      concepts: Array.isArray(o.concepts) ? o.concepts : [],
+      concept: o.concept || null,
+      explanation: String(o.explanation || ""),
+      qa: Array.isArray(o.qa) ? o.qa : [],
+      pendingQ: String(o.pendingQ || ""),
+      answer: String(o.answer || ""),
+      holes: Array.isArray(o.holes) ? o.holes : [],
+      gapSummary: String(o.gapSummary || ""),
+      solid: Boolean(o.solid),
+      passages: Array.isArray(o.passages) ? o.passages : [],
+      materialNotes: String(o.materialNotes || ""),
+      analogy: String(o.analogy || ""),
+      analogyFb: o.analogyFb || null,
+      finalText: String(o.finalText || ""),
+      questions: Array.isArray(o.questions) ? o.questions : [],
+      answers: (() => {
+        const a = Array.isArray(o.answers) ? o.answers.map(String) : [];
+        while (a.length < 3) a.push("");
+        return a.slice(0, 3);
+      })(),
+      grade: o.grade || null,
+      readingId: o.readingId ? String(o.readingId) : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function setRun(v: RunSave) {
+  try {
+    localStorage.setItem(RUN, JSON.stringify(v));
+  } catch {
+    /* quota */
+  }
 }
