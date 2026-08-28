@@ -1,5 +1,5 @@
 import { t, type Lang } from "./i18n";
-import { getKey, getLang, getModel } from "./storage";
+import { getKey, getLang, getModel, getReasoning } from "./storage";
 
 function fail(data: { error?: string; message?: string }, status: number, lang: Lang): never {
   const code = data.error || "";
@@ -20,12 +20,17 @@ export async function status() {
   return parse(res);
 }
 
-export async function testKey(apiKey: string, model?: string) {
+export async function testKey(apiKey: string, model?: string, reasoning?: boolean) {
   const lang = getLang();
   const res = await fetch("/api/test", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ apiKey, model, lang }),
+    body: JSON.stringify({
+      apiKey,
+      model,
+      reasoning: reasoning !== false,
+      lang,
+    }),
   });
   return parse(res, lang);
 }
@@ -125,6 +130,7 @@ export async function step(name: string, payload: Record<string, unknown>) {
       payload,
       apiKey: getKey(),
       model: getModel(),
+      reasoning: getReasoning(),
       lang,
     }),
   });

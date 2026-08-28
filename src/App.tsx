@@ -23,10 +23,12 @@ import {
   getKey,
   getLang,
   getModel,
+  getReasoning,
   setBook as cacheBook,
   setKey,
   setLang as saveLang,
   setModel,
+  setReasoning,
 } from "./storage";
 import {
   MODELS,
@@ -91,7 +93,8 @@ export function App() {
   const [about, setAbout] = useState(false);
   const [envKey, setEnvKey] = useState(false);
   const [keyDraft, setKeyDraft] = useState(getKey());
-  const [modelDraft, setModelDraft] = useState(getModel());
+  const [modelDraft, setModelDraft] = useState(getModel);
+  const [reasoningDraft, setReasoningDraft] = useState(getReasoning);
   const [keyOk, setKeyOk] = useState("");
 
   const [tooBroad, setTooBroad] = useState(false);
@@ -425,11 +428,12 @@ export function App() {
   async function saveSettings() {
     setKey(keyDraft);
     setModel(modelDraft);
+    setReasoning(reasoningDraft);
     setKeyOk("");
     setErr("");
     setBusy(true);
     try {
-      await testKey(keyDraft, modelDraft);
+      await testKey(keyDraft, modelDraft, reasoningDraft);
       setKeyOk(t(lang, "settings.ok"));
       setEnvKey(true);
     } catch (e) {
@@ -974,6 +978,14 @@ export function App() {
                   {t(lang, m.labelKey)}
                 </option>
               ))}
+            </select>
+            <label>{t(lang, "settings.mode")}</label>
+            <select
+              value={reasoningDraft ? "on" : "off"}
+              onChange={(e) => setReasoningDraft(e.target.value === "on")}
+            >
+              <option value="on">{t(lang, "settings.reasoningOn")}</option>
+              <option value="off">{t(lang, "settings.reasoningOff")}</option>
             </select>
             {keyOk && <p className="okmsg">{keyOk}</p>}
             <div className="row">

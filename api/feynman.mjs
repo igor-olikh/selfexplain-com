@@ -150,8 +150,31 @@ function keyFrom(body, request, env) {
   return "";
 }
 
-async function openrouter({ key, model, messages, temperature, env }) {
+function messageText(msg) {
+  const content = msg?.content;
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) {
+    return content
+      .map((p) => (typeof p === "string" ? p : p?.text || p?.content || ""))
+      .join("\n");
+  }
+  return "";
+}
+
+async function openrouter({ key, model, messages, temperature, env, reasoning }) {
   const chosen = model || env?.OPENROUTER_MODEL || DEFAULT_MODEL;
+  const useReasoning = reasoning !== false;
+  const body = {
+    model: chosen,
+    messages,
+    temperature,
+    response_format: { type: "json_object" },
+  };
+  if (useReasoning) {
+    body.reasoning = { enabled: true, effort: "high", exclude: true };
+  } else {
+    body.reasoning = { enabled: false, effort: "none" };
+  }
   const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -160,12 +183,7 @@ async function openrouter({ key, model, messages, temperature, env }) {
       "HTTP-Referer": SITE,
       "X-OpenRouter-Title": "selfexplain",
     },
-    body: JSON.stringify({
-      model: chosen,
-      messages,
-      temperature,
-      response_format: { type: "json_object" },
-    }),
+    body: JSON.stringify(body),
   });
   const raw = await res.text();
   let data;
@@ -180,8 +198,8 @@ async function openrouter({ key, model, messages, temperature, env }) {
     err.status = res.status;
     throw err;
   }
-  const content = data?.choices?.[0]?.message?.content;
-  if (typeof content !== "string") throw new Error("no model content");
+  const content = messageText(data?.choices?.[0]?.message);
+  if (!content) throw new Error("no model content");
   return { json: extractJson(content), model: data.model || chosen };
 }
 
@@ -206,6 +224,7 @@ async function handleTest(request, env, body) {
     await openrouter({
       key,
       model: body?.model,
+      reasoning: body?.reasoning,
       temperature: 0,
       env,
       messages: [
@@ -262,6 +281,7 @@ async function handleStep(request, env, body) {
     const { json: data, model } = await openrouter({
       key,
       model: body?.model,
+      reasoning: body?.reasoning,
       env,
       temperature: step === "young" || step === "analogy" ? 0.5 : 0.25,
       messages: [

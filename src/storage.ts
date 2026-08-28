@@ -3,6 +3,7 @@ import type { Page } from "./types";
 
 const KEY = "feynman.key";
 const MODEL = "feynman.model";
+const REASON = "feynman.reasoning";
 const BOOK = "feynman.book";
 const LANG = "feynman.lang";
 
@@ -17,6 +18,14 @@ export function getModel(): string {
 }
 export function setModel(v: string) {
   localStorage.setItem(MODEL, v);
+}
+export function getReasoning(): boolean {
+  const v = localStorage.getItem(REASON);
+  if (v === "0" || v === "false") return false;
+  return true;
+}
+export function setReasoning(v: boolean) {
+  localStorage.setItem(REASON, v ? "1" : "0");
 }
 export function getBook(): Page[] {
   try {
