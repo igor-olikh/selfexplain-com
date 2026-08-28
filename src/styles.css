@@ -414,6 +414,54 @@ h1.station {
 .hole b { display: block; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gap); }
 .hole q { display: block; font-family: "Fraunces", serif; font-style: italic; margin: 6px 0; }
 .hole p { margin: 6px 0 0; color: var(--chalk-dim); font-size: 14px; }
+.hole-look {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.src-hint {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 6px;
+  margin: -6px 0 0;
+}
+.src-hint-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--chalk-dim);
+  background: transparent;
+  color: var(--chalk);
+  display: grid;
+  place-items: center;
+}
+.src-hint-btn:hover,
+.src-hint:focus-within .src-hint-btn {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.src-hint-btn svg { width: 12px; height: 12px; display: block; }
+.src-hint-tip {
+  display: none;
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 4px);
+  z-index: 6;
+  width: min(280px, 68vw);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: var(--shadow);
+}
+.src-hint:hover .src-hint-tip,
+.src-hint:focus-within .src-hint-tip {
+  display: block;
+}
 
 .passages { display: flex; flex-direction: column; gap: 12px; }
 .passage {

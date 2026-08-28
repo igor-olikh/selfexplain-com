@@ -54,7 +54,7 @@ JSON:
 
 Hole kinds: jargon, skipped_why, missing_step, contradiction, vague, circular, incomplete.
 
-For each hole: quote THEIR words, say why it fails the Feynman test, and say WHAT TO LOOK UP in the source — not the answer.
+For each hole: quote THEIR words, say why it fails the Feynman test, say WHAT TO LOOK UP in the source, and add in_text: 1–2 short sentences of what the SOURCE actually says on that point. Not a lecture. Not a model explanation. Just the relevant fact from the text, simple words or a short quote.
 
 If the explanation is actually solid, return few holes and say so plainly. Empty flattery is forbidden; empty nitpicking is also forbidden.
 
@@ -63,7 +63,7 @@ JSON:
   "solid": boolean,
   "summary": "2-4 sentences, blunt",
   "holes": [
-    { "id": "h1", "kind": "jargon", "quote": "...", "why": "...", "look_for": "what to find in the source, not the answer" }
+    { "id": "h1", "kind": "jargon", "quote": "...", "why": "...", "look_for": "what to find in the source", "in_text": "what the source actually says, 1-2 short sentences" }
   ]
 }`,
 
@@ -273,7 +273,7 @@ async function handleStep(request, env, body) {
     userParts.push(`LEARNER ANSWERS:\n${JSON.stringify(p.answers, null, 2)}`);
   }
   userParts.push(
-    `UI language: ${uiLang}. Write warning, hook, question, why, look_for, pointer, summary, verdict, quiz prompts, maps, breaks, owned, still_fake, next in this language — unless the learner is clearly writing in another language, then follow the learner. Quoted source stays verbatim.`
+    `UI language: ${uiLang}. Write warning, hook, question, why, look_for, in_text, pointer, summary, verdict, quiz prompts, maps, breaks, owned, still_fake, next in this language — unless the learner is clearly writing in another language, then follow the learner. Quoted source stays verbatim.`
   );
   userParts.push(`Do the ${step} task. JSON only.`);
 

@@ -54,6 +54,26 @@ function kindLabel(lang: Lang, kind: string) {
   return label === key ? kind : label;
 }
 
+function SourceHint({ text, label }: { text?: string; label: string }) {
+  if (!text?.trim()) return null;
+  return (
+    <span className="src-hint">
+      <button type="button" className="src-hint-btn" aria-label={label}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path
+            fill="currentColor"
+            d="M11 10h2v7h-2zm0-3.5h2V8h-2z"
+          />
+        </svg>
+      </button>
+      <span className="src-hint-tip" role="tooltip">
+        {text.trim()}
+      </span>
+    </span>
+  );
+}
+
 function quizLabel(lang: Lang, kind: string) {
   const key = `quiz.${kind}`;
   const label = t(lang, key);
@@ -743,7 +763,10 @@ export function App() {
                           <b>{kindLabel(lang, h.kind)}</b>
                           <q>«{h.quote}»</q>
                           <p>{h.why}</p>
-                          <p>{t(lang, "gaps.look", { text: h.look_for })}</p>
+                          <p className="hole-look">
+                            <span>{t(lang, "gaps.look", { text: h.look_for })}</span>
+                            <SourceHint text={h.in_text} label={t(lang, "gaps.inText")} />
+                          </p>
                         </div>
                       ))}
                     </div>

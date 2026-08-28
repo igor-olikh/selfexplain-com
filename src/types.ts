@@ -23,6 +23,7 @@ export type Hole = {
   quote: string;
   why: string;
   look_for: string;
+  in_text?: string;
 };
 
 export type Passage = {

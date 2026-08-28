@@ -94,6 +94,7 @@ const en: Record<string, string> = {
   "young.yours": "YOUR EXPLANATION",
   "gaps.hint": "A hole is where you stalled, hid behind a word, or skipped the “why”.",
   "gaps.look": "Look for in the text: {text}",
+  "gaps.inText": "What the text actually said",
   "gaps.next": "Open the text on the holes",
   "material.hint":
     "Do not reread everything. Only the bits that close the holes. Then, in your words — what is clear now.",
@@ -257,6 +258,7 @@ const uk: Record<string, string> = {
   "young.yours": "ТВОЄ ПОЯСНЕННЯ",
   "gaps.hint": "Діра — місце, де ти запнувся, сховався за словом або перескочив «чому».",
   "gaps.look": "Шукати в тексті: {text}",
+  "gaps.inText": "Що було в тексті насправді",
   "gaps.next": "Відкрити текст на дірах",
   "material.hint":
     "Не перечитуй усе. Лише уривки, які закривають діри. Потім своїми словами — що тепер ясно.",
@@ -420,6 +422,7 @@ const ru: Record<string, string> = {
   "young.yours": "ТВОЁ ОБЪЯСНЕНИЕ",
   "gaps.hint": "Дыра — место, где ты запнулся, спрятался за словом или перескочил «почему».",
   "gaps.look": "Искать в тексте: {text}",
+  "gaps.inText": "Что было в тексте на самом деле",
   "gaps.next": "Открыть текст на дырах",
   "material.hint":
     "Не перечитывай всё. Только куски, которые закрывают дыры. Потом своими словами — что теперь ясно.",
