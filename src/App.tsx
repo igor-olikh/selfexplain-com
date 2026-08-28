@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DEMO } from "./demo";
 import {
   authMe,
@@ -125,6 +125,8 @@ export function App() {
     google: false,
     apple: false,
   });
+  const youngChatRef = useRef<HTMLDivElement>(null);
+  const youngLastRef = useRef<HTMLDivElement>(null);
 
   const current = STEPS[stepI];
   const stepTitle = t(lang, `steps.${current.key}.title`);
@@ -136,6 +138,16 @@ export function App() {
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute("content", t(lang, "meta.description"));
   }, [lang]);
+
+  useEffect(() => {
+    if (screen !== "run" || current.key !== "young") return;
+    const id = requestAnimationFrame(() => {
+      const chat = youngChatRef.current;
+      if (chat) chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
+      youngLastRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [qa, pendingQ, busy, screen, current.key]);
 
   useEffect(() => {
     apiStatus()
@@ -676,14 +688,17 @@ export function App() {
                 {current.key === "young" && (
                   <>
                     <p className="hint">{t(lang, "young.hint")}</p>
-                    <div className="chat">
+                    <div className="chat" ref={youngChatRef}>
                       {qa.map((turn, i) => (
                         <div key={i}>
                           <div className="bubble kid">— {turn.q}</div>
                           <div className="bubble you">{turn.a}</div>
                         </div>
                       ))}
-                      {pendingQ && <div className="bubble kid">— {pendingQ}</div>}
+                      {pendingQ && qa[qa.length - 1]?.q !== pendingQ && (
+                        <div className="bubble kid">— {pendingQ}</div>
+                      )}
+                      <div ref={youngLastRef} />
                     </div>
                     <div className="paper" style={{ minHeight: 0, marginTop: 10 }}>
                       <textarea

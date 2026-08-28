@@ -386,6 +386,7 @@ h1.station {
   max-height: 48vh;
   overflow: auto;
   padding-right: 4px;
+  scroll-behavior: smooth;
 }
 .bubble {
   padding: 12px 14px;
