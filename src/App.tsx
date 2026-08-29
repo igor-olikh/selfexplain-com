@@ -1205,6 +1205,16 @@ export function App() {
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h2>{t(lang, "settings.title")}</h2>
             <p>{t(lang, "settings.body")}</p>
+            <p>
+              <a
+                className="key-link"
+                href="https://openrouter.ai/keys"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t(lang, "settings.getKey")}
+              </a>
+            </p>
             <label>{t(lang, "settings.key")}</label>
             <input
               type="password"

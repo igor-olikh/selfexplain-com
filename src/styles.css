@@ -577,6 +577,10 @@ h1.station {
   margin: 0 0 8px;
 }
 .modal p { color: var(--ink-soft); line-height: 1.5; }
+.modal a.key-link {
+  color: var(--ink);
+  font-size: 14px;
+}
 .name-block {
   background: rgba(27, 23, 19, 0.05);
   border-left: 3px solid var(--amber);

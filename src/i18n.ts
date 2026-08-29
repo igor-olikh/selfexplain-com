@@ -142,9 +142,10 @@ const en: Record<string, string> = {
   "quiz.why": "why",
   "quiz.whatif": "what if",
   "quiz.teach": "teach",
-  "settings.title": "OpenRouter key",
+  "settings.title": "Your OpenRouter key",
   "settings.body":
-    "The site talks to OpenRouter from your machine. The key lives in the browser. You can also put it in a .env file.",
+    "To use this site, paste an OpenRouter API key. It is saved only in your browser. Then you can learn here.",
+  "settings.getKey": "openrouter.ai/keys",
   "settings.key": "Key",
   "settings.model": "Model",
   "settings.mode": "Mode",
@@ -321,7 +322,8 @@ const uk: Record<string, string> = {
   "quiz.teach": "навчи",
   "settings.title": "Ключ OpenRouter",
   "settings.body":
-    "Сайт ходить в OpenRouter з твоєї машини. Ключ живе в браузері. Можна також покласти його у файл .env.",
+    "Щоб учитися тут, встав ключ OpenRouter (API key). Він зберігається лише в твоєму браузері. Після цього система запрацює.",
+  "settings.getKey": "openrouter.ai/keys",
   "settings.key": "Ключ",
   "settings.model": "Модель",
   "settings.mode": "Режим",
@@ -498,7 +500,8 @@ const ru: Record<string, string> = {
   "quiz.teach": "научи",
   "settings.title": "Ключ OpenRouter",
   "settings.body":
-    "Сайт ходит в OpenRouter с твоей машины. Ключ живёт в браузере. Можно также положить его в файл .env.",
+    "Чтобы учиться здесь, вставь ключ OpenRouter (API key). Он хранится только в твоём браузере. После этого система заработает.",
+  "settings.getKey": "openrouter.ai/keys",
   "settings.key": "Ключ",
   "settings.model": "Модель",
   "settings.mode": "Режим",
