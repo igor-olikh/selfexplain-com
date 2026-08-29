@@ -50,6 +50,10 @@ export type Page = {
   concept: string;
   final: string;
   score: number;
+  verdict?: string;
+  owned?: string[];
+  still_fake?: string[];
+  next?: string;
 };
 
 export const MODELS = [

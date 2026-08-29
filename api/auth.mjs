@@ -371,13 +371,35 @@ async function appleCallback(request, env) {
   ]);
 }
 
+function pageFromRow(row) {
+  let extra = {};
+  if (row.grade_json) {
+    try {
+      extra = JSON.parse(row.grade_json) || {};
+    } catch {
+      extra = {};
+    }
+  }
+  return {
+    id: row.id,
+    at: row.at,
+    concept: row.concept,
+    final: row.final,
+    score: Number(row.score) || 0,
+    verdict: extra.verdict || "",
+    owned: extra.owned || [],
+    still_fake: extra.still_fake || [],
+    next: extra.next || "",
+  };
+}
+
 async function handleBookGet(env, user) {
   const { results } = await env.DB.prepare(
-    "SELECT id, at, concept, final, score FROM pages WHERE user_id = ? ORDER BY at DESC LIMIT 40"
+    "SELECT id, at, concept, final, score, grade_json FROM pages WHERE user_id = ? ORDER BY at DESC LIMIT 40"
   )
     .bind(user.id)
     .all();
-  return json({ pages: results || [] });
+  return json({ pages: (results || []).map(pageFromRow) });
 }
 
 async function handleBookPost(request, env, user) {
@@ -390,17 +412,26 @@ async function handleBookPost(request, env, user) {
     const final = String(p.final || "").slice(0, 20000);
     const score = Math.max(0, Math.min(10, Number(p.score) || 0));
     const at = Number(p.at) || Date.now();
+    const grade_json = JSON.stringify({
+      verdict: String(p.verdict || "").slice(0, 4000),
+      owned: Array.isArray(p.owned) ? p.owned.slice(0, 20).map((x) => String(x).slice(0, 400)) : [],
+      still_fake: Array.isArray(p.still_fake)
+        ? p.still_fake.slice(0, 20).map((x) => String(x).slice(0, 400))
+        : [],
+      next: String(p.next || "").slice(0, 800),
+    });
     await env.DB.prepare(
-      `INSERT INTO pages (id, user_id, at, concept, final, score)
-       VALUES (?, ?, ?, ?, ?, ?)
+      `INSERT INTO pages (id, user_id, at, concept, final, score, grade_json)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET
          concept = excluded.concept,
          final = excluded.final,
          score = excluded.score,
-         at = excluded.at
+         at = excluded.at,
+         grade_json = excluded.grade_json
        WHERE pages.user_id = excluded.user_id`
     )
-      .bind(p.id, user.id, at, concept, final, score)
+      .bind(p.id, user.id, at, concept, final, score, grade_json)
       .run();
   }
   return handleBookGet(env, user);

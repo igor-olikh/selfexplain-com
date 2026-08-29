@@ -109,7 +109,7 @@ export async function fetchBook() {
   return data.pages || [];
 }
 
-export async function pushBook(pages: { id: string; at: number; concept: string; final: string; score: number }[]) {
+export async function pushBook(pages: import("./types").Page[]) {
   const lang = getLang();
   const res = await fetch("/api/book", {
     method: "POST",

@@ -513,6 +513,10 @@ export function App() {
         concept: concept?.name || "",
         final: finalText,
         score: data.score,
+        verdict: data.verdict,
+        owned: data.owned,
+        still_fake: data.still_fake,
+        next: data.next,
       };
       addPage(page);
       let next = getBook();
@@ -723,10 +727,12 @@ export function App() {
                       setScreen("read");
                     }}
                   >
-                    <b>{p.concept}</b>
+                    <div className="page-top">
+                      <b>{p.concept}</b>
+                      <span className="page-score">{t(lang, "book.score", { score: p.score ?? 0 })}</span>
+                    </div>
                     <small>
-                      {new Date(p.at).toLocaleString(LANG_LOCALE[lang])} ·{" "}
-                      {t(lang, "book.score", { score: p.score })}
+                      {new Date(p.at).toLocaleString(LANG_LOCALE[lang])}
                     </small>
                     <p>{p.final}</p>
                   </button>
@@ -740,9 +746,41 @@ export function App() {
               <p className="kicker">{t(lang, "read.kicker")}</p>
               <h1 className="station">{reading.concept}</h1>
               <p className="hint">
-                {new Date(reading.at).toLocaleString(LANG_LOCALE[lang])} ·{" "}
-                {t(lang, "read.score", { score: reading.score })}
+                {new Date(reading.at).toLocaleString(LANG_LOCALE[lang])}
               </p>
+              <div className="grade" style={{ margin: "8px 0 16px" }}>
+                <div className="score">{reading.score ?? 0}</div>
+                <div>
+                  {reading.verdict && (
+                    <p className="lede" style={{ maxWidth: "none", fontSize: 20 }}>
+                      {reading.verdict}
+                    </p>
+                  )}
+                  {reading.owned && reading.owned.length > 0 && (
+                    <>
+                      <p className="okmsg">{t(lang, "nail.owned")}</p>
+                      <ul>
+                        {reading.owned.map((x, i) => (
+                          <li key={i}>{x}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  {reading.still_fake && reading.still_fake.length > 0 && (
+                    <>
+                      <p className="warn">{t(lang, "nail.fake")}</p>
+                      <ul>
+                        {reading.still_fake.map((x, i) => (
+                          <li key={i}>{x}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  {reading.next && (
+                    <p className="hint">{t(lang, "nail.next", { text: reading.next })}</p>
+                  )}
+                </div>
+              </div>
               <div className="paper">
                 <p className="paper-body">{reading.final}</p>
               </div>

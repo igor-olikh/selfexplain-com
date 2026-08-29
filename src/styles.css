@@ -622,7 +622,20 @@ h1.station {
   border: 0;
   border-radius: 4px;
 }
+.page-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
 .page b { font-family: "Fraunces", serif; font-size: 18px; display: block; }
+.page-score {
+  flex-shrink: 0;
+  font-family: "Fraunces", serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--amber);
+}
 .page small { color: var(--ink-soft); }
 .page p {
   margin: 8px 0 0;

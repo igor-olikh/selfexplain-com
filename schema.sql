@@ -19,7 +19,8 @@ CREATE TABLE IF NOT EXISTS pages (
   at INTEGER NOT NULL,
   concept TEXT NOT NULL,
   final TEXT NOT NULL,
-  score INTEGER NOT NULL
+  score INTEGER NOT NULL,
+  grade_json TEXT
 );
 
 CREATE TABLE IF NOT EXISTS oauth_states (
