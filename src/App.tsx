@@ -76,6 +76,11 @@ function SourceHint({ text, label }: { text?: string; label: string }) {
   );
 }
 
+function WaitNote({ text }: { text?: string }) {
+  if (!text) return null;
+  return <p className="btn-why">{text}</p>;
+}
+
 function quizLabel(lang: Lang, kind: string) {
   const key = `quiz.${kind}`;
   const label = t(lang, key);
@@ -646,7 +651,12 @@ export function App() {
                   placeholder={t(lang, "home.pastePh")}
                 />
                 <div className="row">
-                  <button className="primary" onClick={start} disabled={busy}>
+                  <button
+                    className="primary"
+                    onClick={start}
+                    disabled={busy || countWords(source) < 40}
+                    title={countWords(source) < 40 ? t(lang, "wait.source") : undefined}
+                  >
                     {t(lang, "home.start")}
                   </button>
                   <button
@@ -657,6 +667,11 @@ export function App() {
                   >
                     {t(lang, "home.demo")}
                   </button>
+                  <WaitNote
+                    text={
+                      !busy && countWords(source) < 40 ? t(lang, "wait.source") : undefined
+                    }
+                  />
                 </div>
                 <div className="meta">
                   <span>{t(lang, "home.words", { n: countWords(source) })}</span>
@@ -758,9 +773,19 @@ export function App() {
                       </div>
                     </div>
                     <div className="row">
-                      <button className="primary" onClick={goYoung} disabled={busy}>
+                      <button
+                        className="primary"
+                        onClick={goYoung}
+                        disabled={busy || countWords(explanation) < 40}
+                        title={countWords(explanation) < 40 ? t(lang, "wait.explain") : undefined}
+                      >
                         {t(lang, "explain.next")}
                       </button>
+                      <WaitNote
+                        text={
+                          !busy && countWords(explanation) < 40 ? t(lang, "wait.explain") : undefined
+                        }
+                      />
                     </div>
                   </>
                 )}
@@ -792,20 +817,36 @@ export function App() {
                       />
                     </div>
                     <div className="row">
-                      <button className="primary" onClick={sendAnswer} disabled={busy}>
+                      <button
+                        className="primary"
+                        onClick={sendAnswer}
+                        disabled={busy || answer.trim().length < 8}
+                        title={
+                          !busy && answer.trim().length < 8 ? t(lang, "wait.reply") : undefined
+                        }
+                      >
                         {t(lang, "young.reply")}
                       </button>
                       <button
                         className="ghost"
                         onClick={goGaps}
                         disabled={busy || qa.length < 3}
+                        title={
+                          qa.length < 3
+                            ? t(lang, "wait.rounds", { n: 3 - qa.length })
+                            : undefined
+                        }
                       >
                         {t(lang, "young.enough")}
                       </button>
+                      <WaitNote
+                        text={
+                          !busy && qa.length < 3
+                            ? t(lang, "wait.rounds", { n: 3 - qa.length })
+                            : undefined
+                        }
+                      />
                     </div>
-                    {qa.length < 3 && (
-                      <p className="hint">{t(lang, "young.more", { n: 3 - qa.length })}</p>
-                    )}
                   </>
                 )}
 
@@ -849,9 +890,19 @@ export function App() {
                         className="primary"
                         onClick={goAnalogy}
                         disabled={busy || countWords(materialNotes) < 15}
+                        title={
+                          countWords(materialNotes) < 15 ? t(lang, "wait.material") : undefined
+                        }
                       >
                         {t(lang, "material.next")}
                       </button>
+                      <WaitNote
+                        text={
+                          !busy && countWords(materialNotes) < 15
+                            ? t(lang, "wait.material")
+                            : undefined
+                        }
+                      />
                     </div>
                   </>
                 )}
@@ -868,12 +919,31 @@ export function App() {
                       />
                     </div>
                     <div className="row">
-                      <button className="primary" onClick={testAnalogy} disabled={busy}>
+                      <button
+                        className="primary"
+                        onClick={testAnalogy}
+                        disabled={busy || countWords(analogy) < 12}
+                        title={countWords(analogy) < 12 ? t(lang, "wait.analogy") : undefined}
+                      >
                         {t(lang, "analogy.test")}
                       </button>
-                      <button className="ghost" onClick={goNail} disabled={!analogyFb}>
+                      <button
+                        className="ghost"
+                        onClick={goNail}
+                        disabled={!analogyFb}
+                        title={!analogyFb ? t(lang, "wait.test") : undefined}
+                      >
                         {t(lang, "analogy.next")}
                       </button>
+                      <WaitNote
+                        text={
+                          !busy && countWords(analogy) < 12
+                            ? t(lang, "wait.analogy")
+                            : !analogyFb
+                              ? t(lang, "wait.test")
+                              : undefined
+                        }
+                      />
                     </div>
                     {analogyFb && (
                       <div className="holes" style={{ marginTop: 12 }}>
@@ -908,9 +978,23 @@ export function App() {
                           />
                         </div>
                         <div className="row">
-                          <button className="primary" onClick={makeQuiz} disabled={busy}>
+                          <button
+                            className="primary"
+                            onClick={makeQuiz}
+                            disabled={busy || countWords(finalText) < 30}
+                            title={
+                              countWords(finalText) < 30 ? t(lang, "wait.final") : undefined
+                            }
+                          >
                             {t(lang, "nail.quiz")}
                           </button>
+                          <WaitNote
+                            text={
+                              !busy && countWords(finalText) < 30
+                                ? t(lang, "wait.final")
+                                : undefined
+                            }
+                          />
                         </div>
                       </>
                     )}
@@ -938,9 +1022,21 @@ export function App() {
                             className="primary"
                             onClick={gradeIt}
                             disabled={busy || answers.some((a) => a.trim().length < 6)}
+                            title={
+                              answers.some((a) => a.trim().length < 6)
+                                ? t(lang, "wait.quiz")
+                                : undefined
+                            }
                           >
                             {t(lang, "nail.grade")}
                           </button>
+                          <WaitNote
+                            text={
+                              !busy && answers.some((a) => a.trim().length < 6)
+                                ? t(lang, "wait.quiz")
+                                : undefined
+                            }
+                          />
                         </div>
                       </>
                     )}

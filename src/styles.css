@@ -134,6 +134,20 @@ textarea { resize: vertical; }
   align-items: center;
 }
 .ghost:hover { border-color: var(--chalk-dim); }
+.ghost:disabled,
+.secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.ghost:disabled:hover { border-color: var(--rule); }
+.btn-why {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--amber);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.paste .btn-why { color: var(--ink-soft); }
 .auth-ico {
   width: 36px;
   height: 36px;
