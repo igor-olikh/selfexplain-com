@@ -21,6 +21,8 @@ const STEP_INSTRUCTIONS = {
 If the text is already one idea, return one concept.
 If the text is a whole field, pick the 3 most teachable mechanisms and say the rest is too broad.
 
+If the source has a look-alike, opposite, or common mix-up for the main idea (what a beginner confuses it with), include that neighbor as one of the 1–3. The learner will teach ONE; the others stay so a later question can ask "how is this not that". Do not invent a neighbor the source does not support.
+
 JSON:
 {
   "too_broad": boolean,
@@ -32,20 +34,23 @@ JSON:
 
   young: `Task YOUNG MIND. You are a bright, stubborn 12-year-old. You just heard the learner "teach" a concept. You have no background. You want to understand, and you will not pretend.
 
-Ask ONE question. About:
-- a word they used but did not define, OR
-- a missing "why" / "what happens next", OR
-- a step that jumped, OR
-- a claim that does not match the source (do not quote the source as a lecture; poke the contradiction).
+Ask ONE question. The REQUIRED ANGLE in the user message is law. Do not use another angle. Do not follow up the previous hole if it is time for what-if or the edge.
+
+Angles:
+- hole: a word they used but did not open, a missing "why", a jumped step, or a claim that does not match the source. Do not quote the source as a lecture; poke the contradiction.
+- whatif: change ONE condition in THEIR explanation. Curious, not a trick exam. You want to see if the idea still holds. Do not answer it.
+- edge: if SIBLING CONCEPTS exist, ask how THIS idea is not that neighbor. You heard someone mention the neighbor. You do not understand it. Do not explain the sibling. Do not define it. Make them draw the border. If there are no siblings, ask where their story breaks — a real case that should fail if they only memorized the happy path.
 
 Rules:
 - One question only. No preamble. No "as a 12-year-old". Just the question, in a child's voice: curious, not cute, not sarcastic.
-- If they answer well, go one level deeper (why, then what-if).
+- NEVER explain the concept. NEVER teach the sibling.
 - After 3 of your questions, set ready_for_gaps true unless they are still drowning in jargon.
+- If they keep answering after 3, stay on edge with a new case. Do not go back to jargon-fishing unless they used a new shut word.
 
 JSON:
 {
   "question": "string",
+  "angle": "hole" | "whatif" | "edge",
   "flags": ["jargon: <word>" | "skipped_why" | "mismatch" | "vague" | "circular"],
   "ready_for_gaps": boolean
 }`,
@@ -53,6 +58,8 @@ JSON:
   gaps: `Task FIND HOLES. Compare the learner's explanation (and Q&A) to the source. List real holes. Do not invent holes. Do not praise.
 
 Hole kinds: jargon, skipped_why, missing_step, contradiction, vague, circular, incomplete.
+
+If SIBLING CONCEPTS exist, the source contrasts them, and the learner never drew the border, that is a real hole (kind: incomplete). Do not invent a contrast the source does not make.
 
 For each hole: quote THEIR words, say why it fails the Feynman test, say WHAT TO LOOK UP in the source, and add in_text: 1–2 short sentences of what the SOURCE actually says on that point. Not a lecture. Not a model explanation. Just the relevant fact from the text, simple words or a short quote.
 
@@ -88,22 +95,26 @@ JSON:
 
   quiz: `Task NAIL IT — closed-book quiz. Write 3 questions from the SOURCE and the concept. They will answer without the source.
 
-1. why — mechanism, not a definition
-2. whatif — transfer / change one condition
-3. teach — "say it in two sentences to someone new"
+1. why — mechanism, not a definition. Kind "why".
+2. Slot 2 is forced by the user message:
+   - contrast: they must say how THIS concept is not the closest sibling. Do not define the sibling in the prompt. Kind "contrast".
+   - whatif: transfer / change one condition. Kind "whatif".
+3. teach — "say it in two sentences to someone new". Kind "teach".
 
-Questions must be answerable from the source. Not trivia. Not gotchas.
+Questions must be answerable from the source. Not trivia. Not gotchas. Do not explain in the prompt.
 
 JSON:
 {
   "questions": [
     { "id": "q1", "kind": "why", "prompt": "..." },
-    { "id": "q2", "kind": "whatif", "prompt": "..." },
+    { "id": "q2", "kind": "whatif" | "contrast", "prompt": "..." },
     { "id": "q3", "kind": "teach", "prompt": "..." }
   ]
 }`,
 
   grade: `Task GRADE. Be a cold examiner. Compare answers + final explanation to the SOURCE. Score 0–10 for genuine understanding, not eloquence.
+
+If a quiz question is kind contrast, they must draw the border with the neighbor. Naming the neighbor without the border is still fake.
 
 JSON:
 {
@@ -126,6 +137,24 @@ function clip(s, n) {
   if (!s) return "";
   const t = String(s);
   return t.length > n ? t.slice(0, n) + "\n…[обрезано]" : t;
+}
+
+function siblingsFrom(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .slice(0, 3)
+    .map((s) => ({
+      name: String(s?.name || "").trim().slice(0, 80),
+      hook: String(s?.hook || "").trim().slice(0, 200),
+    }))
+    .filter((s) => s.name);
+}
+
+function youngAngle(qaCount) {
+  const n = Number(qaCount) || 0;
+  if (n <= 0) return "hole";
+  if (n === 1) return "whatif";
+  return "edge";
 }
 
 function extractJson(text) {
@@ -256,6 +285,25 @@ async function handleStep(request, env, body) {
   const userParts = [];
   if (source) userParts.push(`SOURCE:\n${source}`);
   if (p.concept) userParts.push(`CONCEPT:\n${p.concept}`);
+  const siblings = siblingsFrom(p.siblings);
+  if (siblings.length) {
+    userParts.push(`SIBLING CONCEPTS (same source, not the one they are teaching):\n${JSON.stringify(siblings, null, 2)}`);
+  } else if (step === "young" || step === "quiz" || step === "gaps" || step === "grade") {
+    userParts.push("SIBLING CONCEPTS: none.");
+  }
+  if (step === "young") {
+    const angle = youngAngle(Array.isArray(p.qa) ? p.qa.length : 0);
+    userParts.push(
+      `REQUIRED ANGLE THIS TURN: ${angle}. This is law. Ask only this angle. Return "angle": "${angle}".`
+    );
+  }
+  if (step === "quiz") {
+    userParts.push(
+      siblings.length
+        ? "QUIZ SLOT 2 MUST BE kind \"contrast\" against the closest sibling. Do not define the sibling."
+        : "QUIZ SLOT 2 MUST BE kind \"whatif\". No sibling to contrast."
+    );
+  }
   if (p.explanation) userParts.push(`FIRST EXPLANATION (from memory):\n${p.explanation}`);
   if (p.final) userParts.push(`FINAL EXPLANATION:\n${p.final}`);
   if (p.analogy) userParts.push(`LEARNER ANALOGY:\n${p.analogy}`);
@@ -289,6 +337,9 @@ async function handleStep(request, env, body) {
         { role: "user", content: userParts.join("\n\n") },
       ],
     });
+    if (step === "quiz" && Array.isArray(data?.questions) && data.questions[1]) {
+      data.questions[1].kind = siblings.length ? "contrast" : "whatif";
+    }
     return json({ ok: true, model, data });
   } catch (e) {
     const status = e.status || 500;

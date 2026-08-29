@@ -24,11 +24,11 @@ Feynman never published “seven letters”. F-E-Y-N-M-A-N is the four-step prac
 
 1. F Focus — one idea, not a chapter
 2. E From memory — the book is closed (retrieval)
-3. Y Young mind — teach a twelve-year-old (protégé / teaching)
+3. Y Young mind — teach a twelve-year-old. Three questions, three sides: a shut word, a what-if, and how this is not a neighbor idea from the same text.
 4. N Note the holes — jargon, skipped why, circular talk
 5. M Material — back to the source for those holes only
 6. A Analogy — the user invents the image; the AI finds where it lies
-7. N Nail it — rewrite without the book, then three questions
+7. N Nail it — rewrite without the book, then three questions (why, what-if or “how is this not the neighbor”, teach)
 
 ## How to cite
 

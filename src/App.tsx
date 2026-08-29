@@ -49,6 +49,13 @@ function countWords(s: string) {
   return s.trim().split(/\s+/).filter(Boolean).length;
 }
 
+function siblingsOf(all: Concept[], picked: Concept | null) {
+  if (!picked) return [];
+  return all
+    .filter((c) => c.id !== picked.id)
+    .map((c) => ({ name: c.name, hook: c.hook }));
+}
+
 function kindLabel(lang: Lang, kind: string) {
   const key = `kind.${kind}`;
   const label = t(lang, key);
@@ -368,6 +375,7 @@ export function App() {
       const data = await run<{ question: string }>("young", {
         source,
         concept: concept?.name,
+        siblings: siblingsOf(concepts, concept),
         explanation,
         qa: [],
       });
@@ -387,6 +395,7 @@ export function App() {
       const data = await run<{ question: string; ready_for_gaps?: boolean }>("young", {
         source,
         concept: concept?.name,
+        siblings: siblingsOf(concepts, concept),
         explanation,
         qa: nextQa,
       });
@@ -401,6 +410,7 @@ export function App() {
       const data = await run<{ solid: boolean; summary: string; holes: Hole[] }>("gaps", {
         source,
         concept: concept?.name,
+        siblings: siblingsOf(concepts, concept),
         explanation,
         qa,
       });
@@ -469,6 +479,7 @@ export function App() {
       const data = await run<{ questions: Question[] }>("quiz", {
         source,
         concept: concept?.name,
+        siblings: siblingsOf(concepts, concept),
         explanation,
         final: finalText,
         analogy,
@@ -486,6 +497,7 @@ export function App() {
       const data = await run<Grade>("grade", {
         source,
         concept: concept?.name,
+        siblings: siblingsOf(concepts, concept),
         explanation,
         final: finalText,
         analogy,

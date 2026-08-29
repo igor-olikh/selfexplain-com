@@ -95,7 +95,7 @@ const en: Record<string, string> = {
   "explain.dontPeek": "don't peek",
   "explain.next": "Teach the student",
   "young.hint":
-    "They do not know the topic. If you said a hard word and did not open it, they will ask what it means. Answer. At least three rounds.",
+    "They do not know the topic. Three questions, three sides: a word you left shut, a what-if, and how this is not the neighbor. Answer. At least three rounds.",
   "young.ph": "Answer the student…",
   "young.reply": "Reply",
   "young.enough": "Enough questions — find the holes",
@@ -141,6 +141,7 @@ const en: Record<string, string> = {
   "kind.incomplete": "you did not finish",
   "quiz.why": "why",
   "quiz.whatif": "what if",
+  "quiz.contrast": "not that",
   "quiz.teach": "teach",
   "settings.title": "Your OpenRouter key",
   "settings.body":
@@ -163,7 +164,7 @@ const en: Record<string, string> = {
     "Feynman never published “seven letters”. He tested understanding like this: explain it simply, find the hole, go back to the source, simplify. F-E-Y-N-M-A-N is those steps, cut so you cannot skip the work.",
   "about.f": "F Focus. One idea. A chapter is too wide.",
   "about.e": "E From memory. You write with the book closed. Recall beats rereading.",
-  "about.y": "Y Young mind. You teach a child. Expecting to teach already improves memory.",
+  "about.y": "Y Young mind. You teach a child. They ask from three sides, not the same hole three times.",
   "about.n1": "N Note the holes. Jargon and a missing “why” are not knowledge.",
   "about.m": "M Material. Back to the text only for the holes. Not the whole chapter again.",
   "about.a": "A Analogy. An image you invented. A borrowed image does not count.",
@@ -273,7 +274,7 @@ const uk: Record<string, string> = {
   "explain.dontPeek": "не підглядай",
   "explain.next": "Учити учня",
   "young.hint":
-    "Він не знає тему. Якщо ти сказав важке слово і не пояснив — він спитає, що це. Відповідай. Мінімум три кола.",
+    "Він не знає тему. Три питання — три боки: слово, яке ти не відкрив, «а якщо», і чим це не сусідня ідея. Відповідай. Мінімум три кола.",
   "young.ph": "Відповісти учню…",
   "young.reply": "Відповісти",
   "young.enough": "Досить питань — шукай діри",
@@ -319,6 +320,7 @@ const uk: Record<string, string> = {
   "kind.incomplete": "не договорив",
   "quiz.why": "чому",
   "quiz.whatif": "а якщо",
+  "quiz.contrast": "не те",
   "quiz.teach": "навчи",
   "settings.title": "Ключ OpenRouter",
   "settings.body":
@@ -341,7 +343,7 @@ const uk: Record<string, string> = {
     "Фейнман не публікував «сім літер». Він перевіряв розуміння так: поясни просто, знайди діру, повернись до джерела, спрості. Літери F-E-Y-N-M-A-N — це ці кроки, розкладені так, щоб їх не можна було проскочити.",
   "about.f": "F фокус. Одна ідея. Розділ — занадто широко.",
   "about.e": "E з пам'яті. Пишеш без тексту. Пригадування вчить краще за перечитування.",
-  "about.y": "Y юний розум. Учиш дитину. Готовність учити вже покращує пам'ять.",
+  "about.y": "Y юний розум. Учиш дитину. Питає з трьох боків, не одну діру тричі.",
   "about.n1": "N знайти діри. Жаргон і пропущене «чому» — не знання.",
   "about.m": "M матеріал. Назад до тексту лише за дірами. Не все спочатку.",
   "about.a": "A аналогія. Образ, який ти сам вигадав. Чужий образ не рахується.",
@@ -451,7 +453,7 @@ const ru: Record<string, string> = {
   "explain.dontPeek": "не подглядывай",
   "explain.next": "Учить ученика",
   "young.hint":
-    "Он не знает тему. Если ты сказал «капитализация» и не объяснил — он спросит, что это. Отвечай. Минимум три круга.",
+    "Он не знает тему. Три вопроса — три стороны: слово, которое ты не открыл, «а если», и чем это не соседняя идея. Отвечай. Минимум три круга.",
   "young.ph": "Ответь ученику…",
   "young.reply": "Ответить",
   "young.enough": "Хватит вопросов — ищи дыры",
@@ -497,6 +499,7 @@ const ru: Record<string, string> = {
   "kind.incomplete": "не договорил",
   "quiz.why": "почему",
   "quiz.whatif": "а если",
+  "quiz.contrast": "не то",
   "quiz.teach": "научи",
   "settings.title": "Ключ OpenRouter",
   "settings.body":
@@ -519,7 +522,7 @@ const ru: Record<string, string> = {
     "Фейнман не публиковал «семь букв». Он проверял понимание так: объясни просто, найди дыру, вернись к источнику, упрости. Буквы F-E-Y-N-M-A-N — это эти шаги, разложенные так, чтобы их нельзя было проскочить.",
   "about.f": "F фокус. Одна идея. Глава — слишком широко.",
   "about.e": "E из памяти. Пишешь без текста. Вспоминание учит лучше перечитывания.",
-  "about.y": "Y юный ум. Учишь ребёнка. Готовность учить уже улучшает запоминание.",
+  "about.y": "Y юный ум. Учишь ребёнка. Спрашивает с трёх сторон, не одну дыру трижды.",
   "about.n1": "N найти дыры. Жаргон и пропущенное «почему» — не знание.",
   "about.m": "M материал. Назад к тексту только за дырами. Не всё сначала.",
   "about.a": "A аналогия. Образ, который ты сам придумал. Чужой образ не считается.",
