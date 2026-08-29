@@ -1021,13 +1021,6 @@ export function App() {
                           >
                             {t(lang, "nail.quiz")}
                           </button>
-                          <WaitNote
-                            text={
-                              !busy && countWords(finalText) < 30
-                                ? t(lang, "wait.final")
-                                : undefined
-                            }
-                          />
                         </div>
                       </>
                     )}
