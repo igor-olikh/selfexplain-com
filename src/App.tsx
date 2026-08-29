@@ -5,7 +5,6 @@ import {
   fetchBook,
   logout,
   pushBook,
-  signInWithApple,
   step,
   status as apiStatus,
   testKey,
@@ -116,17 +115,6 @@ function GoogleMark() {
       <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
       <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" />
       <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-    </svg>
-  );
-}
-
-function AppleMark() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M16.37 12.62c.02 2.43 2.13 3.24 2.15 3.25-.02.06-.33 1.14-1.1 2.26-.66.96-1.35 1.92-2.43 1.94-1.06.02-1.4-.63-2.61-.63s-1.59.61-2.59.65c-1.04.04-1.83-1.04-2.5-2-1.37-1.96-2.42-5.54-.99-7.96.71-1.2 1.98-1.96 3.36-1.98 1.05-.02 2.04.71 2.61.71.57 0 1.84-.87 3.11-.74.53.02 2.02.21 2.97 1.61-.08.05-1.77 1.03-1.75 3.09zm-1.87-6.22c.57-.69 1.52-1.21 2.31-1.23.1.93-.27 1.86-.82 2.53-.55.67-1.45 1.19-2.34 1.12-.11-.9.32-1.85.85-2.42z"
-      />
     </svg>
   );
 }
@@ -617,22 +605,6 @@ export function App() {
                     <GoogleMark />
                   </a>
                 )}
-                {providers.apple && (
-                  <a
-                    className="ghost auth-ico"
-                    href="/api/auth/apple"
-                    aria-label={t(lang, "auth.apple")}
-                    title={t(lang, "auth.apple")}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      signInWithApple().catch(() => {
-                        window.location.href = "/api/auth/apple";
-                      });
-                    }}
-                  >
-                    <AppleMark />
-                  </a>
-                )}
               </>
             )}
             <button className="ghost" onClick={() => setScreen("book")}>
@@ -713,7 +685,7 @@ export function App() {
               <h1 className="station">{t(lang, "book.title")}</h1>
               <p className="hint">{t(lang, "book.hint")}</p>
               <p className="hint">{t(lang, user ? "book.cloud" : "book.local")}</p>
-              {!user && (providers.google || providers.apple) && (
+              {!user && providers.google && (
                 <p className="hint">{t(lang, "auth.hint")}</p>
               )}
               {book.length === 0 && <p className="hint">{t(lang, "book.empty")}</p>}
