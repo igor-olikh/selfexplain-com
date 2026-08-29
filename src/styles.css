@@ -347,6 +347,13 @@ h1.station {
   font-weight: 600;
   margin: 0 0 8px;
 }
+.nail-topic {
+  font-family: "Fraunces", serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--amber);
+  margin: 0 0 10px;
+}
 .hint { color: var(--chalk-dim); margin: 0 0 16px; max-width: 60ch; line-height: 1.5; }
 
 .paper, .panel {

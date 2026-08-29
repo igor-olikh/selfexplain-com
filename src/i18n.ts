@@ -120,11 +120,12 @@ const en: Record<string, string> = {
   "analogy.thinkIcon": "Think for yourself",
   "analogy.thinkTip":
     "Do not type an answer. This question is only for you. Sit with it, then go on.",
+  "nail.topic": "Topic: {name}",
   "nail.hint":
-    "The book is closed again. Write the explanation clean. Shorter than the first time. Then three questions from memory.",
-  "nail.ph": "If it has to be short…",
+    "The book is closed again. Explain “{name}” clean. Shorter than the first time. Then three questions from memory.",
+  "nail.ph": "If it has to be short, {name} is…",
   "nail.quiz": "Test",
-  "nail.closed": "No text. Write what you have.",
+  "nail.closed": "No text. “{name}”. Write what you have.",
   "nail.grade": "Honest score",
   "nail.owned": "You own this",
   "nail.fake": "Still lying to yourself",
@@ -296,11 +297,12 @@ const uk: Record<string, string> = {
   "analogy.thinkIcon": "Подумай сам",
   "analogy.thinkTip":
     "Відповідати в поле не треба. Це питання лише для тебе. Подумай і йди далі.",
+  "nail.topic": "Тема: {name}",
   "nail.hint":
-    "Книжку знову закрито. Напиши пояснення чисто. Коротше, ніж уперше. Потім три питання з пам'яті.",
-  "nail.ph": "Якщо зовсім коротко…",
+    "Книжку знову закрито. Поясни «{name}» чисто. Коротше, ніж уперше. Потім три питання з пам'яті.",
+  "nail.ph": "Якщо зовсім коротко, {name} — це…",
   "nail.quiz": "Перевірка",
-  "nail.closed": "Без тексту. Пиши як є.",
+  "nail.closed": "Без тексту. «{name}». Пиши як є.",
   "nail.grade": "Чесна оцінка",
   "nail.owned": "Зрозумів",
   "nail.fake": "Ще брешеш собі",
@@ -472,11 +474,12 @@ const ru: Record<string, string> = {
   "analogy.thinkIcon": "Подумай сам",
   "analogy.thinkTip":
     "Отвечать в поле не нужно. Вопрос только для тебя. Подумай сам и иди дальше.",
+  "nail.topic": "Тема: {name}",
   "nail.hint":
-    "Книга снова закрыта. Напиши объяснение чисто. Короче, чем в первый раз. Потом три вопроса из памяти.",
-  "nail.ph": "Если совсем коротко…",
+    "Книга снова закрыта. Объясни «{name}» чисто. Короче, чем в первый раз. Потом три вопроса из памяти.",
+  "nail.ph": "Если совсем коротко, {name} — это…",
   "nail.quiz": "Проверка",
-  "nail.closed": "Без текста. Пиши как есть.",
+  "nail.closed": "Без текста. «{name}». Пиши как есть.",
   "nail.grade": "Честная оценка",
   "nail.owned": "Понял",
   "nail.fake": "Ещё врёшь себе",

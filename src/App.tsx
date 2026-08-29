@@ -995,14 +995,19 @@ export function App() {
 
                 {current.key === "nail" && (
                   <>
+                    {concept?.name && (
+                      <p className="nail-topic">{t(lang, "nail.topic", { name: concept.name })}</p>
+                    )}
                     {!questions.length && !grade && (
                       <>
-                        <p className="hint">{t(lang, "nail.hint")}</p>
+                        <p className="hint">
+                          {t(lang, "nail.hint", { name: concept?.name || "" })}
+                        </p>
                         <div className="paper">
                           <textarea
                             value={finalText}
                             onChange={(e) => setFinalText(e.target.value)}
-                            placeholder={t(lang, "nail.ph")}
+                            placeholder={t(lang, "nail.ph", { name: concept?.name || "…" })}
                           />
                         </div>
                         <div className="row">
@@ -1028,7 +1033,9 @@ export function App() {
                     )}
                     {questions.length > 0 && !grade && (
                       <>
-                        <p className="hint">{t(lang, "nail.closed")}</p>
+                        <p className="hint">
+                          {t(lang, "nail.closed", { name: concept?.name || "" })}
+                        </p>
                         <div className="quiz">
                           {questions.map((q, i) => (
                             <div className="q" key={q.id}>
