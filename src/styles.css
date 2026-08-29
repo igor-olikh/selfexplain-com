@@ -484,6 +484,14 @@ h1.station {
 .src-hint:focus-within .src-hint-tip {
   display: block;
 }
+.analogy-q {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.analogy-q .src-hint {
+  margin-top: -4px;
+}
 
 .passages { display: flex; flex-direction: column; gap: 12px; }
 .passage {

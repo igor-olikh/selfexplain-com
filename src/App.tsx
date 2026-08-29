@@ -76,6 +76,28 @@ function SourceHint({ text, label }: { text?: string; label: string }) {
   );
 }
 
+function ThinkHint({ label, tip }: { label: string; tip: string }) {
+  return (
+    <span className="src-hint">
+      <button type="button" className="src-hint-btn" aria-label={label}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            d="M8 15c-2.2-1.2-3.5-3.4-3.5-5.7C4.5 6 7.4 3.5 11 3.5s6.5 2.5 6.5 5.8c0 2.4-1.4 4.6-3.7 5.7v1.5H11.2V15"
+          />
+          <circle cx="8.2" cy="20" r="1.1" fill="currentColor" />
+          <circle cx="11" cy="18.2" r="0.8" fill="currentColor" />
+        </svg>
+      </button>
+      <span className="src-hint-tip" role="tooltip">
+        {tip}
+      </span>
+    </span>
+  );
+}
+
 function WaitNote({ text }: { text?: string }) {
   if (!text) return null;
   return <p className="btn-why">{text}</p>;
@@ -958,7 +980,13 @@ export function App() {
                           </p>
                         ))}
                         {analogyFb.question && (
-                          <p className="hint">{t(lang, "analogy.q", { text: analogyFb.question })}</p>
+                          <p className="hint analogy-q">
+                            <ThinkHint
+                              label={t(lang, "analogy.thinkIcon")}
+                              tip={t(lang, "analogy.thinkTip")}
+                            />
+                            <span>{t(lang, "analogy.q", { text: analogyFb.question })}</span>
+                          </p>
                         )}
                       </div>
                     )}

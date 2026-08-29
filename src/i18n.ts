@@ -117,6 +117,9 @@ const en: Record<string, string> = {
   "analogy.maps": "Fits: {text}",
   "analogy.breaks": "Breaks: {text}",
   "analogy.q": "Question: {text}",
+  "analogy.thinkIcon": "Think for yourself",
+  "analogy.thinkTip":
+    "Do not type an answer. This question is only for you. Sit with it, then go on.",
   "nail.hint":
     "The book is closed again. Write the explanation clean. Shorter than the first time. Then three questions from memory.",
   "nail.ph": "If it has to be short…",
@@ -290,6 +293,9 @@ const uk: Record<string, string> = {
   "analogy.maps": "Збігається: {text}",
   "analogy.breaks": "Ламається: {text}",
   "analogy.q": "Питання: {text}",
+  "analogy.thinkIcon": "Подумай сам",
+  "analogy.thinkTip":
+    "Відповідати в поле не треба. Це питання лише для тебе. Подумай і йди далі.",
   "nail.hint":
     "Книжку знову закрито. Напиши пояснення чисто. Коротше, ніж уперше. Потім три питання з пам'яті.",
   "nail.ph": "Якщо зовсім коротко…",
@@ -463,6 +469,9 @@ const ru: Record<string, string> = {
   "analogy.maps": "Сходится: {text}",
   "analogy.breaks": "Ломается: {text}",
   "analogy.q": "Вопрос: {text}",
+  "analogy.thinkIcon": "Подумай сам",
+  "analogy.thinkTip":
+    "Отвечать в поле не нужно. Вопрос только для тебя. Подумай сам и иди дальше.",
   "nail.hint":
     "Книга снова закрыта. Напиши объяснение чисто. Короче, чем в первый раз. Потом три вопроса из памяти.",
   "nail.ph": "Если совсем коротко…",
