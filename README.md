@@ -42,4 +42,6 @@ npm run dev
 
 https://selfexplain.com
 
+Что добавили с прошлого релиза — в [CHANGELOG.md](CHANGELOG.md).
+
 Выкладка на Cloudflare Pages: `npm run deploy`
