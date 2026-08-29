@@ -53,12 +53,12 @@ export type Page = {
 };
 
 export const MODELS = [
+  { id: "z-ai/glm-5.3-flash", labelKey: "model.glm53" },
+  { id: "z-ai/glm-5.2:free", labelKey: "model.glm52" },
+  { id: "arcee-ai/trinity-large-thinking:free", labelKey: "model.trinity" },
   { id: "openai/gpt-4o-mini", labelKey: "model.mini" },
   { id: "openai/gpt-4.1-mini", labelKey: "model.41" },
   { id: "google/gemini-2.5-flash", labelKey: "model.flash" },
   { id: "anthropic/claude-sonnet-4", labelKey: "model.sonnet" },
   { id: "deepseek/deepseek-chat", labelKey: "model.deepseek" },
-  { id: "z-ai/glm-5.2:free", labelKey: "model.glm52" },
-  { id: "z-ai/glm-5.3-flash", labelKey: "model.glm53" },
-  { id: "arcee-ai/trinity-large-thinking:free", labelKey: "model.trinity" },
 ] as const;

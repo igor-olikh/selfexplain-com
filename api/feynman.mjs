@@ -1,4 +1,4 @@
-const DEFAULT_MODEL = "openai/gpt-4o-mini";
+const DEFAULT_MODEL = "z-ai/glm-5.3-flash";
 const MAX_SOURCE = 24_000;
 const SITE = "https://selfexplain.com";
 

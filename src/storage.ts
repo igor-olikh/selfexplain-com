@@ -54,7 +54,9 @@ export function setKey(v: string) {
   localStorage.setItem(KEY, v.trim());
 }
 export function getModel(): string {
-  return localStorage.getItem(MODEL) || "openai/gpt-4o-mini";
+  const v = localStorage.getItem(MODEL);
+  if (!v || v === "openai/gpt-4o-mini") return "z-ai/glm-5.3-flash";
+  return v;
 }
 export function setModel(v: string) {
   localStorage.setItem(MODEL, v);
