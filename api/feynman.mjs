@@ -342,6 +342,10 @@ async function handleStep(request, env, body) {
     if (step === "quiz" && Array.isArray(data?.questions) && data.questions[1]) {
       data.questions[1].kind = siblings.length ? "contrast" : "whatif";
     }
+    if (step === "young" && data && typeof data === "object") {
+      const n = Array.isArray(p.qa) ? p.qa.length : 0;
+      if (n >= 2) data.ready_for_gaps = true;
+    }
     return json({ ok: true, model, data });
   } catch (e) {
     const status = e.status || 500;
