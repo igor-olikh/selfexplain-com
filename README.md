@@ -46,3 +46,5 @@ https://selfexplain.com
 Что делать дальше — в [TODO.md](TODO.md).
 
 Выкладка на Cloudflare Pages: `npm run deploy`
+
+Перед важной выкладкой полный круг на демо: `npm run walk` (ключ OpenRouter в `.env`).

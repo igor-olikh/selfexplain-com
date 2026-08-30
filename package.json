@@ -8,7 +8,8 @@
     "build": "vite build",
     "start": "NODE_ENV=production node server.mjs",
     "preview": "vite preview",
-    "deploy": "npm run build && wrangler pages deploy dist --project-name selfexplain"
+    "deploy": "npm run build && wrangler pages deploy dist --project-name selfexplain",
+    "walk": "node scripts/walk.mjs"
   },
   "dependencies": {
     "cors": "^2.8.5",
