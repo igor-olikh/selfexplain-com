@@ -391,6 +391,10 @@ export function App() {
     const nextQa = [...qa, { q: pendingQ, a: answer.trim() }];
     setQa(nextQa);
     setAnswer("");
+    if (nextQa.length >= 3) {
+      setPendingQ("");
+      return;
+    }
     try {
       const data = await run<{ question: string; ready_for_gaps?: boolean }>("young", {
         source,
@@ -849,48 +853,45 @@ export function App() {
                       )}
                       <div ref={youngLastRef} />
                     </div>
-                    <div className="paper" style={{ minHeight: 0, marginTop: 10 }}>
-                      <textarea
-                        value={answer}
-                        onChange={(e) => setAnswer(e.target.value)}
-                        placeholder={t(lang, "young.ph")}
-                        style={{ minHeight: 90 }}
-                        onKeyDown={(e) => {
-                          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") sendAnswer();
-                        }}
-                      />
-                    </div>
-                    <div className="row">
-                      <button
-                        className="primary"
-                        onClick={sendAnswer}
-                        disabled={busy || answer.trim().length < 8}
-                        title={
-                          !busy && answer.trim().length < 8 ? t(lang, "wait.reply") : undefined
-                        }
-                      >
-                        {t(lang, "young.reply")}
-                      </button>
-                      <button
-                        className="ghost"
-                        onClick={goGaps}
-                        disabled={busy || qa.length < 3}
-                        title={
-                          qa.length < 3
-                            ? t(lang, "wait.rounds", { n: 3 - qa.length })
-                            : undefined
-                        }
-                      >
-                        {t(lang, "young.enough")}
-                      </button>
-                      <WaitNote
-                        text={
-                          !busy && qa.length < 3
-                            ? t(lang, "wait.rounds", { n: 3 - qa.length })
-                            : undefined
-                        }
-                      />
-                    </div>
+                    {qa.length < 3 ? (
+                      <>
+                        <div className="paper" style={{ minHeight: 0, marginTop: 10 }}>
+                          <textarea
+                            value={answer}
+                            onChange={(e) => setAnswer(e.target.value)}
+                            placeholder={t(lang, "young.ph")}
+                            style={{ minHeight: 90 }}
+                            onKeyDown={(e) => {
+                              if ((e.metaKey || e.ctrlKey) && e.key === "Enter") sendAnswer();
+                            }}
+                          />
+                        </div>
+                        <div className="row">
+                          <button
+                            className="primary"
+                            onClick={sendAnswer}
+                            disabled={busy || answer.trim().length < 8}
+                            title={
+                              !busy && answer.trim().length < 8 ? t(lang, "wait.reply") : undefined
+                            }
+                          >
+                            {t(lang, "young.reply")}
+                          </button>
+                          <WaitNote
+                            text={!busy ? t(lang, "wait.rounds", { n: 3 - qa.length }) : undefined}
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <p className="hint">{t(lang, "young.done")}</p>
+                        <div className="row">
+                          <button className="primary" onClick={goGaps} disabled={busy}>
+                            {t(lang, "young.enough")}
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </>
                 )}
 
