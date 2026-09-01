@@ -205,6 +205,7 @@ const en: Record<string, string> = {
   "model.luna": "GPT-5.6 Luna — cheap, fast",
   "model.g37": "Gemini 3.7 Flash — new, fast",
   "model.glm52": "GLM 5.2 — free",
+  "model.auto": "Auto — OpenRouter picks",
   "model.glm53": "GLM 5.3 Flash — new, fast",
 };
 
@@ -395,6 +396,7 @@ const uk: Record<string, string> = {
   "model.luna": "GPT-5.6 Luna — дешево, швидко",
   "model.g37": "Gemini 3.7 Flash — нова, швидко",
   "model.glm52": "GLM 5.2 — безкоштовно",
+  "model.auto": "Auto — обирає OpenRouter",
   "model.glm53": "GLM 5.3 Flash — нова, швидко",
 };
 
@@ -585,6 +587,7 @@ const ru: Record<string, string> = {
   "model.luna": "GPT-5.6 Luna — дёшево, быстро",
   "model.g37": "Gemini 3.7 Flash — новая, быстро",
   "model.glm52": "GLM 5.2 — бесплатно",
+  "model.auto": "Auto — выбирает OpenRouter",
   "model.glm53": "GLM 5.3 Flash — новая, быстро",
 };
 

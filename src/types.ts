@@ -60,6 +60,7 @@ export type Page = {
 };
 
 export const MODELS = [
+  { id: "openrouter/auto", labelKey: "model.auto" },
   { id: "z-ai/glm-5.3-flash", labelKey: "model.glm53" },
   { id: "z-ai/glm-5.2:free", labelKey: "model.glm52" },
   { id: "deepseek/deepseek-v4-flash", labelKey: "model.dsv4" },
