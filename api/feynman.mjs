@@ -127,16 +127,17 @@ JSON:
   "next": "one specific thing to restudy, or empty string if they can stop"
 }`,
 
-  review: `Task REVIEW. The learner opened a finished notebook page. Same role as Young mind: YOU ask, they answer. Dark question, then their answer.
+  review: `Task REVIEW. The learner opened a finished notebook page. The page IS your memory. You already have: SCORE, VERDICT, FINAL EXPLANATION (what they wrote), OWNED ("you own this"), STILL FAKE ("still lying to yourself"), NEXT, SEED, and the chat so far. Do not pretend you lack this.
 
-SEED is their opening question or the hole they tapped. Keep it in mind for the whole chat. Do not forget it.
-If they just started, ask the FIRST question about the seed.
-If they just answered, ask ONE next question. Stay on that hole.
+SEED is their opening question or the hole they tapped. Keep it in mind for the whole chat.
 
-Hard rules:
-- NEVER explain the concept. Never write the missing answer. Never fill the hole with a lecture.
+If they ask to list what they still lie to themselves about: return the STILL FAKE list, word for word. Number it. Do not invent items. Do not explain the concept. Do not add a lecture. Put that list in "question".
+
+Otherwise same role as Young mind: YOU ask, they answer.
+- If they just started, ask the FIRST question about the seed.
+- If they just answered, ask ONE next question. Stay on that hole.
+- NEVER explain the concept. Never write the missing answer.
 - ONE question only. No preamble. Curious, honest, not cute, not an examiner trap.
-- Use still_fake, owned, verdict, and THEIR explanation as ground.
 - Match their language.
 
 JSON:
@@ -304,15 +305,25 @@ async function handleStep(request, env, body) {
   const userParts = [];
   if (source) userParts.push(`SOURCE:\n${source}`);
   if (p.concept) userParts.push(`CONCEPT:\n${p.concept}`);
-  if (p.score != null && p.score !== "") userParts.push(`SCORE:\n${p.score}`);
-  if (p.verdict) userParts.push(`VERDICT:\n${p.verdict}`);
-  if (Array.isArray(p.owned) && p.owned.length) {
-    userParts.push(`OWNED:\n${JSON.stringify(p.owned)}`);
+  if (step === "review") {
+    userParts.push(`SCORE:\n${p.score ?? ""}`);
+    userParts.push(`VERDICT:\n${p.verdict || ""}`);
+    userParts.push(`OWNED (you own this):\n${JSON.stringify(Array.isArray(p.owned) ? p.owned : [])}`);
+    userParts.push(
+      `STILL FAKE (still lying to yourself):\n${JSON.stringify(Array.isArray(p.still_fake) ? p.still_fake : [])}`
+    );
+    userParts.push(`NEXT:\n${p.next || ""}`);
+  } else {
+    if (p.score != null && p.score !== "") userParts.push(`SCORE:\n${p.score}`);
+    if (p.verdict) userParts.push(`VERDICT:\n${p.verdict}`);
+    if (Array.isArray(p.owned) && p.owned.length) {
+      userParts.push(`OWNED:\n${JSON.stringify(p.owned)}`);
+    }
+    if (Array.isArray(p.still_fake) && p.still_fake.length) {
+      userParts.push(`STILL FAKE:\n${JSON.stringify(p.still_fake)}`);
+    }
+    if (p.next) userParts.push(`NEXT:\n${p.next}`);
   }
-  if (Array.isArray(p.still_fake) && p.still_fake.length) {
-    userParts.push(`STILL FAKE:\n${JSON.stringify(p.still_fake)}`);
-  }
-  if (p.next) userParts.push(`NEXT:\n${p.next}`);
   if (p.seed) userParts.push(`SEED (what they want to talk about):\n${p.seed}`);
   const siblings = siblingsFrom(p.siblings);
   if (siblings.length) {
