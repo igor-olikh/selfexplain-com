@@ -63,6 +63,7 @@ export const MODELS = [
   { id: "z-ai/glm-5.3-flash", labelKey: "model.glm53" },
   { id: "z-ai/glm-5.2:free", labelKey: "model.glm52" },
   { id: "deepseek/deepseek-v4-flash", labelKey: "model.dsv4" },
+  { id: "deepseek/deepseek-v4-pro", labelKey: "model.dsv4pro" },
   { id: "openai/gpt-5.6-luna", labelKey: "model.luna" },
   { id: "google/gemini-3.7-flash", labelKey: "model.g37" },
   { id: "openai/gpt-4o-mini", labelKey: "model.mini" },
