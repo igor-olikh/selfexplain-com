@@ -37,7 +37,6 @@ import {
   type Concept,
   type Grade,
   type Hole,
-  type ChatTurn,
   type Page,
   type Passage,
   type QA,
@@ -254,7 +253,7 @@ export function App() {
       reviewLastRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
     return () => cancelAnimationFrame(id);
-  }, [reading?.chat, busy, screen]);
+  }, [reading?.chat, reading?.pendingQ, busy, screen]);
 
   useEffect(() => {
     if (screen !== "run" || current.key !== "young") return;
@@ -573,6 +572,42 @@ export function App() {
     }
   }
 
+  function reviewPayload(page: Page, extra: Record<string, unknown>) {
+    return {
+      concept: page.concept,
+      final: page.final,
+      score: page.score,
+      verdict: page.verdict,
+      owned: page.owned,
+      still_fake: page.still_fake,
+      next: page.next,
+      qa: page.chat || [],
+      ...extra,
+    };
+  }
+
+  async function askReview(page: Page, extra: Record<string, unknown>) {
+    const data = await run<{ question: string }>("review", reviewPayload(page, extra));
+    const question = String(data?.question || "").trim();
+    if (question) await persistPage({ ...page, pendingQ: question });
+  }
+
+  async function startReview(seed: string) {
+    const text = seed.trim();
+    if (!reading || text.length < 3) return;
+    if (!getKey() && !envKey) {
+      setSettings(true);
+      setErr(t(lang, "err.needKey"));
+      return;
+    }
+    setReviewDraft("");
+    try {
+      await askReview(reading, { seed: text, qa: reading.chat || [] });
+    } catch {
+      /* keep */
+    }
+  }
+
   async function sendReview() {
     const text = reviewDraft.trim();
     if (!reading || text.length < 8) return;
@@ -581,29 +616,16 @@ export function App() {
       setErr(t(lang, "err.needKey"));
       return;
     }
-    const chat: ChatTurn[] = [...(reading.chat || []), { from: "you", text }];
-    const nextPage = { ...reading, chat };
+    if (!reading.pendingQ) {
+      await startReview(text);
+      return;
+    }
+    const chat: QA[] = [...(reading.chat || []), { q: reading.pendingQ, a: text }];
+    const nextPage = { ...reading, chat, pendingQ: "" };
     setReviewDraft("");
     await persistPage(nextPage);
     try {
-      const data = await run<{ reply: string }>("review", {
-        concept: reading.concept,
-        final: reading.final,
-        score: reading.score,
-        verdict: reading.verdict,
-        owned: reading.owned,
-        still_fake: reading.still_fake,
-        next: reading.next,
-        chat,
-        message: text,
-      });
-      const reply = String(data?.reply || "").trim();
-      if (reply) {
-        await persistPage({
-          ...nextPage,
-          chat: [...chat, { from: "kid", text: reply }],
-        });
-      }
+      await askReview(nextPage, { qa: chat });
     } catch {
       /* keep */
     }
@@ -835,7 +857,7 @@ export function App() {
                             <button
                               type="button"
                               className="talk-item"
-                              onClick={() => setReviewDraft(x)}
+                              onClick={() => startReview(x)}
                               title={t(lang, "read.talk")}
                             >
                               {x}
@@ -858,17 +880,24 @@ export function App() {
               </p>
               <div className="chat" ref={reviewChatRef}>
                 {(reading.chat || []).map((turn, i) => (
-                  <div key={i} className={`bubble ${turn.from}`}>
-                    {turn.from === "kid" ? `— ${turn.text}` : turn.text}
+                  <div key={i}>
+                    <div className="bubble kid">— {turn.q}</div>
+                    <div className="bubble you">{turn.a}</div>
                   </div>
                 ))}
+                {reading.pendingQ &&
+                  (reading.chat || [])[(reading.chat || []).length - 1]?.q !== reading.pendingQ && (
+                    <div className="bubble kid">— {reading.pendingQ}</div>
+                  )}
                 <div ref={reviewLastRef} />
               </div>
               <div className="paper" style={{ minHeight: 0, marginTop: 10 }}>
                 <textarea
                   value={reviewDraft}
                   onChange={(e) => setReviewDraft(e.target.value)}
-                  placeholder={t(lang, "read.chatPh")}
+                  placeholder={
+                    reading.pendingQ ? t(lang, "young.ph") : t(lang, "read.chatPh")
+                  }
                   style={{ minHeight: 90 }}
                   onKeyDown={(e) => {
                     if ((e.metaKey || e.ctrlKey) && e.key === "Enter") sendReview();

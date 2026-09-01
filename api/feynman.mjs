@@ -127,19 +127,20 @@ JSON:
   "next": "one specific thing to restudy, or empty string if they can stop"
 }`,
 
-  review: `Task REVIEW. The learner opened a finished notebook page. They came back to talk — often about what they still fake, or a line from their own explanation.
+  review: `Task REVIEW. The learner opened a finished notebook page. Same role as Young mind: YOU ask, they answer. Dark question, then their answer.
+
+If SEED is set and Q&A is empty or they want a new hole, ask the FIRST question about that seed (often a still_fake line).
+If they just answered, ask ONE next question. Stay on the hole.
 
 Hard rules:
 - NEVER explain the concept. Never write the missing answer. Never fill the hole with a lecture.
-- One short reply. A question, or one blunt line plus a question.
-- Honest. Not cute. Not cheerleading.
-- Use still_fake, owned, verdict, and THEIR explanation as ground. Do not invent a new topic.
-- If they point at a still_fake item, stay on that hole.
+- ONE question only. No preamble. Curious, honest, not cute, not an examiner trap.
+- Use still_fake, owned, verdict, and THEIR explanation as ground.
 - Match their language.
 
 JSON:
 {
-  "reply": "string"
+  "question": "string"
 }`,
 };
 
@@ -311,10 +312,7 @@ async function handleStep(request, env, body) {
     userParts.push(`STILL FAKE:\n${JSON.stringify(p.still_fake)}`);
   }
   if (p.next) userParts.push(`NEXT:\n${p.next}`);
-  if (Array.isArray(p.chat) && p.chat.length) {
-    userParts.push(`CHAT SO FAR:\n${JSON.stringify(p.chat.slice(-20), null, 2)}`);
-  }
-  if (p.message) userParts.push(`LEARNER JUST SAID:\n${p.message}`);
+  if (p.seed) userParts.push(`SEED (what they want to talk about):\n${p.seed}`);
   const siblings = siblingsFrom(p.siblings);
   if (siblings.length) {
     userParts.push(`SIBLING CONCEPTS (same source, not the one they are teaching):\n${JSON.stringify(siblings, null, 2)}`);

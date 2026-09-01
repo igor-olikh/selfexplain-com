@@ -75,10 +75,46 @@ export function getReasoning(): boolean {
 export function setReasoning(v: boolean) {
   localStorage.setItem(REASON, v ? "1" : "0");
 }
+function normalizePageChat(p: Page): Page {
+  const raw = p.chat as unknown;
+  const extraPending = String(p.pendingQ || "");
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return { ...p, chat: [], pendingQ: extraPending };
+  }
+  const first = raw[0] as { q?: unknown; a?: unknown; from?: unknown; text?: unknown };
+  if (typeof first.q === "string" || typeof first.a === "string") {
+    return {
+      ...p,
+      chat: raw
+        .map((t) => {
+          const row = t as { q?: unknown; a?: unknown };
+          return { q: String(row.q || ""), a: String(row.a || "") };
+        })
+        .filter((t) => t.q && t.a),
+      pendingQ: extraPending,
+    };
+  }
+  const chat: QA[] = [];
+  let pending = extraPending;
+  let lastKid = "";
+  for (const t of raw as { from?: string; text?: string }[]) {
+    if (t.from === "kid") {
+      lastKid = String(t.text || "");
+    } else if (t.from === "you" && lastKid) {
+      chat.push({ q: lastKid, a: String(t.text || "") });
+      lastKid = "";
+      pending = extraPending;
+    }
+  }
+  if (lastKid) pending = lastKid;
+  return { ...p, chat, pendingQ: pending };
+}
+
 export function getBook(): Page[] {
   try {
     const raw = localStorage.getItem(BOOK);
-    return raw ? (JSON.parse(raw) as Page[]) : [];
+    const list = raw ? (JSON.parse(raw) as Page[]) : [];
+    return list.map(normalizePageChat);
   } catch {
     return [];
   }

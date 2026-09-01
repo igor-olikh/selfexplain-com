@@ -66,7 +66,7 @@ const en: Record<string, string> = {
   "read.score": "score {score}/10",
   "read.back": "Back",
   "read.chatHint":
-    "Come back any time. Talk about a hole — often “still lying to yourself”. The AI will not explain the topic for you. It asks.",
+    "Same as Young mind: the student asks (dark), you answer (light). Come back any time. Tap a hole to start.",
   "read.chatPh": "What do you want to talk about…",
   "read.chatSend": "Reply",
   "read.talk": "Talk about this",
@@ -253,7 +253,7 @@ const uk: Record<string, string> = {
   "read.score": "оцінка {score}/10",
   "read.back": "Назад",
   "read.chatHint":
-    "Повернись коли хочеш. Можна розібрати діру — часто «ще брешеш собі». ШІ тему не пояснить. Він питає.",
+    "Як на кроці «юний розум»: учень питає (темне), ти відповідаєш (світле). Повернись коли хочеш. Натисни діру, щоб почати.",
   "read.chatPh": "Про що хочеш поговорити…",
   "read.chatSend": "Відповісти",
   "read.talk": "Поговорити про це",
@@ -440,7 +440,7 @@ const ru: Record<string, string> = {
   "read.score": "оценка {score}/10",
   "read.back": "Назад",
   "read.chatHint":
-    "Вернись когда хочешь. Можно разобрать дыру — часто «ещё врёшь себе». ИИ тему не объяснит. Он спрашивает.",
+    "Как на шаге «юный ум»: ученик спрашивает (тёмное), ты отвечаешь (светлое). Вернись когда хочешь. Нажми дыру, чтобы начать.",
   "read.chatPh": "О чём хочешь поговорить…",
   "read.chatSend": "Ответить",
   "read.talk": "Поговорить об этом",

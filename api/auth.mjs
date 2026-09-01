@@ -390,13 +390,15 @@ function pageFromRow(row) {
     owned: extra.owned || [],
     still_fake: extra.still_fake || [],
     next: extra.next || "",
-    chat: Array.isArray(extra.chat)
-      ? extra.chat
-          .filter((t) => t && (t.from === "you" || t.from === "kid") && t.text)
-          .slice(0, 40)
-          .map((t) => ({ from: t.from, text: String(t.text).slice(0, 800) }))
-      : [],
+    chat: Array.isArray(extra.chat) ? extra.chat.slice(0, 40).map(asQa).filter((t) => t.q && t.a) : [],
+    pendingQ: String(extra.pendingQ || "").slice(0, 800),
   };
+}
+
+function asQa(t) {
+  if (!t || typeof t !== "object") return { q: "", a: "" };
+  if (t.q || t.a) return { q: String(t.q || "").slice(0, 800), a: String(t.a || "").slice(0, 800) };
+  return { q: "", a: "" };
 }
 
 async function handleBookGet(env, user) {
@@ -427,13 +429,14 @@ async function handleBookPost(request, env, user) {
       next: String(p.next || "").slice(0, 800),
       chat: Array.isArray(p.chat)
         ? p.chat
-            .filter((t) => t && (t.from === "you" || t.from === "kid") && t.text)
             .slice(0, 40)
             .map((t) => ({
-              from: t.from,
-              text: String(t.text).slice(0, 800),
+              q: String(t?.q || "").slice(0, 800),
+              a: String(t?.a || "").slice(0, 800),
             }))
+            .filter((t) => t.q && t.a)
         : [],
+      pendingQ: String(p.pendingQ || "").slice(0, 800),
     });
     await env.DB.prepare(
       `INSERT INTO pages (id, user_id, at, concept, final, score, grade_json)
