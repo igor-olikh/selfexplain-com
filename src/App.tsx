@@ -637,6 +637,20 @@ export function App() {
     }
   }
 
+  async function clearReviewChat() {
+    if (!reading) return;
+    const empty =
+      !reading.chatSeed && !reading.pendingQ && !(reading.chat && reading.chat.length);
+    if (empty) return;
+    setReviewDraft("");
+    await persistPage({
+      ...reading,
+      chat: [],
+      pendingQ: "",
+      chatSeed: "",
+    });
+  }
+
   async function saveSettings() {
     setKey(keyDraft);
     setModel(modelDraft);
@@ -926,6 +940,19 @@ export function App() {
                 </button>
                 <button className="ghost" onClick={() => setScreen("book")}>
                   {t(lang, "read.back")}
+                </button>
+                <button
+                  className="ghost"
+                  onClick={clearReviewChat}
+                  disabled={
+                    busy ||
+                    (!reading.chatSeed &&
+                      !reading.pendingQ &&
+                      !(reading.chat && reading.chat.length))
+                  }
+                  title={t(lang, "read.chatClearHint")}
+                >
+                  {t(lang, "read.chatClear")}
                 </button>
                 <WaitNote
                   text={
