@@ -390,6 +390,12 @@ function pageFromRow(row) {
     owned: extra.owned || [],
     still_fake: extra.still_fake || [],
     next: extra.next || "",
+    chat: Array.isArray(extra.chat)
+      ? extra.chat
+          .filter((t) => t && (t.from === "you" || t.from === "kid") && t.text)
+          .slice(0, 40)
+          .map((t) => ({ from: t.from, text: String(t.text).slice(0, 800) }))
+      : [],
   };
 }
 
@@ -419,6 +425,15 @@ async function handleBookPost(request, env, user) {
         ? p.still_fake.slice(0, 20).map((x) => String(x).slice(0, 400))
         : [],
       next: String(p.next || "").slice(0, 800),
+      chat: Array.isArray(p.chat)
+        ? p.chat
+            .filter((t) => t && (t.from === "you" || t.from === "kid") && t.text)
+            .slice(0, 40)
+            .map((t) => ({
+              from: t.from,
+              text: String(t.text).slice(0, 800),
+            }))
+        : [],
     });
     await env.DB.prepare(
       `INSERT INTO pages (id, user_id, at, concept, final, score, grade_json)

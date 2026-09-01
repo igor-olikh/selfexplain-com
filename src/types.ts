@@ -34,6 +34,8 @@ export type Passage = {
 
 export type QA = { q: string; a: string };
 
+export type ChatTurn = { from: "you" | "kid"; text: string };
+
 export type Question = { id: string; kind: string; prompt: string };
 
 export type Grade = {
@@ -54,6 +56,7 @@ export type Page = {
   owned?: string[];
   still_fake?: string[];
   next?: string;
+  chat?: ChatTurn[];
 };
 
 export const MODELS = [

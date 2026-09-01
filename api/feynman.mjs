@@ -126,6 +126,21 @@ JSON:
   "still_fake": ["what they still hide behind words, or empty if none"],
   "next": "one specific thing to restudy, or empty string if they can stop"
 }`,
+
+  review: `Task REVIEW. The learner opened a finished notebook page. They came back to talk — often about what they still fake, or a line from their own explanation.
+
+Hard rules:
+- NEVER explain the concept. Never write the missing answer. Never fill the hole with a lecture.
+- One short reply. A question, or one blunt line plus a question.
+- Honest. Not cute. Not cheerleading.
+- Use still_fake, owned, verdict, and THEIR explanation as ground. Do not invent a new topic.
+- If they point at a still_fake item, stay on that hole.
+- Match their language.
+
+JSON:
+{
+  "reply": "string"
+}`,
 };
 
 function json(data, status = 200) {
@@ -287,6 +302,19 @@ async function handleStep(request, env, body) {
   const userParts = [];
   if (source) userParts.push(`SOURCE:\n${source}`);
   if (p.concept) userParts.push(`CONCEPT:\n${p.concept}`);
+  if (p.score != null && p.score !== "") userParts.push(`SCORE:\n${p.score}`);
+  if (p.verdict) userParts.push(`VERDICT:\n${p.verdict}`);
+  if (Array.isArray(p.owned) && p.owned.length) {
+    userParts.push(`OWNED:\n${JSON.stringify(p.owned)}`);
+  }
+  if (Array.isArray(p.still_fake) && p.still_fake.length) {
+    userParts.push(`STILL FAKE:\n${JSON.stringify(p.still_fake)}`);
+  }
+  if (p.next) userParts.push(`NEXT:\n${p.next}`);
+  if (Array.isArray(p.chat) && p.chat.length) {
+    userParts.push(`CHAT SO FAR:\n${JSON.stringify(p.chat.slice(-20), null, 2)}`);
+  }
+  if (p.message) userParts.push(`LEARNER JUST SAID:\n${p.message}`);
   const siblings = siblingsFrom(p.siblings);
   if (siblings.length) {
     userParts.push(`SIBLING CONCEPTS (same source, not the one they are teaching):\n${JSON.stringify(siblings, null, 2)}`);
@@ -333,7 +361,7 @@ async function handleStep(request, env, body) {
       model: body?.model,
       reasoning: body?.reasoning,
       env,
-      temperature: step === "young" || step === "analogy" ? 0.5 : 0.25,
+      temperature: step === "young" || step === "analogy" || step === "review" ? 0.5 : 0.25,
       messages: [
         { role: "system", content: `${SYSTEM}\n\n${inst}` },
         { role: "user", content: userParts.join("\n\n") },

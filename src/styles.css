@@ -365,6 +365,7 @@ h1.station {
   min-height: 0;
 }
 .paper { min-height: 280px; display: flex; flex-direction: column; }
+.paper.fit { min-height: 0; }
 .paper textarea, .panel textarea {
   flex: 1;
   width: 100%;
@@ -433,6 +434,18 @@ h1.station {
   align-self: flex-end;
   max-width: 90%;
 }
+
+.talk-list { padding-left: 1.2em; margin: 8px 0 0; }
+.talk-item {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  line-height: 1.45;
+}
+.talk-item:hover { color: var(--amber); }
 
 .holes { display: flex; flex-direction: column; gap: 10px; }
 .hole {

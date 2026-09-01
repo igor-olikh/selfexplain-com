@@ -37,6 +37,7 @@ import {
   type Concept,
   type Grade,
   type Hole,
+  type ChatTurn,
   type Page,
   type Passage,
   type QA,
@@ -178,6 +179,9 @@ export function App() {
   });
   const youngChatRef = useRef<HTMLDivElement>(null);
   const youngLastRef = useRef<HTMLDivElement>(null);
+  const reviewChatRef = useRef<HTMLDivElement>(null);
+  const reviewLastRef = useRef<HTMLDivElement>(null);
+  const [reviewDraft, setReviewDraft] = useState("");
 
   const current = STEPS[stepI];
   const stepTitle = t(lang, `steps.${current.key}.title`);
@@ -241,6 +245,16 @@ export function App() {
     grade,
     reading,
   ]);
+
+  useEffect(() => {
+    if (screen !== "read") return;
+    const id = requestAnimationFrame(() => {
+      const chat = reviewChatRef.current;
+      if (chat) chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
+      reviewLastRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [reading?.chat, busy, screen]);
 
   useEffect(() => {
     if (screen !== "run" || current.key !== "young") return;
@@ -538,6 +552,63 @@ export function App() {
     }
   }
 
+  async function persistPage(page: Page) {
+    setReading(page);
+    const local = getBook();
+    const pages = local.some((p: Page) => p.id === page.id)
+      ? local.map((p: Page) => (p.id === page.id ? page : p))
+      : [page, ...local];
+    cacheBook(pages);
+    setBook(pages);
+    if (user) {
+      try {
+        const remote = await pushBook([page]);
+        setBook(remote);
+        cacheBook(remote);
+        const fresh = remote.find((p: Page) => p.id === page.id);
+        if (fresh) setReading(fresh);
+      } catch {
+        /* keep local */
+      }
+    }
+  }
+
+  async function sendReview() {
+    const text = reviewDraft.trim();
+    if (!reading || text.length < 8) return;
+    if (!getKey() && !envKey) {
+      setSettings(true);
+      setErr(t(lang, "err.needKey"));
+      return;
+    }
+    const chat: ChatTurn[] = [...(reading.chat || []), { from: "you", text }];
+    const nextPage = { ...reading, chat };
+    setReviewDraft("");
+    await persistPage(nextPage);
+    try {
+      const data = await run<{ reply: string }>("review", {
+        concept: reading.concept,
+        final: reading.final,
+        score: reading.score,
+        verdict: reading.verdict,
+        owned: reading.owned,
+        still_fake: reading.still_fake,
+        next: reading.next,
+        chat,
+        message: text,
+      });
+      const reply = String(data?.reply || "").trim();
+      if (reply) {
+        await persistPage({
+          ...nextPage,
+          chat: [...chat, { from: "kid", text: reply }],
+        });
+      }
+    } catch {
+      /* keep */
+    }
+  }
+
   async function saveSettings() {
     setKey(keyDraft);
     setModel(modelDraft);
@@ -712,6 +783,7 @@ export function App() {
                     className="page"
                     onClick={() => {
                       setReading(p);
+                      setReviewDraft("");
                       setScreen("read");
                     }}
                   >
@@ -757,9 +829,18 @@ export function App() {
                   {reading.still_fake && reading.still_fake.length > 0 && (
                     <>
                       <p className="warn">{t(lang, "nail.fake")}</p>
-                      <ul>
+                      <ul className="talk-list">
                         {reading.still_fake.map((x, i) => (
-                          <li key={i}>{x}</li>
+                          <li key={i}>
+                            <button
+                              type="button"
+                              className="talk-item"
+                              onClick={() => setReviewDraft(x)}
+                              title={t(lang, "read.talk")}
+                            >
+                              {x}
+                            </button>
+                          </li>
                         ))}
                       </ul>
                     </>
@@ -769,13 +850,50 @@ export function App() {
                   )}
                 </div>
               </div>
-              <div className="paper">
+              <div className="paper fit">
                 <p className="paper-body">{reading.final}</p>
               </div>
-              <div className="row" style={{ marginTop: 12 }}>
+              <p className="hint" style={{ marginTop: 18 }}>
+                {t(lang, "read.chatHint")}
+              </p>
+              <div className="chat" ref={reviewChatRef}>
+                {(reading.chat || []).map((turn, i) => (
+                  <div key={i} className={`bubble ${turn.from}`}>
+                    {turn.from === "kid" ? `— ${turn.text}` : turn.text}
+                  </div>
+                ))}
+                <div ref={reviewLastRef} />
+              </div>
+              <div className="paper" style={{ minHeight: 0, marginTop: 10 }}>
+                <textarea
+                  value={reviewDraft}
+                  onChange={(e) => setReviewDraft(e.target.value)}
+                  placeholder={t(lang, "read.chatPh")}
+                  style={{ minHeight: 90 }}
+                  onKeyDown={(e) => {
+                    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") sendReview();
+                  }}
+                />
+              </div>
+              <div className="row">
+                <button
+                  className="primary"
+                  onClick={sendReview}
+                  disabled={busy || reviewDraft.trim().length < 8}
+                  title={
+                    !busy && reviewDraft.trim().length < 8 ? t(lang, "wait.reply") : undefined
+                  }
+                >
+                  {t(lang, "read.chatSend")}
+                </button>
                 <button className="ghost" onClick={() => setScreen("book")}>
                   {t(lang, "read.back")}
                 </button>
+                <WaitNote
+                  text={
+                    !busy && reviewDraft.trim().length < 8 ? t(lang, "wait.reply") : undefined
+                  }
+                />
               </div>
             </div>
           )}
