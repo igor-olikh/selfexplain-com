@@ -253,7 +253,7 @@ export function App() {
       reviewLastRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
     return () => cancelAnimationFrame(id);
-  }, [reading?.chat, reading?.pendingQ, busy, screen]);
+  }, [reading?.chat, reading?.pendingQ, reading?.chatSeed, busy, screen]);
 
   useEffect(() => {
     if (screen !== "run" || current.key !== "young") return;
@@ -582,6 +582,7 @@ export function App() {
       still_fake: page.still_fake,
       next: page.next,
       qa: page.chat || [],
+      seed: page.chatSeed || extra.seed || "",
       ...extra,
     };
   }
@@ -601,8 +602,13 @@ export function App() {
       return;
     }
     setReviewDraft("");
+    const nextPage = {
+      ...reading,
+      chatSeed: reading.chatSeed || text,
+    };
+    await persistPage(nextPage);
     try {
-      await askReview(reading, { seed: text, qa: reading.chat || [] });
+      await askReview(nextPage, { seed: text, qa: nextPage.chat || [] });
     } catch {
       /* keep */
     }
@@ -879,6 +885,9 @@ export function App() {
                 {t(lang, "read.chatHint")}
               </p>
               <div className="chat" ref={reviewChatRef}>
+                {reading.chatSeed ? (
+                  <div className="bubble you">{reading.chatSeed}</div>
+                ) : null}
                 {(reading.chat || []).map((turn, i) => (
                   <div key={i}>
                     <div className="bubble kid">— {turn.q}</div>

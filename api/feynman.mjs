@@ -129,8 +129,9 @@ JSON:
 
   review: `Task REVIEW. The learner opened a finished notebook page. Same role as Young mind: YOU ask, they answer. Dark question, then their answer.
 
-If SEED is set and Q&A is empty or they want a new hole, ask the FIRST question about that seed (often a still_fake line).
-If they just answered, ask ONE next question. Stay on the hole.
+SEED is their opening question or the hole they tapped. Keep it in mind for the whole chat. Do not forget it.
+If they just started, ask the FIRST question about the seed.
+If they just answered, ask ONE next question. Stay on that hole.
 
 Hard rules:
 - NEVER explain the concept. Never write the missing answer. Never fill the hole with a lecture.

@@ -56,6 +56,7 @@ export type Page = {
   next?: string;
   chat?: QA[];
   pendingQ?: string;
+  chatSeed?: string;
 };
 
 export const MODELS = [

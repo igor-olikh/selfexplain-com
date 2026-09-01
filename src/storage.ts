@@ -78,8 +78,9 @@ export function setReasoning(v: boolean) {
 function normalizePageChat(p: Page): Page {
   const raw = p.chat as unknown;
   const extraPending = String(p.pendingQ || "");
+  const chatSeed = String(p.chatSeed || "");
   if (!Array.isArray(raw) || raw.length === 0) {
-    return { ...p, chat: [], pendingQ: extraPending };
+    return { ...p, chat: [], pendingQ: extraPending, chatSeed };
   }
   const first = raw[0] as { q?: unknown; a?: unknown; from?: unknown; text?: unknown };
   if (typeof first.q === "string" || typeof first.a === "string") {
@@ -92,22 +93,28 @@ function normalizePageChat(p: Page): Page {
         })
         .filter((t) => t.q && t.a),
       pendingQ: extraPending,
+      chatSeed,
     };
   }
   const chat: QA[] = [];
   let pending = extraPending;
   let lastKid = "";
+  let seed = chatSeed;
   for (const t of raw as { from?: string; text?: string }[]) {
     if (t.from === "kid") {
       lastKid = String(t.text || "");
-    } else if (t.from === "you" && lastKid) {
-      chat.push({ q: lastKid, a: String(t.text || "") });
-      lastKid = "";
-      pending = extraPending;
+    } else if (t.from === "you") {
+      if (lastKid) {
+        chat.push({ q: lastKid, a: String(t.text || "") });
+        lastKid = "";
+        pending = extraPending;
+      } else if (!seed) {
+        seed = String(t.text || "");
+      }
     }
   }
   if (lastKid) pending = lastKid;
-  return { ...p, chat, pendingQ: pending };
+  return { ...p, chat, pendingQ: pending, chatSeed: seed };
 }
 
 export function getBook(): Page[] {
