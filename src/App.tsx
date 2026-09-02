@@ -652,14 +652,16 @@ export function App() {
   }
 
   async function saveSettings() {
+    const model = modelDraft.trim().replace(/^["'`]+|["'`]+$/g, "");
+    setModelDraft(model);
     setKey(keyDraft);
-    setModel(modelDraft);
+    setModel(model);
     setReasoning(reasoningDraft);
     setKeyOk("");
     setErr("");
     setBusy(true);
     try {
-      await testKey(keyDraft, modelDraft, reasoningDraft);
+      await testKey(keyDraft, model, reasoningDraft);
       setKeyOk(t(lang, "settings.ok"));
       setEnvKey(true);
     } catch (e) {
@@ -1397,7 +1399,19 @@ export function App() {
                   {t(lang, m.labelKey)}
                 </option>
               ))}
+              {!MODELS.some((m) => m.id === modelDraft) && modelDraft.trim() && (
+                <option value={modelDraft}>{modelDraft}</option>
+              )}
             </select>
+            <label>{t(lang, "settings.modelPaste")}</label>
+            <input
+              value={modelDraft}
+              onChange={(e) => setModelDraft(e.target.value)}
+              placeholder={t(lang, "settings.modelPh")}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+            />
             <label>{t(lang, "settings.mode")}</label>
             <select
               value={reasoningDraft ? "on" : "off"}
