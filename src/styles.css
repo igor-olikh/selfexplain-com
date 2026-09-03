@@ -435,6 +435,37 @@ h1.station {
   max-width: 90%;
 }
 
+.kid-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+.kid-row .bubble.kid {
+  flex: 1;
+  min-width: 0;
+}
+.hint-dot {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(224, 174, 82, 0.45);
+  background: rgba(224, 174, 82, 0.12);
+  color: var(--amber);
+  display: grid;
+  place-items: center;
+}
+.hint-dot svg { width: 16px; height: 16px; display: block; }
+.hint-dot:hover,
+.hint-dot:focus-visible {
+  border-color: var(--amber);
+  background: rgba(224, 174, 82, 0.22);
+}
+.hint-dot:disabled { opacity: 0.4; }
+
 .talk-list { padding-left: 1.2em; margin: 8px 0 0; }
 .talk-item {
   background: none;
@@ -681,6 +712,7 @@ h1.station {
   .stage { padding: 8px 12px 12px; }
   .tile { width: 40px; height: 50px; }
   .paper textarea, .panel textarea { font-size: 16px; }
+  .hint-dot { width: 40px; height: 40px; }
   .topbar { align-items: flex-start; gap: 10px; }
   .langs { order: -1; }
 }

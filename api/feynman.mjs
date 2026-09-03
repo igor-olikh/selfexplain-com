@@ -57,6 +57,20 @@ JSON:
   "ready_for_gaps": boolean
 }`,
 
+  young_hint: `Task HINT ANSWER. The child asked a question. The learner wants the answer filled as if THEY typed it, using only the SOURCE.
+
+Write the reply they would send. Same language as the learner / the question.
+- Answer THIS question only.
+- Use the SOURCE as ground. If the source is silent, one short line: the text does not say.
+- Short. Plain. Not a lecture. Not "as the AI". No preamble like "according to the text".
+- Do not invent a walk, a plan, or a detail the SOURCE does not contain.
+- Do not put words in their mouth that are not in the SOURCE.
+
+JSON:
+{
+  "answer": "string"
+}`,
+
   gaps: `Task FIND HOLES. Compare the learner's explanation (and Q&A) to the source. List real holes. Do not invent holes. Do not praise.
 
 Hole kinds: jargon, skipped_why, missing_step, contradiction, vague, circular, incomplete.
@@ -351,6 +365,7 @@ async function handleStep(request, env, body) {
   if (Array.isArray(p.holes) && p.holes.length) {
     userParts.push(`HOLES:\n${JSON.stringify(p.holes, null, 2)}`);
   }
+  if (p.question) userParts.push(`CHILD QUESTION:\n${p.question}`);
   if (Array.isArray(p.qa) && p.qa.length) {
     userParts.push(`Q&A WITH THE CHILD:\n${JSON.stringify(p.qa, null, 2)}`);
   }

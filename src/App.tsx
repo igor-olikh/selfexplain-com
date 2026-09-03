@@ -178,6 +178,7 @@ export function App() {
   });
   const youngChatRef = useRef<HTMLDivElement>(null);
   const youngLastRef = useRef<HTMLDivElement>(null);
+  const youngAnswerRef = useRef<HTMLTextAreaElement>(null);
   const reviewChatRef = useRef<HTMLDivElement>(null);
   const reviewLastRef = useRef<HTMLDivElement>(null);
   const [reviewDraft, setReviewDraft] = useState("");
@@ -417,6 +418,31 @@ export function App() {
         qa: nextQa,
       });
       setPendingQ(data.question);
+    } catch {
+      /* keep */
+    }
+  }
+
+  async function fillYoungFromSource() {
+    if (!pendingQ) return;
+    if (!getKey() && !envKey) {
+      setSettings(true);
+      setErr(t(lang, "err.needKey"));
+      return;
+    }
+    try {
+      const data = await run<{ answer: string }>("young_hint", {
+        source,
+        concept: concept?.name,
+        explanation,
+        qa,
+        question: pendingQ,
+      });
+      const text = String(data?.answer || "").trim();
+      if (text) {
+        setAnswer(text);
+        requestAnimationFrame(() => youngAnswerRef.current?.focus());
+      }
     } catch {
       /* keep */
     }
@@ -1034,7 +1060,32 @@ export function App() {
                         </div>
                       ))}
                       {pendingQ && qa[qa.length - 1]?.q !== pendingQ && (
-                        <div className="bubble kid">— {pendingQ}</div>
+                        <div className="kid-row">
+                          <div className="bubble kid">— {pendingQ}</div>
+                          <button
+                            type="button"
+                            className="hint-dot"
+                            onClick={fillYoungFromSource}
+                            disabled={busy}
+                            aria-label={t(lang, "young.fromText")}
+                            title={t(lang, "young.fromText")}
+                          >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <circle
+                                cx="12"
+                                cy="12"
+                                r="9"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                              />
+                              <path
+                                fill="currentColor"
+                                d="M11 10h2v7h-2zm0-3.5h2V8h-2z"
+                              />
+                            </svg>
+                          </button>
+                        </div>
                       )}
                       <div ref={youngLastRef} />
                     </div>
@@ -1042,6 +1093,7 @@ export function App() {
                       <>
                         <div className="paper" style={{ minHeight: 0, marginTop: 10 }}>
                           <textarea
+                            ref={youngAnswerRef}
                             value={answer}
                             onChange={(e) => setAnswer(e.target.value)}
                             placeholder={t(lang, "young.ph")}
