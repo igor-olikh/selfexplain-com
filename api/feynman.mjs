@@ -208,6 +208,21 @@ function json(data, status = 200) {
   });
 }
 
+function emitStepLog({ step, ms, ok, error, model, lang, sourceChars }) {
+  const line = JSON.stringify({
+    kind: "step",
+    step: String(step || ""),
+    ms: Math.max(0, Number(ms) || 0),
+    ok: Boolean(ok),
+    error: ok ? null : String(error || "ERROR"),
+    model: String(model || "").slice(0, 80),
+    lang: String(lang || ""),
+    sourceChars: Math.max(0, Number(sourceChars) || 0),
+  });
+  if (ok) console.log(line);
+  else console.error(line);
+}
+
 function clip(s, n) {
   if (!s) return "";
   const t = String(s);
@@ -343,15 +358,29 @@ async function handleTest(request, env, body) {
 }
 
 async function handleStep(request, env, body) {
-  const key = keyFrom(body, request, env);
-  if (!key) return json({ error: "NO_KEY" }, 401);
+  const t0 = Date.now();
   const step = body?.step;
+  const lang = body?.lang === "uk" || body?.lang === "ru" ? body.lang : "en";
+  const requestedModel = String(body?.model || "").slice(0, 80);
+  const sourceChars = String(body?.payload?.source || "").length;
+  const rec = { ok: false, error: "ERROR", model: requestedModel };
+
+  try {
+  const key = keyFrom(body, request, env);
+  if (!key) {
+    rec.error = "NO_KEY";
+    return json({ error: "NO_KEY" }, 401);
+  }
   const inst = STEP_INSTRUCTIONS[step];
-  if (!inst) return json({ error: "BAD_STEP" }, 400);
+  if (!inst) {
+    rec.error = "BAD_STEP";
+    return json({ error: "BAD_STEP" }, 400);
+  }
 
   const p = body?.payload || {};
   const source = clip(p.source, MAX_SOURCE);
   if (step === "focus" && source.trim().length < 80) {
+    rec.error = "SHORT_TEXT";
     return json({ error: "SHORT_TEXT" }, 400);
   }
   const uiLang =
@@ -440,6 +469,9 @@ async function handleStep(request, env, body) {
       const n = Array.isArray(p.qa) ? p.qa.length : 0;
       if (n >= 2) data.ready_for_gaps = true;
     }
+    rec.ok = true;
+    rec.error = null;
+    rec.model = String(model || requestedModel).slice(0, 80);
     return json({ ok: true, model, data });
   } catch (e) {
     const status = e.status || 500;
@@ -447,10 +479,22 @@ async function handleStep(request, env, body) {
     if (status === 401) code = "BAD_KEY";
     if (status === 402) code = "NO_CREDITS";
     if (status === 429) code = "RATE_LIMIT";
+    rec.error = code;
     return json(
       { error: code, message: e.message },
       status === 401 || status === 402 || status === 429 ? status : 500
     );
+  }
+  } finally {
+    emitStepLog({
+      step,
+      ms: Date.now() - t0,
+      ok: rec.ok,
+      error: rec.error,
+      model: rec.model,
+      lang,
+      sourceChars,
+    });
   }
 }
 
