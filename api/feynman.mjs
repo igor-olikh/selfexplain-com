@@ -34,7 +34,11 @@ If the text is a whole field, pick the 3 most teachable mechanisms and say the r
 
 If the source has a look-alike, opposite, or common mix-up for the main idea (what a beginner confuses it with), include that neighbor as one of the 1–3. The learner will teach ONE; the others stay so a later question can ask "how is this not that". Do not invent a neighbor the source does not support.
 
-Also extract 5–8 MARKED TERMS: short words or phrases a learner would hide behind — jargon, mechanism names, look-alike labels. They must appear in the SOURCE (verbatim or an obvious short name from the text). Not a sentence. Not a whole topic restated. The learner will tap some and must say them in their explanation, then unpack them.
+Also extract 5–8 MARKED TERMS, in this order:
+1. First: HARD SINGLE WORDS from the SOURCE a learner would hide behind — jargon, technical adjectives, mechanism names (e.g. detrimental, compounding, exponent). One word each.
+2. Then, only if needed to reach 5: a short named mechanism of 2–3 words (e.g. compound interest). Not a sentence fragment.
+
+Do not pick "you", "your", "ты", "твой", "ваш", or any phrase that is just the text talking to the reader. They must appear in the SOURCE. Not a sentence. Not a whole topic restated. The learner will tap some and must say them in their explanation, then unpack them.
 
 JSON:
 {
@@ -278,6 +282,15 @@ function foldTerm(s) {
     .replace(/ё/g, "е");
 }
 
+function isYouTerm(s) {
+  const t = foldTerm(s)
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9а-яіїєґё ]/gi, " ");
+  return /(?:^|\s)(you|your|yours|yourself|youre|youll|youd|ты|тебе|тебя|тобой|твой|твоя|твое|твоё|твои|ти|тобі|твій|твоє|ваш|ваша|ваше|ваши|вам|вами)(?:\s|$)/.test(
+    t
+  );
+}
+
 function termInHay(term, hay) {
   const t = foldTerm(term).trim();
   if (!t) return false;
@@ -299,6 +312,7 @@ function markedFrom(list) {
     const s = String(item || "").replace(/\s+/g, " ").trim();
     if (!s || s.length > 48) continue;
     if (s.split(" ").length > 4) continue;
+    if (isYouTerm(s)) continue;
     const key = foldTerm(s);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -360,27 +374,25 @@ function coercePassages(data, source) {
 
 function coerceTerms(raw, source, concepts) {
   const hay = foldTerm(source);
-  const out = [];
   const seen = new Set();
-  const push = (item, mustInSource) => {
+  const singles = [];
+  const phrases = [];
+  const take = (item, mustInSource) => {
     const s = String(item || "").replace(/\s+/g, " ").trim();
     if (!s || s.length > 48) return;
-    if (s.split(" ").length > 4) return;
+    const n = s.split(" ").filter(Boolean).length;
+    if (n < 1 || n > 4) return;
+    if (isYouTerm(s)) return;
     const key = foldTerm(s);
     if (seen.has(key)) return;
     if (mustInSource && !termInHay(s, hay)) return;
     seen.add(key);
-    out.push(s);
+    if (n === 1) singles.push(s);
+    else phrases.push(s);
   };
-  for (const item of Array.isArray(raw) ? raw : []) {
-    if (out.length >= 8) break;
-    push(item, true);
-  }
-  for (const c of Array.isArray(concepts) ? concepts : []) {
-    if (out.length >= 8) break;
-    push(c?.name, false);
-  }
-  return out;
+  for (const item of Array.isArray(raw) ? raw : []) take(item, true);
+  for (const c of Array.isArray(concepts) ? concepts : []) take(c?.name, false);
+  return [...singles, ...phrases].slice(0, 8);
 }
 
 function extractJson(text) {

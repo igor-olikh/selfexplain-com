@@ -16,6 +16,15 @@ export function sameTerm(a: string, b: string) {
   return foldTerm(a).trim() === foldTerm(b).trim();
 }
 
+export function isYouTerm(s: string) {
+  const t = foldTerm(s)
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9а-яіїєґё ]/gi, " ");
+  return /(?:^|\s)(you|your|yours|yourself|youre|youll|youd|ты|тебе|тебя|тобой|твой|твоя|твое|твоё|твои|ти|тобі|твій|твоє|ваш|ваша|ваше|ваши|вам|вами)(?:\s|$)/.test(
+    t
+  );
+}
+
 export function termInText(term: string, text: string): boolean {
   const t = foldTerm(term).trim();
   const hay = foldTerm(text);

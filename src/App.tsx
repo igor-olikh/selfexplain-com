@@ -34,6 +34,7 @@ import {
 import {
   MAX_PICKED,
   cleanTerm,
+  isYouTerm,
   missingTerms,
   sameTerm,
   termInText,
@@ -479,7 +480,11 @@ export function App() {
       setTooBroad(Boolean(data.too_broad));
       setWarning(data.warning || null);
       setConcepts(data.concepts || []);
-      setTerms((data.terms || []).map(cleanTerm).filter(Boolean));
+      setTerms(
+        (data.terms || [])
+          .map(cleanTerm)
+          .filter((w) => w && !isYouTerm(w))
+      );
       setPicked([]);
     } catch {
       setScreen("home");
@@ -491,13 +496,14 @@ export function App() {
       setPicked(picked.filter((p) => !sameTerm(p, w)));
       return;
     }
+    if (isYouTerm(w)) return;
     if (picked.length >= MAX_PICKED) return;
     setPicked([...picked, w]);
   }
 
   function addTerm() {
     const s = cleanTerm(termDraft);
-    if (!s) return;
+    if (!s || isYouTerm(s)) return;
     const exists = terms.find((x) => sameTerm(x, s));
     if (!exists) setTerms([...terms, s]);
     const label = exists || s;
@@ -1077,12 +1083,14 @@ export function App() {
                     titleClass="warn"
                     onItem={startReview}
                   />
-                  <NoteList
-                    title={t(lang, "read.words")}
-                    items={reading.terms}
-                    empty={t(lang, "read.none")}
-                    titleClass="hint"
-                  />
+                  {(reading.terms || []).some((w) => String(w).trim()) && (
+                    <NoteList
+                      title={t(lang, "read.words")}
+                      items={reading.terms}
+                      empty={t(lang, "read.none")}
+                      titleClass="hint"
+                    />
+                  )}
                   {reading.next && (
                     <p className="hint">{t(lang, "nail.next", { text: reading.next })}</p>
                   )}
