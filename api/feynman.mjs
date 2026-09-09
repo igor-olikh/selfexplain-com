@@ -34,13 +34,16 @@ If the text is a whole field, pick the 3 most teachable mechanisms and say the r
 
 If the source has a look-alike, opposite, or common mix-up for the main idea (what a beginner confuses it with), include that neighbor as one of the 1–3. The learner will teach ONE; the others stay so a later question can ask "how is this not that". Do not invent a neighbor the source does not support.
 
+Also extract 5–8 MARKED TERMS: short words or phrases a learner would hide behind — jargon, mechanism names, look-alike labels. They must appear in the SOURCE (verbatim or an obvious short name from the text). Not a sentence. Not a whole topic restated. The learner will tap some and must say them in their explanation, then unpack them.
+
 JSON:
 {
   "too_broad": boolean,
   "warning": string | null,
   "concepts": [
     { "id": "c1", "name": "short concrete name", "hook": "one sentence: what would it mean to really understand this", "size": "small|ok|wide" }
-  ]
+  ],
+  "terms": ["short term", "..."]
 }`,
 
   young: `Task YOUNG MIND. You are a bright, stubborn 12-year-old. You just heard the learner "teach" a concept. You have no background. You want to understand, and you will not pretend.
@@ -50,7 +53,7 @@ Your job is to help them go deeper, not to catch them using the wrong noun.
 Ask ONE question. The REQUIRED ANGLE in the user message is law. Do not use another angle.
 
 Angles:
-- hole: a word they used but did not open, a missing "why", a jumped step, or a claim that BREAKS the source's mechanism. Different words for the same idea are not a hole. Do not quote the source as a lecture. If they generalized (e.g. "people can work in parallel" when the source names one actor), ask whether that still fits the real constraint — do not say "the text said X, not Y".
+- hole: a word they used but did not open, a missing "why", a jumped step, or a claim that BREAKS the source's mechanism. Different words for the same idea are not a hole. Do not quote the source as a lecture. If they generalized (e.g. "people can work in parallel" when the source names one actor), ask whether that still fits the real constraint — do not say "the text said X, not Y". If MARKED TERMS are given, the question MUST be about one of those terms: they never said it, or they said it and did not unpack it. Do not define the term. This is not a quiz of other source nouns.
 - whatif: change ONE small condition that follows from the SOURCE's mechanism. Curious. Not a trick. Not a trap world. You may ask how the idea would work if they apply it as a general approach, but only if the source's mechanism can answer. Do not invent "what if you have no time / you are sick / every hour is taken" unless the source itself discusses that case.
 - edge: if SIBLING CONCEPTS exist, ask how THIS idea is not that neighbor. You heard someone mention the neighbor. Do not explain the sibling. If there are no siblings, ask about a piece of the SAME idea they skipped or blurred. Never stack a worse imaginary world on the last question.
 
@@ -107,6 +110,8 @@ Hole kinds: jargon, skipped_why, missing_step, contradiction, vague, circular, i
 
 If SIBLING CONCEPTS exist, the source contrasts them, and the learner never drew the border, that is a real hole (kind: incomplete). Do not invent a contrast the source does not make.
 
+If MARKED TERMS exist: the learner chose these to unpack. A marked term they never said, or said as a closed label, is a jargon hole. Other missing source nouns are still not holes.
+
 For each hole: quote THEIR words, say why it fails the Feynman test (the idea, not the missing quote), say WHAT TO LOOK UP in the source, and add in_text: 1–2 short sentences of what the SOURCE actually means on that point. Not a lecture. Not a model explanation. Just the relevant fact, simple words or a short quote.
 
 If the explanation is actually solid, return few holes and say so plainly. Empty flattery is forbidden; empty nitpicking is also forbidden.
@@ -120,7 +125,7 @@ JSON:
   ]
 }`,
 
-  material: `Task MATERIAL. The learner must go back to the source for specific holes. Extract 2–4 SHORT verbatim passages (1–4 sentences each) from the SOURCE that address the holes. Quote exactly. Do not paraphrase. Do not explain the passage. Map each passage to a hole id if possible.
+  material: `Task MATERIAL. The learner must go back to the source for specific holes. Extract 2–4 SHORT verbatim passages (1–4 sentences each) from the SOURCE that address the holes. Copy the letters exactly as in SOURCE. Do not paraphrase. Do not explain the passage. Map each passage to a hole id if possible. If MARKED TERMS exist and a hole is about one, pick a verbatim SOURCE sentence that already contains that term — still exact copy, never rewritten.
 
 JSON:
 {
@@ -169,6 +174,8 @@ Own the idea in their own words = credit.
 A useful generalization that still fits = credit.
 Naming the source's actor without the why = still fake.
 If a quiz question is kind contrast, they must draw the border with the neighbor. Naming the neighbor without the border is still fake.
+
+If MARKED TERMS exist and they still use one as an unopened label, put that in still_fake. Skipping a marked term they chose is still fake. Other source nouns they did not repeat are not.
 
 next: one specific thing to restudy so they can progress, or empty string if they can stop. Do not send them back to recopy a sentence they already understand.
 
@@ -245,6 +252,117 @@ function youngAngle(qaCount) {
   if (n <= 0) return "hole";
   if (n === 1) return "whatif";
   return "edge";
+}
+
+function foldTerm(s) {
+  return String(s || "")
+    .toLowerCase()
+    .replace(/ё/g, "е");
+}
+
+function termInHay(term, hay) {
+  const t = foldTerm(term).trim();
+  if (!t) return false;
+  if (hay.includes(t)) return true;
+  const parts = t.split(/\s+/).filter(Boolean);
+  if (parts.length > 1) return parts.every((p) => termInHay(p, hay));
+  if (t.length > 5) {
+    const stem = t.slice(0, -2);
+    if (stem.length >= 4 && hay.includes(stem)) return true;
+  }
+  return false;
+}
+
+function markedFrom(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const item of list) {
+    const s = String(item || "").replace(/\s+/g, " ").trim();
+    if (!s || s.length > 48) continue;
+    if (s.split(" ").length > 4) continue;
+    const key = foldTerm(s);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(s);
+    if (out.length >= 5) break;
+  }
+  return out;
+}
+
+function coerceQuote(quote, source) {
+  const q = String(quote || "").trim();
+  const src = String(source || "");
+  if (!q || !src) return "";
+  if (src.includes(q)) return q;
+  const low = src.toLowerCase();
+  const ql = q.toLowerCase();
+  const exact = low.indexOf(ql);
+  if (exact >= 0) return src.slice(exact, exact + q.length);
+  const head = ql.slice(0, Math.min(40, ql.length));
+  if (head.length >= 12) {
+    const at = low.indexOf(head);
+    if (at >= 0) {
+      let end = src.indexOf(".", at);
+      if (end < 0 || end - at > 420) end = at + Math.min(q.length, 420);
+      else end += 1;
+      return src.slice(at, end).trim();
+    }
+  }
+  const toks = ql.split(/\s+/).filter((w) => w.length > 4);
+  if (toks.length < 3) return "";
+  const sentences = src.split(/(?<=[.!?])\s+/);
+  let best = "";
+  let bestN = 0;
+  for (const sent of sentences) {
+    const sl = sent.toLowerCase();
+    const n = toks.filter((t) => sl.includes(t)).length;
+    if (n > bestN) {
+      bestN = n;
+      best = sent.trim();
+    }
+  }
+  return bestN >= 3 ? best : "";
+}
+
+function coercePassages(data, source) {
+  if (!data || !Array.isArray(data.passages)) return;
+  const out = [];
+  for (const p of data.passages) {
+    const quote = coerceQuote(p?.quote, source);
+    if (!quote) continue;
+    out.push({
+      hole_id: p?.hole_id ?? null,
+      quote,
+      pointer: String(p?.pointer || "").trim(),
+    });
+  }
+  if (out.length) data.passages = out;
+}
+
+function coerceTerms(raw, source, concepts) {
+  const hay = foldTerm(source);
+  const out = [];
+  const seen = new Set();
+  const push = (item, mustInSource) => {
+    const s = String(item || "").replace(/\s+/g, " ").trim();
+    if (!s || s.length > 48) return;
+    if (s.split(" ").length > 4) return;
+    const key = foldTerm(s);
+    if (seen.has(key)) return;
+    if (mustInSource && !termInHay(s, hay)) return;
+    seen.add(key);
+    out.push(s);
+  };
+  for (const item of Array.isArray(raw) ? raw : []) {
+    if (out.length >= 8) break;
+    push(item, true);
+  }
+  for (const c of Array.isArray(concepts) ? concepts : []) {
+    if (out.length >= 8) break;
+    push(c?.name, false);
+  }
+  return out;
 }
 
 function extractJson(text) {
@@ -415,11 +533,24 @@ async function handleStep(request, env, body) {
   } else if (step === "young" || step === "quiz" || step === "gaps" || step === "grade") {
     userParts.push("SIBLING CONCEPTS: none.");
   }
+  const marked = markedFrom(p.terms);
+  if (marked.length) {
+    userParts.push(
+      `MARKED TERMS (the learner chose these; they must say them and unpack them):\n${JSON.stringify(marked)}`
+    );
+  } else if (step === "young" || step === "gaps" || step === "grade" || step === "material") {
+    userParts.push("MARKED TERMS: none.");
+  }
   if (step === "young") {
     const angle = youngAngle(Array.isArray(p.qa) ? p.qa.length : 0);
     userParts.push(
       `REQUIRED ANGLE THIS TURN: ${angle}. This is law. Ask only this angle. Return "angle": "${angle}".`
     );
+    if (marked.length && angle === "hole") {
+      userParts.push(
+        "HOLE TARGET: one MARKED TERM they said but did not open, or a MARKED TERM they never said. Do not define it."
+      );
+    }
   }
   if (step === "quiz") {
     userParts.push(
@@ -472,6 +603,12 @@ async function handleStep(request, env, body) {
     rec.ok = true;
     rec.error = null;
     rec.model = String(model || requestedModel).slice(0, 80);
+    if (step === "focus" && data && typeof data === "object") {
+      data.terms = coerceTerms(data.terms, source, data.concepts);
+    }
+    if (step === "material" && data && typeof data === "object") {
+      coercePassages(data, source);
+    }
     return json({ ok: true, model, data });
   } catch (e) {
     const status = e.status || 500;

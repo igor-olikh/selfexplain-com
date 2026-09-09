@@ -32,6 +32,13 @@ import {
   setRun,
 } from "./storage";
 import {
+  MAX_PICKED,
+  cleanTerm,
+  missingTerms,
+  sameTerm,
+  termInText,
+} from "./terms";
+import {
   MODELS,
   STEPS,
   type Concept,
@@ -109,6 +116,33 @@ function WaitNote({ text }: { text?: string }) {
   return <p className="btn-why">{text}</p>;
 }
 
+function TermStrip({
+  terms,
+  text,
+  label,
+  missing,
+}: {
+  terms: string[];
+  text: string;
+  label: string;
+  missing?: string;
+}) {
+  if (!terms.length) return null;
+  return (
+    <div className="term-strip">
+      <p className="hint">{label}</p>
+      <div className="term-chips">
+        {terms.map((w) => (
+          <span key={w} className={termInText(w, text) ? "term used" : "term miss"}>
+            {w}
+          </span>
+        ))}
+      </div>
+      {missing ? <p className="btn-why">{missing}</p> : null}
+    </div>
+  );
+}
+
 function quizLabel(lang: Lang, kind: string) {
   const key = `quiz.${kind}`;
   const label = t(lang, key);
@@ -145,6 +179,9 @@ export function App() {
   const [tooBroad, setTooBroad] = useState(Boolean(boot?.tooBroad));
   const [warning, setWarning] = useState<string | null>(boot?.warning ?? null);
   const [concepts, setConcepts] = useState<Concept[]>(boot?.concepts || []);
+  const [terms, setTerms] = useState<string[]>(boot?.terms || []);
+  const [picked, setPicked] = useState<string[]>(boot?.picked || []);
+  const [termDraft, setTermDraft] = useState("");
   const [concept, setConcept] = useState<Concept | null>(boot?.concept || null);
   const [explanation, setExplanation] = useState(boot?.explanation || "");
   const [qa, setQa] = useState<QA[]>(boot?.qa || []);
@@ -202,6 +239,8 @@ export function App() {
       tooBroad,
       warning,
       concepts,
+      terms,
+      picked,
       concept,
       explanation,
       qa,
@@ -227,6 +266,8 @@ export function App() {
     tooBroad,
     warning,
     concepts,
+    terms,
+    picked,
     concept,
     explanation,
     qa,
@@ -318,6 +359,9 @@ export function App() {
     setTooBroad(false);
     setWarning(null);
     setConcepts([]);
+    setTerms([]);
+    setPicked([]);
+    setTermDraft("");
     setConcept(null);
     setExplanation("");
     setQa([]);
@@ -366,16 +410,42 @@ export function App() {
         too_broad: boolean;
         warning: string | null;
         concepts: Concept[];
+        terms?: string[];
       }>("focus", { source });
       setTooBroad(Boolean(data.too_broad));
       setWarning(data.warning || null);
       setConcepts(data.concepts || []);
+      setTerms((data.terms || []).map(cleanTerm).filter(Boolean));
+      setPicked([]);
     } catch {
       setScreen("home");
     }
   }
 
+  function toggleTerm(w: string) {
+    if (picked.some((p) => sameTerm(p, w))) {
+      setPicked(picked.filter((p) => !sameTerm(p, w)));
+      return;
+    }
+    if (picked.length >= MAX_PICKED) return;
+    setPicked([...picked, w]);
+  }
+
+  function addTerm() {
+    const s = cleanTerm(termDraft);
+    if (!s) return;
+    const exists = terms.find((x) => sameTerm(x, s));
+    if (!exists) setTerms([...terms, s]);
+    const label = exists || s;
+    if (!picked.some((p) => sameTerm(p, label))) {
+      if (picked.length >= MAX_PICKED) return;
+      setPicked([...picked, label]);
+    }
+    setTermDraft("");
+  }
+
   async function pickConcept(c: Concept) {
+    if (picked.length < 1) return;
     setConcept(c);
     setStepI(1);
   }
@@ -385,11 +455,13 @@ export function App() {
       setErr(t(lang, "err.explainShort"));
       return;
     }
+    if (missingTerms(picked, explanation).length) return;
     try {
       const data = await run<{ question: string }>("young", {
         source,
         concept: concept?.name,
         siblings: siblingsOf(concepts, concept),
+        terms: picked,
         explanation,
         qa: [],
       });
@@ -414,6 +486,7 @@ export function App() {
         source,
         concept: concept?.name,
         siblings: siblingsOf(concepts, concept),
+        terms: picked,
         explanation,
         qa: nextQa,
       });
@@ -454,6 +527,7 @@ export function App() {
         source,
         concept: concept?.name,
         siblings: siblingsOf(concepts, concept),
+        terms: picked,
         explanation,
         qa,
       });
@@ -471,6 +545,7 @@ export function App() {
       const data = await run<{ passages: Passage[] }>("material", {
         source,
         concept: concept?.name,
+        terms: picked,
         explanation,
         holes,
       });
@@ -518,11 +593,13 @@ export function App() {
       setErr(t(lang, "err.finalShort"));
       return;
     }
+    if (missingTerms(picked, finalText).length) return;
     try {
       const data = await run<{ questions: Question[] }>("quiz", {
         source,
         concept: concept?.name,
         siblings: siblingsOf(concepts, concept),
+        terms: picked,
         explanation,
         final: finalText,
         analogy,
@@ -541,6 +618,7 @@ export function App() {
         source,
         concept: concept?.name,
         siblings: siblingsOf(concepts, concept),
+        terms: picked,
         explanation,
         final: finalText,
         analogy,
@@ -1003,12 +1081,60 @@ export function App() {
                   <>
                     <p className="hint">{t(lang, "focus.hint")}</p>
                     {tooBroad && warning && <p className="warn">{warning}</p>}
+                    {busy && concepts.length === 0 && (
+                      <p className="hint">{t(lang, "focus.cutting")}</p>
+                    )}
+                    {concepts.length > 0 && (
+                      <>
+                        <p className="hint">{t(lang, "focus.terms")}</p>
+                        <div className="term-chips">
+                          {terms.map((w) => (
+                            <button
+                              key={w}
+                              type="button"
+                              className={picked.some((p) => sameTerm(p, w)) ? "term on" : "term"}
+                              onClick={() => toggleTerm(w)}
+                            >
+                              {w}
+                            </button>
+                          ))}
+                          <form
+                            className="term-add"
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              addTerm();
+                            }}
+                          >
+                            <input
+                              value={termDraft}
+                              onChange={(e) => setTermDraft(e.target.value)}
+                              placeholder={t(lang, "focus.termsPh")}
+                              maxLength={48}
+                            />
+                            <button type="submit" className="ghost">
+                              {t(lang, "focus.termsAdd")}
+                            </button>
+                          </form>
+                        </div>
+                        <WaitNote
+                          text={
+                            picked.length < 1
+                              ? t(lang, "focus.termsWait")
+                              : picked.length >= MAX_PICKED
+                                ? t(lang, "focus.termsMax")
+                                : undefined
+                          }
+                        />
+                      </>
+                    )}
                     <div className="concepts">
-                      {busy && concepts.length === 0 && (
-                        <p className="hint">{t(lang, "focus.cutting")}</p>
-                      )}
                       {concepts.map((c) => (
-                        <button key={c.id} className="card" onClick={() => pickConcept(c)}>
+                        <button
+                          key={c.id}
+                          className={picked.length < 1 ? "card off" : "card"}
+                          onClick={() => pickConcept(c)}
+                          disabled={picked.length < 1}
+                        >
                           <b>{c.name}</b>
                           <span>{c.hook}</span>
                         </button>
@@ -1020,6 +1146,11 @@ export function App() {
                 {current.key === "explain" && (
                   <>
                     <p className="hint">{t(lang, "explain.hint", { name: concept?.name || "" })}</p>
+                    <TermStrip
+                      terms={picked}
+                      text={explanation}
+                      label={t(lang, "terms.cue")}
+                    />
                     <div className="paper">
                       <textarea
                         value={explanation}
@@ -1035,14 +1166,32 @@ export function App() {
                       <button
                         className="primary"
                         onClick={goYoung}
-                        disabled={busy || countWords(explanation) < 40}
-                        title={countWords(explanation) < 40 ? t(lang, "wait.explain") : undefined}
+                        disabled={
+                          busy ||
+                          countWords(explanation) < 40 ||
+                          missingTerms(picked, explanation).length > 0
+                        }
+                        title={
+                          missingTerms(picked, explanation).length
+                            ? t(lang, "wait.terms", {
+                                list: missingTerms(picked, explanation).join(", "),
+                              })
+                            : countWords(explanation) < 40
+                              ? t(lang, "wait.explain")
+                              : undefined
+                        }
                       >
                         {t(lang, "explain.next")}
                       </button>
                       <WaitNote
                         text={
-                          !busy && countWords(explanation) < 40 ? t(lang, "wait.explain") : undefined
+                          missingTerms(picked, explanation).length
+                            ? t(lang, "wait.terms", {
+                                list: missingTerms(picked, explanation).join(", "),
+                              })
+                            : !busy && countWords(explanation) < 40
+                              ? t(lang, "wait.explain")
+                              : undefined
                         }
                       />
                     </div>
@@ -1052,6 +1201,11 @@ export function App() {
                 {current.key === "young" && (
                   <>
                     <p className="hint">{t(lang, "young.hint")}</p>
+                    <TermStrip
+                      terms={picked}
+                      text={[explanation, ...qa.map((turn) => turn.a), answer].join("\n")}
+                      label={t(lang, "terms.cue")}
+                    />
                     <div className="chat" ref={youngChatRef}>
                       {qa.map((turn, i) => (
                         <div key={i}>
@@ -1135,6 +1289,11 @@ export function App() {
                 {current.key === "gaps" && (
                   <>
                     <p className="hint">{t(lang, "gaps.hint")}</p>
+                    <TermStrip
+                      terms={picked}
+                      text={[explanation, ...qa.map((turn) => `${turn.q} ${turn.a}`)].join("\n")}
+                      label={t(lang, "terms.cue")}
+                    />
                     {gapSummary && <p className={solid ? "okmsg" : "warn"}>{gapSummary}</p>}
                     <div className="holes">
                       {holes.map((h) => (
@@ -1160,6 +1319,11 @@ export function App() {
                 {current.key === "material" && (
                   <>
                     <p className="hint">{t(lang, "material.hint")}</p>
+                    <TermStrip
+                      terms={picked}
+                      text={materialNotes}
+                      label={t(lang, "terms.cue")}
+                    />
                     <div className="paper" style={{ minHeight: 180 }}>
                       <textarea
                         value={materialNotes}
@@ -1263,6 +1427,11 @@ export function App() {
                         <p className="hint">
                           {t(lang, "nail.hint", { name: concept?.name || "" })}
                         </p>
+                        <TermStrip
+                          terms={picked}
+                          text={finalText}
+                          label={t(lang, "terms.cue")}
+                        />
                         <div className="paper">
                           <textarea
                             value={finalText}
@@ -1274,14 +1443,35 @@ export function App() {
                           <button
                             className="primary"
                             onClick={makeQuiz}
-                            disabled={busy || countWords(finalText) < 30}
+                            disabled={
+                              busy ||
+                              countWords(finalText) < 30 ||
+                              missingTerms(picked, finalText).length > 0
+                            }
                             title={
-                              countWords(finalText) < 30 ? t(lang, "wait.final") : undefined
+                              missingTerms(picked, finalText).length
+                                ? t(lang, "wait.terms", {
+                                    list: missingTerms(picked, finalText).join(", "),
+                                  })
+                                : countWords(finalText) < 30
+                                  ? t(lang, "wait.final")
+                                  : undefined
                             }
                           >
                             {t(lang, "nail.quiz")}
                           </button>
                         </div>
+                        <WaitNote
+                          text={
+                            missingTerms(picked, finalText).length
+                              ? t(lang, "wait.terms", {
+                                  list: missingTerms(picked, finalText).join(", "),
+                                })
+                              : !busy && countWords(finalText) < 30
+                                ? t(lang, "wait.final")
+                                : undefined
+                          }
+                        />
                       </>
                     )}
                     {questions.length > 0 && !grade && (

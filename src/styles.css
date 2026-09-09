@@ -393,7 +393,65 @@ h1.station {
   margin-top: 8px;
 }
 
+.term-strip { margin: 0 0 12px; }
+.term-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 10px;
+  align-items: center;
+}
+button.term,
+span.term {
+  border: 1px solid var(--rule);
+  background: rgba(242, 234, 216, 0.06);
+  color: var(--chalk);
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+button.term.on {
+  border-color: var(--amber);
+  background: rgba(224, 174, 82, 0.18);
+}
+span.term.used {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+span.term.miss {
+  border-color: var(--amber);
+  background: rgba(224, 174, 82, 0.12);
+}
+.term-add {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.term-add input {
+  width: 11rem;
+  max-width: 46vw;
+  background: transparent;
+  border: 1px dashed var(--rule);
+  border-radius: 999px;
+  padding: 8px 12px;
+  outline: none;
+}
+.term-add input:focus { border-color: var(--amber); }
+.term-add .ghost {
+  padding: 8px 12px;
+  min-height: 36px;
+}
+
 .concepts { display: flex; flex-direction: column; gap: 10px; }
+.card.off {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.card.off:hover {
+  border-color: var(--rule);
+  background: rgba(242, 234, 216, 0.06);
+}
 .card {
   text-align: left;
   background: rgba(242,234,216,0.06);
@@ -713,6 +771,7 @@ h1.station {
   .tile { width: 40px; height: 50px; }
   .paper textarea, .panel textarea { font-size: 16px; }
   .hint-dot { width: 40px; height: 40px; }
+  button.term { min-height: 40px; }
   .topbar { align-items: flex-start; gap: 10px; }
   .langs { order: -1; }
 }

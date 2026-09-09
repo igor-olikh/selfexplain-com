@@ -44,6 +44,7 @@ const en: Record<string, string> = {
   "home.start": "Begin",
   "wait.source": "Paste more text first.",
   "wait.explain": "Write a longer explanation first.",
+  "wait.terms": "Use every marked word: {list}",
   "wait.reply": "Write a longer answer first.",
   "wait.rounds": "Answer {n} more questions first.",
   "wait.material": "Write more in your own words first.",
@@ -96,6 +97,12 @@ const en: Record<string, string> = {
   "focus.hint":
     "You cannot Feynman a whole chapter. Pick one idea. If the text is wide, that is a warning, not a verdict.",
   "focus.cutting": "Cutting the text into ideas…",
+  "focus.terms": "Tap the words you want to open this round. Then pick one idea.",
+  "focus.termsPh": "your word",
+  "focus.termsAdd": "Add",
+  "focus.termsWait": "Tap at least one word first.",
+  "focus.termsMax": "Five words is enough for one round.",
+  "terms.cue": "Say these words. Then open them in plain language.",
   "explain.hint":
     "The text is hidden. Explain “{name}” as if a sharp 12-year-old is sitting next to you. What it is. Why it is so. No words you cannot unpack.",
   "explain.ph": "It is when… Because…",
@@ -238,6 +245,7 @@ const uk: Record<string, string> = {
   "home.start": "Почати",
   "wait.source": "Спочатку встав більше тексту.",
   "wait.explain": "Спочатку напиши довше пояснення.",
+  "wait.terms": "У тексті мають бути всі мітки: {list}",
   "wait.reply": "Спочатку напиши довшу відповідь.",
   "wait.rounds": "Спочатку відповідай ще на {n} питання.",
   "wait.material": "Спочатку напиши більше своїми словами.",
@@ -290,6 +298,12 @@ const uk: Record<string, string> = {
   "focus.hint":
     "Не можна «пройти Фейнманом» цілий розділ. Обери одну ідею. Якщо текст широкий — це попередження, не вирок.",
   "focus.cutting": "Ріжу текст на ідеї…",
+  "focus.terms": "Натисни слова, які хочеш відкрити в цьому колі. Потім обери одну ідею.",
+  "focus.termsPh": "своє слово",
+  "focus.termsAdd": "Додати",
+  "focus.termsWait": "Спочатку натисни хоча б одне слово.",
+  "focus.termsMax": "П'яти слів на коло досить.",
+  "terms.cue": "Скажи ці слова. Потім відкрий їх простими словами.",
   "explain.hint":
     "Текст сховано. Поясни «{name}» так, ніби поруч розумний 12-річний. Що це. Чому так. Без слів, яких сам не розкриєш.",
   "explain.ph": "Це коли… Тому що…",
@@ -432,6 +446,7 @@ const ru: Record<string, string> = {
   "home.start": "Начать",
   "wait.source": "Сначала вставь больше текста.",
   "wait.explain": "Сначала напиши объяснение подлиннее.",
+  "wait.terms": "В тексте должны быть все метки: {list}",
   "wait.reply": "Сначала напиши ответ подлиннее.",
   "wait.rounds": "Сначала ответь ещё на {n} вопроса.",
   "wait.material": "Сначала напиши больше своими словами.",
@@ -484,6 +499,12 @@ const ru: Record<string, string> = {
   "focus.hint":
     "Нельзя «пройти Фейнманом» целую главу. Выбери одну идею. Если текст широкий — это предупреждение, не приговор.",
   "focus.cutting": "Режу текст на идеи…",
+  "focus.terms": "Нажми слова, которые хочешь открыть в этом круге. Потом выбери одну идею.",
+  "focus.termsPh": "своё слово",
+  "focus.termsAdd": "Добавить",
+  "focus.termsWait": "Сначала нажми хотя бы одно слово.",
+  "focus.termsMax": "Пяти слов на круг хватит.",
+  "terms.cue": "Скажи эти слова. Потом открой их простыми словами.",
   "explain.hint":
     "Текст спрятан. Объясни «{name}» так, будто рядом умный 12-летний. Что это. Почему так. Без слов, которые сам не можешь открыть.",
   "explain.ph": "Это когда… Потому что…",

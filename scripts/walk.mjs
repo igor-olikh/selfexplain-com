@@ -58,6 +58,25 @@ function looksLikeLecture(text) {
   return null;
 }
 
+function foldTerm(s) {
+  return String(s || "")
+    .toLowerCase()
+    .replace(/ё/g, "е");
+}
+
+function termInHay(term, hay) {
+  const t = foldTerm(term).trim();
+  if (!t) return false;
+  if (hay.includes(t)) return true;
+  const parts = t.split(/\s+/).filter(Boolean);
+  if (parts.length > 1) return parts.every((p) => termInHay(p, hay));
+  if (t.length > 5) {
+    const stem = t.slice(0, -2);
+    if (stem.length >= 4 && hay.includes(stem)) return true;
+  }
+  return false;
+}
+
 function tokens(s) {
   return String(s || "")
     .toLowerCase()
@@ -119,10 +138,18 @@ async function main() {
   const siblings = concepts.filter((c) => c.id !== picked.id).map((c) => c.name);
   ok(`focus  pick “${picked.name}”  siblings: ${siblings.join(", ") || "none"}`);
 
+  const terms = Array.isArray(focus.terms) ? focus.terms.map(String).filter(Boolean) : [];
+  if (terms.length < 1) fail("focus returned no terms");
+  ok(`focus  terms ${terms.join(", ") || "none"}`);
+  const hayExplain = foldTerm(EXPLAIN.join("\n"));
+  let pickedTerms = terms.filter((t) => termInHay(t, hayExplain)).slice(0, 3);
+  if (!pickedTerms.length) pickedTerms = [terms[0]];
+
   const base = {
     source: SOURCE,
     concept: picked.name,
     siblings: concepts.filter((c) => c.id !== picked.id).map((c) => ({ name: c.name, hook: c.hook })),
+    terms: pickedTerms,
   };
 
   const questions = [];
@@ -135,6 +162,9 @@ async function main() {
     if (lecture) fail(`young Q${i + 1} ${lecture}: ${q.slice(0, 120)}`);
     const trap = trapIn(q);
     if (trap) fail(`young Q${i + 1} trap (${trap}): ${q}`);
+    if (i === 0 && pickedTerms.length && !mentions(q, pickedTerms)) {
+      fail(`young Q1 did not touch a marked term (${pickedTerms.join(", ")}): ${q}`);
+    }
     if (i === 2 && siblings.length && !mentions(q, siblings)) {
       fail(`young Q3 did not touch a neighbor (${siblings.join(", ")}): ${q}`);
     }

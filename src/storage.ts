@@ -23,6 +23,8 @@ export type RunSave = {
   tooBroad: boolean;
   warning: string | null;
   concepts: Concept[];
+  terms: string[];
+  picked: string[];
   concept: Concept | null;
   explanation: string;
   qa: QA[];
@@ -160,6 +162,8 @@ export function getRun(): RunSave | null {
       tooBroad: Boolean(o.tooBroad),
       warning: o.warning == null ? null : String(o.warning),
       concepts: Array.isArray(o.concepts) ? o.concepts : [],
+      terms: Array.isArray(o.terms) ? o.terms.map(String).filter(Boolean) : [],
+      picked: Array.isArray(o.picked) ? o.picked.map(String).filter(Boolean) : [],
       concept: o.concept || null,
       explanation: String(o.explanation || ""),
       qa: Array.isArray(o.qa) ? o.qa : [],
