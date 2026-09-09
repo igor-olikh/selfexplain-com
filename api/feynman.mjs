@@ -76,6 +76,8 @@ JSON:
 
   young_hint: `Task HINT ANSWER. The child asked a question. The learner wants the answer filled as if THEY typed it.
 
+This task is an exception to “never fill in the answer”: they tapped the hint. Fill it. Do not return an empty string.
+
 Write the reply they would send. Same language as the learner / the question.
 - Answer THIS question only.
 - Use the SOURCE's meaning as ground, not a sentence to copy. Plain words, as a person who understood would say it.
@@ -83,6 +85,22 @@ Write the reply they would send. Same language as the learner / the question.
 - If the source is silent, one short line: the text does not say.
 - Short. Plain. Not a lecture. Not "as the AI". No preamble like "according to the text".
 - Do not invent a walk, a plan, a person, or a detail the SOURCE does not contain.
+
+JSON:
+{
+  "answer": "string"
+}`,
+
+  quiz_hint: `Task HINT ANSWER. Closed-book quiz. The learner wants the answer filled as if THEY typed it.
+
+This task is an exception to “never fill in the answer”: they tapped the hint. Fill it. Do not return an empty string.
+
+Write the reply they would send. Same language as the learner / the question.
+- Answer THIS quiz question only.
+- Use the SOURCE's meaning as ground, not a sentence to copy. Plain words, as a person who understood would say it.
+- If MARKED TERMS exist, use them when they belong in this answer.
+- Short. Plain. Not a lecture. Not "as the AI". No preamble like "according to the text".
+- Do not invent a detail the SOURCE does not contain.
 
 JSON:
 {
@@ -566,7 +584,11 @@ async function handleStep(request, env, body) {
   if (Array.isArray(p.holes) && p.holes.length) {
     userParts.push(`HOLES:\n${JSON.stringify(p.holes, null, 2)}`);
   }
-  if (p.question) userParts.push(`CHILD QUESTION:\n${p.question}`);
+  if (p.question) {
+    userParts.push(
+      step === "quiz_hint" ? `QUIZ QUESTION:\n${p.question}` : `CHILD QUESTION:\n${p.question}`
+    );
+  }
   if (Array.isArray(p.qa) && p.qa.length) {
     userParts.push(`Q&A WITH THE CHILD:\n${JSON.stringify(p.qa, null, 2)}`);
   }
@@ -605,6 +627,9 @@ async function handleStep(request, env, body) {
     rec.model = String(model || requestedModel).slice(0, 80);
     if (step === "focus" && data && typeof data === "object") {
       data.terms = coerceTerms(data.terms, source, data.concepts);
+    }
+    if ((step === "quiz_hint" || step === "young_hint") && data && typeof data === "object") {
+      data.answer = String(data.answer || data.text || data.reply || data.hint || "").trim();
     }
     if (step === "material" && data && typeof data === "object") {
       coercePassages(data, source);

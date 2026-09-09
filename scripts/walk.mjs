@@ -224,6 +224,15 @@ async function main() {
   if (qs[2]?.kind !== "teach") fail(`quiz Q3 kind ${qs[2]?.kind}, want teach`);
   ok(`quiz   ${qs.map((q) => q.kind).join(", ")}`);
 
+  const quizHint = await step("quiz_hint", {
+    ...base,
+    explanation: EXPLAIN[0],
+    final: finalText,
+    question: qs[0].prompt,
+  });
+  if (!String(quizHint.answer || "").trim()) fail("quiz_hint returned empty answer");
+  ok(`quiz_hint  ${String(quizHint.answer).slice(0, 80)}`);
+
   const grade = await step("grade", {
     ...base,
     explanation: EXPLAIN[0],

@@ -636,6 +636,19 @@ span.term.miss {
   border: 1px solid var(--rule);
 }
 .q label { display: block; font-size: 13px; color: var(--amber); letter-spacing: 0.08em; margin-bottom: 4px; }
+.q-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.q-row p {
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.q-row .hint-dot { margin-top: 0; }
 .q p { margin: 0 0 8px; font-size: 16px; line-height: 1.45; }
 .q textarea {
   width: 100%;

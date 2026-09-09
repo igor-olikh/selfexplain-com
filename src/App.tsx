@@ -69,6 +69,32 @@ function kindLabel(lang: Lang, kind: string) {
   return label === key ? kind : label;
 }
 
+function HintDot({
+  label,
+  onClick,
+  disabled,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className="hint-dot"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        <path fill="currentColor" d="M11 10h2v7h-2zm0-3.5h2V8h-2z" />
+      </svg>
+    </button>
+  );
+}
+
 function SourceHint({ text, label }: { text?: string; label: string }) {
   if (!text?.trim()) return null;
   return (
@@ -216,6 +242,7 @@ export function App() {
   const youngChatRef = useRef<HTMLDivElement>(null);
   const youngLastRef = useRef<HTMLDivElement>(null);
   const youngAnswerRef = useRef<HTMLTextAreaElement>(null);
+  const quizAnswerRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
   const reviewChatRef = useRef<HTMLDivElement>(null);
   const reviewLastRef = useRef<HTMLDivElement>(null);
   const [reviewDraft, setReviewDraft] = useState("");
@@ -491,6 +518,41 @@ export function App() {
         qa: nextQa,
       });
       setPendingQ(data.question);
+    } catch {
+      /* keep */
+    }
+  }
+
+  async function fillQuizFromSource(i: number) {
+    const q = questions[i];
+    if (!q?.prompt) return;
+    if (!getKey() && !envKey) {
+      setSettings(true);
+      setErr(t(lang, "err.needKey"));
+      return;
+    }
+    try {
+      const data = await run<{ answer: string }>("quiz_hint", {
+        source,
+        concept: concept?.name,
+        siblings: siblingsOf(concepts, concept),
+        terms: picked,
+        explanation,
+        final: finalText,
+        question: q.prompt,
+      });
+      const text = String(
+        data?.answer ||
+          (data as { text?: string }).text ||
+          (data as { reply?: string }).reply ||
+          ""
+      ).trim();
+      if (text) {
+        const n = [...answers];
+        n[i] = text;
+        setAnswers(n);
+        requestAnimationFrame(() => quizAnswerRefs.current[i]?.focus());
+      }
     } catch {
       /* keep */
     }
@@ -1217,29 +1279,11 @@ export function App() {
                       {pendingQ && qa[qa.length - 1]?.q !== pendingQ && (
                         <div className="kid-row">
                           <div className="bubble kid">— {pendingQ}</div>
-                          <button
-                            type="button"
-                            className="hint-dot"
+                          <HintDot
+                            label={t(lang, "young.fromText")}
                             onClick={fillYoungFromSource}
                             disabled={busy}
-                            aria-label={t(lang, "young.fromText")}
-                            title={t(lang, "young.fromText")}
-                          >
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                              <circle
-                                cx="12"
-                                cy="12"
-                                r="9"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                              />
-                              <path
-                                fill="currentColor"
-                                d="M11 10h2v7h-2zm0-3.5h2V8h-2z"
-                              />
-                            </svg>
-                          </button>
+                          />
                         </div>
                       )}
                       <div ref={youngLastRef} />
@@ -1484,8 +1528,18 @@ export function App() {
                           {questions.map((q, i) => (
                             <div className="q" key={q.id}>
                               <label>{quizLabel(lang, q.kind)}</label>
-                              <p>{q.prompt}</p>
+                              <div className="q-row">
+                                <p>{q.prompt}</p>
+                                <HintDot
+                                  label={t(lang, "young.fromText")}
+                                  onClick={() => fillQuizFromSource(i)}
+                                  disabled={busy}
+                                />
+                              </div>
                               <textarea
+                                ref={(el) => {
+                                  quizAnswerRefs.current[i] = el;
+                                }}
                                 value={answers[i] || ""}
                                 onChange={(e) => {
                                   const n = [...answers];
