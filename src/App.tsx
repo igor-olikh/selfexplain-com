@@ -1125,6 +1125,7 @@ export function App() {
                                 : undefined
                           }
                         />
+                        <hr className="term-break" />
                       </>
                     )}
                     <div className="concepts">

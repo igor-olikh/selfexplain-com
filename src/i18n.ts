@@ -97,12 +97,12 @@ const en: Record<string, string> = {
   "focus.hint":
     "You cannot Feynman a whole chapter. Pick one idea. If the text is wide, that is a warning, not a verdict.",
   "focus.cutting": "Cutting the text into ideas…",
-  "focus.terms": "Tap the words you want to open this round. Then pick one idea.",
+  "focus.terms": "These are words you want to use while you learn. Tap the ones you need. Then pick one idea below.",
   "focus.termsPh": "your word",
   "focus.termsAdd": "Add",
   "focus.termsWait": "Tap at least one word first.",
-  "focus.termsMax": "Five words is enough for one round.",
-  "terms.cue": "Say these words. Then open them in plain language.",
+  "focus.termsMax": "Five words is enough this time.",
+  "terms.cue": "Use these words in what you write. Then say what they mean in simple words.",
   "explain.hint":
     "The text is hidden. Explain “{name}” as if a sharp 12-year-old is sitting next to you. What it is. Why it is so. No words you cannot unpack.",
   "explain.ph": "It is when… Because…",
@@ -298,12 +298,12 @@ const uk: Record<string, string> = {
   "focus.hint":
     "Не можна «пройти Фейнманом» цілий розділ. Обери одну ідею. Якщо текст широкий — це попередження, не вирок.",
   "focus.cutting": "Ріжу текст на ідеї…",
-  "focus.terms": "Натисни слова, які хочеш відкрити в цьому колі. Потім обери одну ідею.",
+  "focus.terms": "Це слова, які хочеш використати, поки вчишся. Натисни потрібні. Потім обери одну ідею нижче.",
   "focus.termsPh": "своє слово",
   "focus.termsAdd": "Додати",
   "focus.termsWait": "Спочатку натисни хоча б одне слово.",
-  "focus.termsMax": "П'яти слів на коло досить.",
-  "terms.cue": "Скажи ці слова. Потім відкрий їх простими словами.",
+  "focus.termsMax": "П'яти слів на цей раз досить.",
+  "terms.cue": "Впиши ці слова в текст. Потім скажи простими словами, що вони значать.",
   "explain.hint":
     "Текст сховано. Поясни «{name}» так, ніби поруч розумний 12-річний. Що це. Чому так. Без слів, яких сам не розкриєш.",
   "explain.ph": "Це коли… Тому що…",
@@ -499,12 +499,12 @@ const ru: Record<string, string> = {
   "focus.hint":
     "Нельзя «пройти Фейнманом» целую главу. Выбери одну идею. Если текст широкий — это предупреждение, не приговор.",
   "focus.cutting": "Режу текст на идеи…",
-  "focus.terms": "Нажми слова, которые хочешь открыть в этом круге. Потом выбери одну идею.",
+  "focus.terms": "Это слова, которые ты хочешь использовать, пока учишься. Нажми нужные. Потом выбери одну идею ниже.",
   "focus.termsPh": "своё слово",
   "focus.termsAdd": "Добавить",
   "focus.termsWait": "Сначала нажми хотя бы одно слово.",
-  "focus.termsMax": "Пяти слов на круг хватит.",
-  "terms.cue": "Скажи эти слова. Потом открой их простыми словами.",
+  "focus.termsMax": "Пяти слов на этот раз хватит.",
+  "terms.cue": "Впиши эти слова в текст. Потом скажи простыми словами, что они значат.",
   "explain.hint":
     "Текст спрятан. Объясни «{name}» так, будто рядом умный 12-летний. Что это. Почему так. Без слов, которые сам не можешь открыть.",
   "explain.ph": "Это когда… Потому что…",

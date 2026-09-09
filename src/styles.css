@@ -442,6 +442,12 @@ span.term.miss {
   padding: 8px 12px;
   min-height: 36px;
 }
+.term-break {
+  border: 0;
+  border-top: 2px solid var(--amber);
+  margin: 18px 0 22px;
+  opacity: 0.9;
+}
 
 .concepts { display: flex; flex-direction: column; gap: 10px; }
 .card.off {
