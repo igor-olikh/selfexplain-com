@@ -148,6 +148,15 @@ textarea { resize: vertical; }
   line-height: 1.4;
 }
 .paste .btn-why { color: var(--ink-soft); }
+.paste .src-hint-btn {
+  color: var(--ink);
+  border-color: rgba(27, 23, 19, 0.35);
+}
+.paste .src-hint-btn:hover,
+.paste .src-hint:focus-within .src-hint-btn {
+  border-color: var(--wood);
+  color: var(--wood);
+}
 .auth-ico {
   width: 36px;
   height: 36px;
@@ -397,12 +406,6 @@ h1.station {
   margin: 0;
   padding-bottom: 24px;
 }
-.term-cue {
-  color: var(--chalk-dim);
-  margin: 0 0 8px;
-  max-width: 60ch;
-  line-height: 1.5;
-}
 .term-chips {
   display: flex;
   flex-wrap: wrap;
@@ -410,7 +413,26 @@ h1.station {
   margin: 0;
   align-items: center;
 }
-.term-chips + .btn-why { margin-top: 8px; }
+.term-chips .src-hint,
+.row .src-hint {
+  margin: 0;
+  padding: 0;
+  align-self: center;
+}
+.term-chips .src-hint-btn,
+.row .src-hint-btn {
+  width: 36px;
+  height: 36px;
+}
+.term-chips .src-hint-btn svg,
+.row .src-hint-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.row .src-hint-tip {
+  left: auto;
+  right: 0;
+}
 button.term,
 span.term {
   border: 1px solid var(--rule);
@@ -801,6 +823,11 @@ span.term.miss {
   .paper textarea, .panel textarea { font-size: 16px; }
   .hint-dot { width: 40px; height: 40px; }
   button.term { min-height: 40px; }
+  .term-chips .src-hint-btn,
+  .row .src-hint-btn {
+    width: 40px;
+    height: 40px;
+  }
   .topbar { align-items: flex-start; gap: 10px; }
   .langs { order: -1; }
 }

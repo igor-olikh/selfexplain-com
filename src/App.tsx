@@ -138,8 +138,7 @@ function ThinkHint({ label, tip }: { label: string; tip: string }) {
 }
 
 function WaitNote({ text }: { text?: string }) {
-  if (!text) return null;
-  return <p className="btn-why">{text}</p>;
+  return <SourceHint text={text} label={text || ""} />;
 }
 
 function TermStrip({
@@ -154,17 +153,17 @@ function TermStrip({
   missing?: string;
 }) {
   if (!terms.length) return null;
+  const tip = [label, missing].filter((x) => x?.trim()).join("\n\n");
   return (
     <div className="term-strip">
-      <p className="term-cue">{label}</p>
       <div className="term-chips">
         {terms.map((w) => (
           <span key={w} className={termInText(w, text) ? "term used" : "term miss"}>
             {w}
           </span>
         ))}
+        <SourceHint text={tip} label={label} />
       </div>
-      {missing ? <p className="btn-why">{missing}</p> : null}
     </div>
   );
 }
@@ -1177,7 +1176,6 @@ export function App() {
                     )}
                     {concepts.length > 0 && (
                       <>
-                        <p className="hint">{t(lang, "focus.terms")}</p>
                         <div className="term-chips">
                           {terms.map((w) => (
                             <button
@@ -1206,16 +1204,20 @@ export function App() {
                               {t(lang, "focus.termsAdd")}
                             </button>
                           </form>
+                          <SourceHint
+                            label={t(lang, "focus.terms")}
+                            text={[
+                              t(lang, "focus.terms"),
+                              picked.length < 1
+                                ? t(lang, "focus.termsWait")
+                                : picked.length >= MAX_PICKED
+                                  ? t(lang, "focus.termsMax")
+                                  : "",
+                            ]
+                              .filter(Boolean)
+                              .join("\n\n")}
+                          />
                         </div>
-                        <WaitNote
-                          text={
-                            picked.length < 1
-                              ? t(lang, "focus.termsWait")
-                              : picked.length >= MAX_PICKED
-                                ? t(lang, "focus.termsMax")
-                                : undefined
-                          }
-                        />
                         <hr className="term-break" />
                       </>
                     )}
