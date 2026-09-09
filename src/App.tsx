@@ -169,6 +169,44 @@ function TermStrip({
   );
 }
 
+function NoteList({
+  title,
+  items,
+  empty,
+  titleClass,
+  onItem,
+}: {
+  title: string;
+  items?: string[];
+  empty: string;
+  titleClass: string;
+  onItem?: (x: string) => void;
+}) {
+  const list = (items || []).map((x) => String(x).trim()).filter(Boolean);
+  return (
+    <>
+      <p className={titleClass}>{title}</p>
+      {list.length ? (
+        <ul className={onItem ? "talk-list" : undefined}>
+          {list.map((x, i) => (
+            <li key={i}>
+              {onItem ? (
+                <button type="button" className="talk-item" onClick={() => onItem(x)}>
+                  {x}
+                </button>
+              ) : (
+                x
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="hint">{empty}</p>
+      )}
+    </>
+  );
+}
+
 function quizLabel(lang: Lang, kind: string) {
   const key = `quiz.${kind}`;
   const label = t(lang, key);
@@ -699,6 +737,7 @@ export function App() {
         verdict: data.verdict,
         owned: data.owned,
         still_fake: data.still_fake,
+        terms: picked,
         next: data.next,
       };
       addPage(page);
@@ -1026,35 +1065,25 @@ export function App() {
                       {reading.verdict}
                     </p>
                   )}
-                  {reading.owned && reading.owned.length > 0 && (
-                    <>
-                      <p className="okmsg">{t(lang, "nail.owned")}</p>
-                      <ul>
-                        {reading.owned.map((x, i) => (
-                          <li key={i}>{x}</li>
-                        ))}
-                      </ul>
-                    </>
-                  )}
-                  {reading.still_fake && reading.still_fake.length > 0 && (
-                    <>
-                      <p className="warn">{t(lang, "nail.fake")}</p>
-                      <ul className="talk-list">
-                        {reading.still_fake.map((x, i) => (
-                          <li key={i}>
-                            <button
-                              type="button"
-                              className="talk-item"
-                              onClick={() => startReview(x)}
-                              title={t(lang, "read.talk")}
-                            >
-                              {x}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  )}
+                  <NoteList
+                    title={t(lang, "nail.owned")}
+                    items={reading.owned}
+                    empty={t(lang, "read.none")}
+                    titleClass="okmsg"
+                  />
+                  <NoteList
+                    title={t(lang, "nail.fake")}
+                    items={reading.still_fake}
+                    empty={t(lang, "read.none")}
+                    titleClass="warn"
+                    onItem={startReview}
+                  />
+                  <NoteList
+                    title={t(lang, "read.words")}
+                    items={reading.terms}
+                    empty={t(lang, "read.none")}
+                    titleClass="hint"
+                  />
                   {reading.next && (
                     <p className="hint">{t(lang, "nail.next", { text: reading.next })}</p>
                   )}

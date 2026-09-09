@@ -389,6 +389,7 @@ function pageFromRow(row) {
     verdict: extra.verdict || "",
     owned: extra.owned || [],
     still_fake: extra.still_fake || [],
+    terms: Array.isArray(extra.terms) ? extra.terms.map((x) => String(x).slice(0, 80)).filter(Boolean).slice(0, 8) : [],
     next: extra.next || "",
     chat: Array.isArray(extra.chat) ? extra.chat.slice(0, 40).map(asQa).filter((t) => t.q && t.a) : [],
     pendingQ: String(extra.pendingQ || "").slice(0, 800),
@@ -426,6 +427,9 @@ async function handleBookPost(request, env, user) {
       owned: Array.isArray(p.owned) ? p.owned.slice(0, 20).map((x) => String(x).slice(0, 400)) : [],
       still_fake: Array.isArray(p.still_fake)
         ? p.still_fake.slice(0, 20).map((x) => String(x).slice(0, 400))
+        : [],
+      terms: Array.isArray(p.terms)
+        ? p.terms.slice(0, 8).map((x) => String(x).slice(0, 80)).filter(Boolean)
         : [],
       next: String(p.next || "").slice(0, 800),
       chat: Array.isArray(p.chat)

@@ -53,6 +53,7 @@ export type Page = {
   verdict?: string;
   owned?: string[];
   still_fake?: string[];
+  terms?: string[];
   next?: string;
   chat?: QA[];
   pendingQ?: string;
