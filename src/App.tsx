@@ -130,7 +130,7 @@ function TermStrip({
   if (!terms.length) return null;
   return (
     <div className="term-strip">
-      <p className="hint">{label}</p>
+      <p className="term-cue">{label}</p>
       <div className="term-chips">
         {terms.map((w) => (
           <span key={w} className={termInText(w, text) ? "term used" : "term miss"}>

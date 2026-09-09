@@ -393,14 +393,24 @@ h1.station {
   margin-top: 8px;
 }
 
-.term-strip { margin: 0 0 28px; }
+.term-strip {
+  margin: 0;
+  padding-bottom: 24px;
+}
+.term-cue {
+  color: var(--chalk-dim);
+  margin: 0 0 8px;
+  max-width: 60ch;
+  line-height: 1.5;
+}
 .term-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 8px 0 10px;
+  margin: 0;
   align-items: center;
 }
+.term-chips + .btn-why { margin-top: 8px; }
 button.term,
 span.term {
   border: 1px solid var(--rule);
