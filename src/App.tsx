@@ -1416,11 +1416,12 @@ export function App() {
                       text={materialNotes}
                       label={t(lang, "terms.cue")}
                     />
-                    <div className="paper" style={{ minHeight: 180 }}>
+                    <div className="paper" style={{ minHeight: 270 }}>
                       <textarea
                         value={materialNotes}
                         onChange={(e) => setMaterialNotes(e.target.value)}
                         placeholder={t(lang, "material.ph")}
+                        style={{ minHeight: 300 }}
                       />
                     </div>
                     <div className="row">
