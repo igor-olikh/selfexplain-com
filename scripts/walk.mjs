@@ -105,7 +105,7 @@ async function step(name, payload) {
         payload,
         lang: "en",
         apiKey: key,
-        model: process.env.OPENROUTER_MODEL || "z-ai/glm-5.3-flash",
+        model: process.env.OPENROUTER_MODEL || "deepseek/deepseek-v4.1-flash",
         reasoning: false,
       }),
     }),

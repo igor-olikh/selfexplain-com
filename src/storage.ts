@@ -62,7 +62,7 @@ export function getModel(): string {
     v === "openai/gpt-4o-mini" ||
     v === "arcee-ai/trinity-large-thinking:free"
   ) {
-    return "z-ai/glm-5.3-flash";
+    return "deepseek/deepseek-v4.1-flash";
   }
   return v;
 }

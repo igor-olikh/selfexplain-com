@@ -1,4 +1,4 @@
-const DEFAULT_MODEL = "z-ai/glm-5.3-flash";
+const DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash";
 const MAX_SOURCE = 24_000;
 const SITE = "https://selfexplain.com";
 
