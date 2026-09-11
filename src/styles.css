@@ -700,12 +700,21 @@ span.term.miss {
   align-items: start;
 }
 .score {
-  font-family: "Fraunces", serif;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
   font-size: 72px;
+  font-weight: 600;
   line-height: 1;
   color: var(--amber);
 }
-.grade ul { margin: 8px 0 0; padding-left: 18px; color: var(--chalk-dim); }
+.grade .lede {
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+}
+.grade ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--chalk-dim);
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+}
 .warn {
   color: var(--gap);
   font-size: 14px;
