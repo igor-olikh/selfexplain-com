@@ -351,7 +351,7 @@ textarea { resize: vertical; }
   margin: 0 0 6px;
 }
 h1.station {
-  font-family: "Fraunces", serif;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
   font-size: clamp(28px, 4vw, 42px);
   font-weight: 600;
   margin: 0 0 8px;
@@ -519,10 +519,6 @@ span.term.miss {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: 48vh;
-  overflow: auto;
-  padding-right: 4px;
-  scroll-behavior: smooth;
 }
 .bubble {
   padding: 12px 14px;
@@ -721,6 +717,11 @@ span.term.miss {
   margin: 8px 0;
 }
 .okmsg { color: var(--ok); font-size: 14px; }
+.grade-words {
+  margin: 16px 0 0;
+  font-size: 14px;
+  color: var(--chalk);
+}
 
 .modal-back {
   position: fixed;

@@ -1085,12 +1085,13 @@ export function App() {
                     onItem={startReview}
                   />
                   {(reading.terms || []).some((w) => String(w).trim()) && (
-                    <NoteList
-                      title={t(lang, "read.words")}
-                      items={reading.terms}
-                      empty={t(lang, "read.none")}
-                      titleClass="hint"
-                    />
+                    <p className="grade-words">
+                      {t(lang, "read.words")}:{" "}
+                      {(reading.terms || [])
+                        .map((w) => String(w).trim())
+                        .filter(Boolean)
+                        .join(", ")}
+                    </p>
                   )}
                   {reading.next && (
                     <p className="hint">{t(lang, "nail.next", { text: reading.next })}</p>
