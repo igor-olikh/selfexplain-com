@@ -42,3 +42,22 @@ export function termInText(term: string, text: string): boolean {
 export function missingTerms(terms: string[], text: string) {
   return terms.filter((w) => !termInText(w, text));
 }
+
+export function sentencesForTerms(source: string, terms: string[], cap = 6) {
+  if (!terms.length) return [];
+  const parts = String(source || "")
+    .split(/(?<=[.!?…])\s+|\n+/)
+    .map((s) => s.replace(/\s+/g, " ").trim())
+    .filter((s) => s.length > 8);
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const sent of parts) {
+    if (!terms.some((w) => termInText(w, sent))) continue;
+    const key = foldTerm(sent);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(sent);
+    if (out.length >= cap) break;
+  }
+  return out;
+}

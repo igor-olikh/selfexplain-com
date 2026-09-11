@@ -474,6 +474,16 @@ span.term.miss {
   padding: 8px 12px;
   min-height: 36px;
 }
+.term-sent {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 6px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.term-sent + .term-sent { margin-top: 8px; }
 .term-break {
   border: 0;
   border-top: 2px solid var(--amber);
