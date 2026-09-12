@@ -704,6 +704,7 @@ span.term.miss {
   font-size: 14px;
   color: var(--chalk);
 }
+.grade .hint { margin-top: 16px; }
 
 .modal-back {
   position: fixed;
