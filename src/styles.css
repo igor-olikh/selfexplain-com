@@ -22,7 +22,7 @@
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; min-height: 100%; }
 body {
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-family: var(--font);
   background: #0b0d0c;
   color: var(--chalk);
 }
@@ -89,7 +89,6 @@ textarea { resize: vertical; }
   text-align: left;
 }
 .brand strong {
-  font-family: "IBM Plex Mono", monospace;
   letter-spacing: 0.38em;
   font-weight: 500;
   font-size: 13px;
@@ -115,7 +114,6 @@ textarea { resize: vertical; }
   border-radius: 999px;
   font-size: 11px;
   letter-spacing: 0.12em;
-  font-family: "IBM Plex Mono", monospace;
 }
 .langs button:hover { color: var(--chalk); }
 .langs button.on {
@@ -188,7 +186,6 @@ textarea { resize: vertical; }
   padding: 12px 8px 8px;
 }
 .word {
-  font-family: "Fraunces", serif;
   font-optical-sizing: auto;
   font-weight: 600;
   font-size: clamp(48px, 8vw, 92px);
@@ -202,7 +199,6 @@ textarea { resize: vertical; }
   color: var(--amber);
 }
 .lede {
-  font-family: "Fraunces", serif;
   font-size: 22px;
   font-weight: 400;
   line-height: 1.35;
@@ -224,7 +220,6 @@ textarea { resize: vertical; }
 }
 .letters-legend small {
   color: var(--chalk-dim);
-  font-family: "IBM Plex Mono", monospace;
   font-size: 11px;
   letter-spacing: 0.06em;
 }
@@ -249,14 +244,12 @@ textarea { resize: vertical; }
   transform: rotate(-2deg);
 }
 .paste h2 {
-  font-family: "Fraunces", serif;
   font-size: 20px;
   font-weight: 600;
   margin: 8px 0 6px;
 }
 .paste p { margin: 0 0 10px; color: var(--ink-soft); font-size: 13.5px; }
 .paste textarea {
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
   width: 100%;
   min-height: 180px;
   border: 0;
@@ -308,7 +301,6 @@ textarea { resize: vertical; }
   padding: 0;
 }
 .tile b {
-  font-family: "IBM Plex Mono", monospace;
   font-size: 18px;
   font-weight: 500;
 }
@@ -344,20 +336,17 @@ textarea { resize: vertical; }
 .work.split { grid-template-columns: 1.15fr 0.85fr; }
 
 .kicker {
-  font-family: "IBM Plex Mono", monospace;
   letter-spacing: 0.28em;
   font-size: 12px;
   color: var(--amber);
   margin: 0 0 6px;
 }
 h1.station {
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
   font-size: clamp(28px, 4vw, 42px);
   font-weight: 600;
   margin: 0 0 8px;
 }
 .nail-topic {
-  font-family: "Fraunces", serif;
   font-size: 20px;
   font-weight: 600;
   color: var(--amber);
@@ -384,12 +373,10 @@ h1.station {
   color: var(--ink);
   line-height: 1.55;
   outline: none;
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
   font-size: 16px;
 }
 .paper-body {
   margin: 0;
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.55;
   white-space: pre-wrap;
@@ -512,7 +499,7 @@ span.term.miss {
   border-color: var(--amber);
   background: rgba(224,174,82,0.08);
 }
-.card b { display: block; font-family: "Fraunces", serif; font-size: 20px; font-weight: 600; }
+.card b { display: block; font-size: 20px; font-weight: 600; }
 .card span { display: block; margin-top: 6px; color: var(--chalk-dim); font-size: 14px; line-height: 1.4; }
 
 .chat {
@@ -696,20 +683,15 @@ span.term.miss {
   align-items: start;
 }
 .score {
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
   font-size: 72px;
   font-weight: 600;
   line-height: 1;
   color: var(--amber);
 }
-.grade .lede {
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
-}
 .grade ul {
   margin: 8px 0 0;
   padding-left: 18px;
   color: var(--chalk-dim);
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
 }
 .warn {
   color: var(--gap);
@@ -742,9 +724,8 @@ span.term.miss {
   border-radius: 8px;
   box-shadow: var(--shadow);
 }
-.modal h2 { font-family: "Fraunces", serif; margin: 0 0 8px; }
+.modal h2 { margin: 0 0 8px; }
 .modal h3 {
-  font-family: "Fraunces", serif;
   font-size: 18px;
   font-weight: 600;
   margin: 0 0 8px;
@@ -805,10 +786,9 @@ span.term.miss {
   justify-content: space-between;
   gap: 12px;
 }
-.page b { font-family: "Fraunces", serif; font-size: 18px; display: block; }
+.page b { font-size: 18px; display: block; }
 .page-score {
   flex-shrink: 0;
-  font-family: "Fraunces", serif;
   font-size: 22px;
   font-weight: 600;
   color: var(--amber);
@@ -816,7 +796,6 @@ span.term.miss {
 .page small { color: var(--ink-soft); }
 .page p {
   margin: 8px 0 0;
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
