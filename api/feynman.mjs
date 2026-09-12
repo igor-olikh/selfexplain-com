@@ -35,10 +35,14 @@ If the text is a whole field, pick the 3 most teachable mechanisms and say the r
 If the source has a look-alike, opposite, or common mix-up for the main idea (what a beginner confuses it with), include that neighbor as one of the 1–3. The learner will teach ONE; the others stay so a later question can ask "how is this not that". Do not invent a neighbor the source does not support.
 
 Also extract 5–8 MARKED TERMS, in this order:
-1. First: HARD SINGLE WORDS from the SOURCE a learner would hide behind — jargon, technical adjectives, mechanism names (e.g. detrimental, compounding, exponent). One word each.
+1. First: HARD SINGLE WORDS a learner would hide behind — jargon, technical adjectives, mechanism names (e.g. detrimental, compounding, exponent). One word each.
 2. Then, only if needed to reach 5: a short named mechanism of 2–3 words (e.g. compound interest). Not a sentence fragment.
 
+TERMS and topic sentences MUST come only from the 1–3 concepts you extracted, not from other parts of a long SOURCE.
+
 Do not pick "you", "your", "ты", "твой", "ваш", or any phrase that is just the text talking to the reader. They must appear in the SOURCE. Not a sentence. Not a whole topic restated. The learner will tap some and must say them in their explanation, then unpack them.
+
+Also return 4–10 short verbatim SOURCE sentences that belong to those 1–3 concepts (the bits a learner would reread for those ideas). Copy letters exactly. No paraphrase.
 
 JSON:
 {
@@ -47,7 +51,8 @@ JSON:
   "concepts": [
     { "id": "c1", "name": "short concrete name", "hook": "one sentence: what would it mean to really understand this", "size": "small|ok|wide" }
   ],
-  "terms": ["short term", "..."]
+  "terms": ["short term", "..."],
+  "topic_passages": ["verbatim sentence from source", "..."]
 }`,
 
   young: `Task YOUNG MIND. You are a bright, stubborn 12-year-old. You just heard the learner "teach" a concept. You have no background. You want to understand, and you will not pretend.
@@ -372,8 +377,8 @@ function coercePassages(data, source) {
   if (out.length) data.passages = out;
 }
 
-function coerceTerms(raw, source, concepts) {
-  const hay = foldTerm(source);
+function coerceTerms(raw, source, concepts, topicHay) {
+  const hay = foldTerm(topicHay || source);
   const seen = new Set();
   const singles = [];
   const phrases = [];
@@ -393,6 +398,35 @@ function coerceTerms(raw, source, concepts) {
   for (const item of Array.isArray(raw) ? raw : []) take(item, true);
   for (const c of Array.isArray(concepts) ? concepts : []) take(c?.name, false);
   return [...singles, ...phrases].slice(0, 8);
+}
+
+function coerceTopicPassages(raw, source, concepts) {
+  const out = [];
+  const seen = new Set();
+  const push = (item) => {
+    const quote = coerceQuote(item, source);
+    if (!quote) return;
+    const key = foldTerm(quote);
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(quote);
+  };
+  for (const item of Array.isArray(raw) ? raw : []) {
+    if (out.length >= 10) break;
+    push(item);
+  }
+  if (out.length < 2 && Array.isArray(concepts)) {
+    const names = concepts.map((c) => String(c?.name || "").trim()).filter(Boolean);
+    const parts = String(source || "").split(/(?<=[.!?…])\s+|\n+/);
+    for (const sent of parts) {
+      if (out.length >= 10) break;
+      const t = sent.replace(/\s+/g, " ").trim();
+      if (t.length < 12) continue;
+      if (!names.some((n) => termInHay(n, foldTerm(t)))) continue;
+      push(t);
+    }
+  }
+  return out;
 }
 
 function extractJson(text) {
@@ -638,7 +672,13 @@ async function handleStep(request, env, body) {
     rec.error = null;
     rec.model = String(model || requestedModel).slice(0, 80);
     if (step === "focus" && data && typeof data === "object") {
-      data.terms = coerceTerms(data.terms, source, data.concepts);
+      data.topic_passages = coerceTopicPassages(data.topic_passages, source, data.concepts);
+      data.terms = coerceTerms(
+        data.terms,
+        source,
+        data.concepts,
+        data.topic_passages.join("\n")
+      );
     }
     if ((step === "quiz_hint" || step === "young_hint") && data && typeof data === "object") {
       data.answer = String(data.answer || data.text || data.reply || data.hint || "").trim();

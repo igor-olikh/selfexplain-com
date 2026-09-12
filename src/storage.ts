@@ -25,6 +25,7 @@ export type RunSave = {
   concepts: Concept[];
   terms: string[];
   picked: string[];
+  topicPassages: string[];
   concept: Concept | null;
   explanation: string;
   qa: QA[];
@@ -164,6 +165,9 @@ export function getRun(): RunSave | null {
       concepts: Array.isArray(o.concepts) ? o.concepts : [],
       terms: Array.isArray(o.terms) ? o.terms.map(String).filter(Boolean) : [],
       picked: Array.isArray(o.picked) ? o.picked.map(String).filter(Boolean) : [],
+      topicPassages: Array.isArray(o.topicPassages)
+        ? o.topicPassages.map(String).filter(Boolean)
+        : [],
       concept: o.concept || null,
       explanation: String(o.explanation || ""),
       qa: Array.isArray(o.qa) ? o.qa : [],

@@ -246,6 +246,7 @@ export function App() {
   const [concepts, setConcepts] = useState<Concept[]>(boot?.concepts || []);
   const [terms, setTerms] = useState<string[]>(boot?.terms || []);
   const [picked, setPicked] = useState<string[]>(boot?.picked || []);
+  const [topicPassages, setTopicPassages] = useState<string[]>(boot?.topicPassages || []);
   const [termDraft, setTermDraft] = useState("");
   const [concept, setConcept] = useState<Concept | null>(boot?.concept || null);
   const [explanation, setExplanation] = useState(boot?.explanation || "");
@@ -307,6 +308,7 @@ export function App() {
       concepts,
       terms,
       picked,
+      topicPassages,
       concept,
       explanation,
       qa,
@@ -334,6 +336,7 @@ export function App() {
     concepts,
     terms,
     picked,
+    topicPassages,
     concept,
     explanation,
     qa,
@@ -427,6 +430,7 @@ export function App() {
     setConcepts([]);
     setTerms([]);
     setPicked([]);
+    setTopicPassages([]);
     setTermDraft("");
     setConcept(null);
     setExplanation("");
@@ -477,10 +481,13 @@ export function App() {
         warning: string | null;
         concepts: Concept[];
         terms?: string[];
+        topic_passages?: string[];
       }>("focus", { source });
       setTooBroad(Boolean(data.too_broad));
       setWarning(data.warning || null);
       setConcepts(data.concepts || []);
+      const ground = (data.topic_passages || []).map(String).filter(Boolean);
+      setTopicPassages(ground);
       setTerms(
         (data.terms || [])
           .map(cleanTerm)
@@ -1229,7 +1236,7 @@ export function App() {
                           />
                         </div>
                         {picked.length > 0 &&
-                          sentencesForTerms(source, picked).map((s) => (
+                          sentencesForTerms(topicPassages.join("\n"), picked).map((s) => (
                             <p key={s} className="term-sent">
                               {s}
                             </p>
