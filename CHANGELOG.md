@@ -5,6 +5,7 @@
 
 ## Ещё не в релизе
 
+- IBM Plex Sans подгружается с Google Fonts, не только если шрифт стоит на компьютере.
 - Отступ перед «Next» после «still lying to yourself».
 - Шрифт всего сайта: Google Sans, запасной Roboto. Задан в одном файле `fonts.css`.
 
