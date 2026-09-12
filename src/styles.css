@@ -416,10 +416,6 @@ h1.station {
   width: 16px;
   height: 16px;
 }
-.row .src-hint-tip {
-  left: auto;
-  right: 0;
-}
 button.term,
 span.term {
   border: 1px solid var(--rule);
@@ -609,9 +605,10 @@ span.term.miss {
   display: none;
   position: absolute;
   left: 0;
+  right: auto;
   bottom: calc(100% + 4px);
   z-index: 6;
-  width: min(280px, 68vw);
+  width: min(280px, calc(100vw - 24px));
   padding: 8px 10px;
   border-radius: 8px;
   background: var(--paper);
@@ -619,6 +616,10 @@ span.term.miss {
   font-size: 13px;
   line-height: 1.4;
   box-shadow: var(--shadow);
+}
+.src-hint.tip-end .src-hint-tip {
+  left: auto;
+  right: 0;
 }
 .src-hint:hover .src-hint-tip,
 .src-hint:focus-within .src-hint-tip {

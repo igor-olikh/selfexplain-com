@@ -97,10 +97,22 @@ function HintDot({
   );
 }
 
+function placeTip(el: HTMLElement | null) {
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  el.classList.toggle("tip-end", r.left + r.width / 2 > window.innerWidth / 2);
+}
+
 function SourceHint({ text, label }: { text?: string; label: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
   if (!text?.trim()) return null;
   return (
-    <span className="src-hint">
+    <span
+      className="src-hint"
+      ref={ref}
+      onPointerEnter={() => placeTip(ref.current)}
+      onFocusCapture={() => placeTip(ref.current)}
+    >
       <button type="button" className="src-hint-btn" aria-label={label}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -118,8 +130,14 @@ function SourceHint({ text, label }: { text?: string; label: string }) {
 }
 
 function ThinkHint({ label, tip }: { label: string; tip: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
   return (
-    <span className="src-hint">
+    <span
+      className="src-hint"
+      ref={ref}
+      onPointerEnter={() => placeTip(ref.current)}
+      onFocusCapture={() => placeTip(ref.current)}
+    >
       <button type="button" className="src-hint-btn" aria-label={label}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path
