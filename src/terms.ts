@@ -61,3 +61,21 @@ export function sentencesForTerms(source: string, terms: string[], cap = 6) {
   }
   return out;
 }
+
+export function sentencesForPicked(
+  topicHay: string,
+  source: string,
+  terms: string[],
+  cap = 6
+) {
+  const out = sentencesForTerms(topicHay, terms, cap);
+  const uncovered = terms.filter((w) => !out.some((s) => termInText(w, s)));
+  for (const w of uncovered) {
+    const [sent] = sentencesForTerms(source, [w], 1);
+    if (!sent) continue;
+    if (out.some((s) => foldTerm(s) === foldTerm(sent))) continue;
+    if (out.length >= cap) out.pop();
+    out.push(sent);
+  }
+  return out;
+}

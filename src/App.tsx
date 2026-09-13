@@ -37,7 +37,7 @@ import {
   isYouTerm,
   missingTerms,
   sameTerm,
-  sentencesForTerms,
+  sentencesForPicked,
   termInText,
 } from "./terms";
 import {
@@ -1254,7 +1254,7 @@ export function App() {
                           />
                         </div>
                         {picked.length > 0 &&
-                          sentencesForTerms(topicPassages.join("\n"), picked).map((s) => (
+                          sentencesForPicked(topicPassages.join("\n"), source, picked).map((s) => (
                             <p key={s} className="term-sent">
                               {s}
                             </p>

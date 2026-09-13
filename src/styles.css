@@ -444,18 +444,24 @@ span.term.miss {
   align-items: center;
 }
 .term-add input {
-  width: 11rem;
+  width: 9.5em;
   max-width: 46vw;
   background: transparent;
   border: 1px dashed var(--rule);
   border-radius: 999px;
   padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.2;
   outline: none;
+  appearance: none;
+  min-height: 0;
 }
 .term-add input:focus { border-color: var(--amber); }
 .term-add .ghost {
   padding: 8px 12px;
-  min-height: 36px;
+  font-size: 14px;
+  line-height: 1.2;
+  min-height: 0;
 }
 .term-sent {
   margin: 10px 0 0;
@@ -823,7 +829,9 @@ span.term.miss {
   .tile { width: 40px; height: 50px; }
   .paper textarea, .panel textarea { font-size: 16px; }
   .hint-dot { width: 40px; height: 40px; }
-  button.term { min-height: 40px; }
+  button.term,
+  .term-add input,
+  .term-add .ghost { min-height: 40px; }
   .term-chips .src-hint-btn,
   .row .src-hint-btn {
     width: 40px;
