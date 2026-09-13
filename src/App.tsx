@@ -27,6 +27,7 @@ import {
   getReasoning,
   getRun,
   parseRun,
+  runIsOpen,
   type RunSave,
   setBook as cacheBook,
   setKey,
@@ -250,7 +251,9 @@ function GoogleMark() {
 export function App() {
   const [boot] = useState(getRun);
   const [lang, setLangState] = useState<Lang>(getLang);
-  const [screen, setScreen] = useState<Screen>(boot?.screen || "home");
+  const [screen, setScreen] = useState<Screen>(
+    runIsOpen(boot) ? "run" : boot?.screen || "home"
+  );
   const [source, setSource] = useState(boot?.source || "");
   const [stepI, setStepI] = useState(boot?.stepI || 0);
   const [viewI, setViewI] = useState(boot?.stepI || 0);
@@ -325,7 +328,7 @@ export function App() {
 
   useEffect(() => {
     const packed: RunSave = {
-      screen,
+      screen: "home",
       source,
       stepI,
       tooBroad,
@@ -353,6 +356,7 @@ export function App() {
       readingId: reading?.id || null,
       at: Date.now(),
     };
+    packed.screen = runIsOpen(packed) ? "run" : screen;
     setRun(packed);
     if (!user || skipCloud.current) return;
     const id = setTimeout(() => {
@@ -473,7 +477,7 @@ export function App() {
   }
 
   function applyRun(r: RunSave) {
-    setScreen(r.screen);
+    setScreen(runIsOpen(r) ? "run" : r.screen);
     setSource(r.source);
     setStepI(r.stepI);
     setViewI(r.stepI);

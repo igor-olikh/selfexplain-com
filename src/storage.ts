@@ -151,6 +151,21 @@ function asScreen(v: unknown): RunSave["screen"] {
   return "home";
 }
 
+export function runIsOpen(r: RunSave | null | undefined): boolean {
+  if (!r || r.grade) return false;
+  if (r.concept) return true;
+  if (r.concepts && r.concepts.length) return true;
+  if (r.stepI > 0) return true;
+  if (String(r.explanation || "").trim()) return true;
+  if (r.qa && r.qa.length) return true;
+  if (String(r.pendingQ || "").trim()) return true;
+  if (r.holes && r.holes.length) return true;
+  if (String(r.materialNotes || "").trim()) return true;
+  if (String(r.analogy || "").trim()) return true;
+  if (String(r.finalText || "").trim()) return true;
+  return false;
+}
+
 export function parseRun(raw: unknown): RunSave | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
