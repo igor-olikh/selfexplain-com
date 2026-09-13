@@ -180,6 +180,7 @@ const en: Record<string, string> = {
   "about.name":
     "The method is named after Richard Feynman. He tested whether he understood an idea by explaining it in plain words — as if to a child. Where the words broke, he did not yet know.\n\nIn the studies, that same act has a name: self-explanation. You explain it yourself. Papers measure that. They do not always say “the Feynman technique”.\n\nThis site is called selfexplain.com so the name matches the research, and still points to Feynman.",
   "foot.name": "selfexplain.com — Feynman’s method, the name from the studies",
+  "foot.worth": "Worth",
   "about.p1":
     "Feynman never published “seven letters”. He tested understanding like this: explain it simply, find the hole, go back to the source, simplify. F-E-Y-N-M-A-N is those steps, cut so you cannot skip the work.",
   "about.f": "F Focus. One idea. A chapter is too wide.",
@@ -385,6 +386,7 @@ const uk: Record<string, string> = {
   "about.name":
     "Метод названо на честь Річарда Фейнмана. Він перевіряв, чи зрозумів ідею, пояснюючи її простими словами — ніби дитині. Де слова ламались, він ще не знав.\n\nУ дослідженнях цей самий вчинок має назву: self-explanation. Поясни сам. Статті вимірюють саме це. Вони не завжди кажуть «техніка Фейнмана».\n\nСайт називається selfexplain.com, щоб ім'я збігалося з науковим і все одно вело до Фейнмана.",
   "foot.name": "selfexplain.com — метод Фейнмана, назва з досліджень",
+  "foot.worth": "Варто",
   "about.p1":
     "Фейнман не публікував «сім літер». Він перевіряв розуміння так: поясни просто, знайди діру, повернись до джерела, спрості. Літери F-E-Y-N-M-A-N — це ці кроки, розкладені так, щоб їх не можна було проскочити.",
   "about.f": "F фокус. Одна ідея. Розділ — занадто широко.",
@@ -590,6 +592,7 @@ const ru: Record<string, string> = {
   "about.name":
     "Метод назван в честь Ричарда Фейнмана. Он проверял, понял ли идею, объясняя её простыми словами — будто ребёнку. Где слова ломались, он ещё не знал.\n\nВ исследованиях этот же поступок называется self-explanation. Объясни сам. Статьи измеряют именно это. Они не всегда говорят «техника Фейнмана».\n\nСайт называется selfexplain.com, чтобы имя совпадало с научным и всё равно вело к Фейнману.",
   "foot.name": "selfexplain.com — метод Фейнмана, имя из исследований",
+  "foot.worth": "Стоит",
   "about.p1":
     "Фейнман не публиковал «семь букв». Он проверял понимание так: объясни просто, найди дыру, вернись к источнику, упрости. Буквы F-E-Y-N-M-A-N — это эти шаги, разложенные так, чтобы их нельзя было проскочить.",
   "about.f": "F фокус. Одна идея. Глава — слишком широко.",

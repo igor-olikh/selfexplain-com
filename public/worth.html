@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Worth — a short shelf on selfexplain.com</title>
+    <meta
+      name="description"
+      content="A short shelf of things worth your time. Why first, then the link. At most ten. Not a lesson and not a notebook."
+    />
+    <link rel="canonical" href="https://www.selfexplain.com/worth" />
+    <link rel="describedby" href="/llms.txt" type="text/plain" />
+    <meta property="og:title" content="Worth — selfexplain.com" />
+    <meta
+      property="og:description"
+      content="A short shelf. Why first, then the link. At most ten."
+    />
+    <meta property="og:url" content="https://www.selfexplain.com/worth" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/fonts.css" />
+    <style>
+      :root {
+        --wood: #5a3b24;
+        --board: #1c271f;
+        --chalk: #f2ead8;
+        --chalk-dim: #b9ae96;
+        --amber: #e0ae52;
+        --paper: #f3ead5;
+        --ink: #1b1713;
+        --ink-soft: #5e564c;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        font-family: var(--font);
+        background: #0b0d0c;
+        color: var(--chalk);
+      }
+      .room { padding: 18px; }
+      .frame {
+        min-height: calc(100svh - 36px);
+        border: 12px solid var(--wood);
+        border-bottom-width: 18px;
+        border-radius: 10px;
+        background:
+          linear-gradient(180deg, rgba(255,255,255,0.035), transparent 28%),
+          radial-gradient(ellipse at 30% 20%, #2c3a31 0%, var(--board) 58%);
+        padding: 28px 32px 40px;
+        max-width: 820px;
+        margin: 0 auto;
+      }
+      .brand {
+        letter-spacing: 0.38em;
+        font-size: 13px;
+        color: var(--chalk);
+        text-decoration: none;
+      }
+      .brand span { display: block; letter-spacing: 0.04em; color: var(--chalk-dim); margin-top: 4px; }
+      h1 {
+        font-size: clamp(32px, 5vw, 48px);
+        font-weight: 600;
+        margin: 28px 0 12px;
+      }
+      h2 {
+        font-size: 22px;
+        margin: 28px 0 10px;
+        color: var(--amber);
+      }
+      p, li { line-height: 1.55; color: var(--chalk-dim); }
+      p.lede { color: var(--chalk); font-size: 20px; max-width: 36ch; }
+      .paper {
+        background: var(--paper);
+        color: var(--ink);
+        padding: 16px 18px;
+        border-radius: 0 8px 8px 0;
+        border-left: 3px solid var(--amber);
+        margin: 18px 0;
+      }
+      .paper p { color: var(--ink-soft); }
+      .paper p:first-child { color: var(--ink); margin-top: 0; }
+      .paper .kind { color: var(--ink-soft); font-size: 13px; margin: 8px 0 0; }
+      a { color: var(--amber); }
+      nav { margin-top: 32px; }
+      @media (max-width: 640px) {
+        .room { padding: 8px; }
+        .frame { border-width: 8px; padding: 18px 16px 28px; }
+      }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "Worth — selfexplain.com",
+        "url": "https://www.selfexplain.com/worth",
+        "inLanguage": "en",
+        "description": "A short shelf. Why first, then the link. At most ten.",
+        "isPartOf": {
+          "@type": "WebApplication",
+          "name": "selfexplain",
+          "url": "https://www.selfexplain.com/"
+        },
+        "mainEntity": {
+          "@type": "ItemList",
+          "numberOfItems": 1,
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Every Study Technique Explained in 18 Minutes",
+              "url": "https://www.youtube.com/watch?v=8iVPLoJLJTk"
+            }
+          ]
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="room">
+      <article class="frame">
+        <a class="brand" href="/">FEYNMAN<span>don't fool yourself</span></a>
+        <h1>Worth</h1>
+        <p class="lede">A short shelf. Why first, then the link. At most ten.</p>
+        <p>Not a lesson. Not a notebook. Things worth the time before you paste a text and explain it.</p>
+
+        <!-- Max 10 cards. Edit this file. No CMS. -->
+        <div class="paper">
+          <p>
+            Feynman is one technique on a map, not the whole map. This video places it
+            next to the others and says it helps — and that it is not enough alone.
+            Watch the map. Then do the work here: you explain, you find the hole.
+          </p>
+          <p>
+            <a href="https://www.youtube.com/watch?v=8iVPLoJLJTk" target="_blank" rel="noopener noreferrer">Every Study Technique Explained in 18 Minutes</a>
+          </p>
+          <p class="kind">YouTube, 18 min</p>
+        </div>
+
+        <h2>Для людей</h2>
+        <p>
+          Короткая полка. Сначала зачем, потом ссылка. Не больше десяти. Это не урок
+          и не тетрадь.
+        </p>
+        <p>
+          Коротка полиця. Спочатку навіщо, потім посилання. Не більше десяти. Це не урок
+          і не зошит.
+        </p>
+
+        <nav>
+          <a href="/">Open the app</a>
+          ·
+          <a href="/about">About</a>
+        </nav>
+      </article>
+    </div>
+  </body>
+</html>

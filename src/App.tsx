@@ -1735,6 +1735,8 @@ export function App() {
           <button type="button" onClick={() => setAbout(true)}>
             {t(lang, "foot.name")}
           </button>
+          {" · "}
+          <a href="/worth">{t(lang, "foot.worth")}</a>
         </p>
       </div>
 

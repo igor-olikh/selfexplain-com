@@ -10,6 +10,7 @@ The AI never writes the explanation. It asks, finds holes (jargon, missing “wh
 
 - [Home](https://www.selfexplain.com/): paste a text and walk F-E-Y-N-M-A-N
 - [About](https://www.selfexplain.com/about): why the name, Feynman, the seven steps, how the AI is used
+- [Worth](https://www.selfexplain.com/worth): a short shelf of links. Why first, then the URL. At most ten. Not a lesson.
 - [Full summary](https://www.selfexplain.com/llms-full.txt): longer notes for agents
 
 ## Optional
