@@ -109,6 +109,21 @@ export async function fetchBook() {
   return data.pages || [];
 }
 
+export async function fetchRun() {
+  const res = await fetch("/api/run");
+  const data = await parse(res);
+  return { run: data.run || null, updatedAt: Number(data.updatedAt) || 0 };
+}
+
+export async function pushRun(run: import("./storage").RunSave) {
+  const res = await fetch("/api/run", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ run }),
+  });
+  return parse(res);
+}
+
 export async function pushBook(pages: import("./types").Page[]) {
   const lang = getLang();
   const res = await fetch("/api/book", {

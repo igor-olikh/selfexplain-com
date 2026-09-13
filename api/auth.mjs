@@ -461,6 +461,156 @@ async function handleBookPost(request, env, user) {
   return handleBookGet(env, user);
 }
 
+async function ensureRuns(env) {
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS runs (
+      user_id TEXT PRIMARY KEY,
+      run_json TEXT NOT NULL,
+      updated_at INTEGER NOT NULL
+    )`
+  ).run();
+}
+
+function clip(s, n) {
+  return String(s || "").slice(0, n);
+}
+
+function sanitizeRun(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const screen =
+    raw.screen === "run" || raw.screen === "book" || raw.screen === "read" || raw.screen === "home"
+      ? raw.screen
+      : "home";
+  const answers = Array.isArray(raw.answers) ? raw.answers.map((x) => clip(x, 8000)) : [];
+  while (answers.length < 3) answers.push("");
+  return {
+    screen,
+    source: clip(raw.source, 100000),
+    stepI: Math.min(6, Math.max(0, Number(raw.stepI) || 0)),
+    tooBroad: Boolean(raw.tooBroad),
+    warning: raw.warning == null ? null : clip(raw.warning, 800),
+    concepts: Array.isArray(raw.concepts)
+      ? raw.concepts.slice(0, 8).map((c) => ({
+          id: clip(c?.id, 40),
+          name: clip(c?.name, 200),
+          hook: clip(c?.hook, 400),
+          size: clip(c?.size, 40),
+        }))
+      : [],
+    terms: Array.isArray(raw.terms) ? raw.terms.slice(0, 8).map((x) => clip(x, 80)).filter(Boolean) : [],
+    picked: Array.isArray(raw.picked)
+      ? raw.picked.slice(0, 5).map((x) => clip(x, 80)).filter(Boolean)
+      : [],
+    topicPassages: Array.isArray(raw.topicPassages)
+      ? raw.topicPassages.slice(0, 10).map((x) => clip(x, 2000)).filter(Boolean)
+      : [],
+    concept: raw.concept
+      ? {
+          id: clip(raw.concept.id, 40),
+          name: clip(raw.concept.name, 200),
+          hook: clip(raw.concept.hook, 400),
+          size: clip(raw.concept.size, 40),
+        }
+      : null,
+    explanation: clip(raw.explanation, 20000),
+    qa: Array.isArray(raw.qa)
+      ? raw.qa.slice(0, 6).map((t) => ({ q: clip(t?.q, 2000), a: clip(t?.a, 8000) }))
+      : [],
+    pendingQ: clip(raw.pendingQ, 2000),
+    answer: clip(raw.answer, 8000),
+    holes: Array.isArray(raw.holes)
+      ? raw.holes.slice(0, 20).map((h) => ({
+          id: clip(h?.id, 40),
+          kind: clip(h?.kind, 40),
+          quote: clip(h?.quote, 800),
+          why: clip(h?.why, 800),
+          look_for: clip(h?.look_for, 800),
+          in_text: clip(h?.in_text, 2000),
+        }))
+      : [],
+    gapSummary: clip(raw.gapSummary, 2000),
+    solid: Boolean(raw.solid),
+    passages: Array.isArray(raw.passages)
+      ? raw.passages.slice(0, 20).map((p) => ({
+          hole_id: p?.hole_id == null ? null : clip(p.hole_id, 40),
+          quote: clip(p?.quote, 2000),
+          pointer: clip(p?.pointer, 400),
+        }))
+      : [],
+    materialNotes: clip(raw.materialNotes, 20000),
+    analogy: clip(raw.analogy, 8000),
+    analogyFb: raw.analogyFb
+      ? {
+          maps: Array.isArray(raw.analogyFb.maps)
+            ? raw.analogyFb.maps.slice(0, 8).map((x) => clip(x, 800))
+            : [],
+          breaks: Array.isArray(raw.analogyFb.breaks)
+            ? raw.analogyFb.breaks.slice(0, 8).map((x) => clip(x, 800))
+            : [],
+          question: clip(raw.analogyFb.question, 800),
+          usable: Boolean(raw.analogyFb.usable),
+        }
+      : null,
+    finalText: clip(raw.finalText, 20000),
+    questions: Array.isArray(raw.questions)
+      ? raw.questions.slice(0, 3).map((q) => ({
+          id: clip(q?.id, 40),
+          kind: clip(q?.kind, 40),
+          prompt: clip(q?.prompt, 800),
+        }))
+      : [],
+    answers: answers.slice(0, 3),
+    grade: raw.grade
+      ? {
+          score: Math.max(0, Math.min(10, Number(raw.grade.score) || 0)),
+          verdict: clip(raw.grade.verdict, 4000),
+          owned: Array.isArray(raw.grade.owned)
+            ? raw.grade.owned.slice(0, 20).map((x) => clip(x, 400))
+            : [],
+          still_fake: Array.isArray(raw.grade.still_fake)
+            ? raw.grade.still_fake.slice(0, 20).map((x) => clip(x, 400))
+            : [],
+          next: clip(raw.grade.next, 800),
+        }
+      : null,
+    readingId: raw.readingId ? clip(raw.readingId, 80) : null,
+    at: Number(raw.at) || Date.now(),
+  };
+}
+
+async function handleRunGet(env, user) {
+  await ensureRuns(env);
+  const row = await env.DB.prepare("SELECT run_json, updated_at FROM runs WHERE user_id = ?")
+    .bind(user.id)
+    .first();
+  if (!row) return json({ run: null, updatedAt: 0 });
+  let run = null;
+  try {
+    run = JSON.parse(row.run_json);
+  } catch {
+    run = null;
+  }
+  return json({ run, updatedAt: Number(row.updated_at) || 0 });
+}
+
+async function handleRunPut(request, env, user) {
+  await ensureRuns(env);
+  const body = await request.json().catch(() => ({}));
+  const run = sanitizeRun(body.run);
+  if (!run) return json({ error: "EMPTY" }, 400);
+  const at = Date.now();
+  run.at = at;
+  await env.DB.prepare(
+    `INSERT INTO runs (user_id, run_json, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET
+       run_json = excluded.run_json,
+       updated_at = excluded.updated_at`
+  )
+    .bind(user.id, JSON.stringify(run), at)
+    .run();
+  return json({ ok: true, updatedAt: at });
+}
+
 export async function dispatchAuth(request, env = {}) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -507,6 +657,14 @@ export async function dispatchAuth(request, env = {}) {
     if (!user) return json({ error: "AUTH_DENIED" }, 401);
     if (method === "GET") return handleBookGet(env, user);
     return handleBookPost(request, env, user);
+  }
+
+  if (path === "/api/run" && (method === "GET" || method === "PUT")) {
+    if (!env.DB) return json({ error: "AUTH_NOT_READY" }, 501);
+    const user = await userFromSession(env, request);
+    if (!user) return json({ error: "AUTH_DENIED" }, 401);
+    if (method === "GET") return handleRunGet(env, user);
+    return handleRunPut(request, env, user);
   }
 
   return json({ error: "NOT_FOUND" }, 404);

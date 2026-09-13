@@ -48,6 +48,7 @@ export type RunSave = {
   answers: string[];
   grade: Grade | null;
   readingId: string | null;
+  at?: number;
 };
 
 export function getKey(): string {
@@ -150,46 +151,49 @@ function asScreen(v: unknown): RunSave["screen"] {
   return "home";
 }
 
+export function parseRun(raw: unknown): RunSave | null {
+  if (!raw || typeof raw !== "object") return null;
+  const o = raw as Record<string, unknown>;
+  const answers = Array.isArray(o.answers) ? o.answers.map(String) : [];
+  while (answers.length < 3) answers.push("");
+  return {
+    screen: asScreen(o.screen),
+    source: String(o.source || ""),
+    stepI: Math.min(6, Math.max(0, Number(o.stepI) || 0)),
+    tooBroad: Boolean(o.tooBroad),
+    warning: o.warning == null ? null : String(o.warning),
+    concepts: Array.isArray(o.concepts) ? o.concepts : [],
+    terms: Array.isArray(o.terms) ? o.terms.map(String).filter(Boolean) : [],
+    picked: Array.isArray(o.picked) ? o.picked.map(String).filter(Boolean) : [],
+    topicPassages: Array.isArray(o.topicPassages)
+      ? o.topicPassages.map(String).filter(Boolean)
+      : [],
+    concept: (o.concept as RunSave["concept"]) || null,
+    explanation: String(o.explanation || ""),
+    qa: Array.isArray(o.qa) ? (o.qa as RunSave["qa"]) : [],
+    pendingQ: String(o.pendingQ || ""),
+    answer: String(o.answer || ""),
+    holes: Array.isArray(o.holes) ? (o.holes as RunSave["holes"]) : [],
+    gapSummary: String(o.gapSummary || ""),
+    solid: Boolean(o.solid),
+    passages: Array.isArray(o.passages) ? (o.passages as RunSave["passages"]) : [],
+    materialNotes: String(o.materialNotes || ""),
+    analogy: String(o.analogy || ""),
+    analogyFb: (o.analogyFb as RunSave["analogyFb"]) || null,
+    finalText: String(o.finalText || ""),
+    questions: Array.isArray(o.questions) ? (o.questions as RunSave["questions"]) : [],
+    answers: answers.slice(0, 3),
+    grade: (o.grade as RunSave["grade"]) || null,
+    readingId: o.readingId ? String(o.readingId) : null,
+    at: Number(o.at) || 0,
+  };
+}
+
 export function getRun(): RunSave | null {
   try {
     const raw = localStorage.getItem(RUN);
     if (!raw) return null;
-    const o = JSON.parse(raw);
-    if (!o || typeof o !== "object") return null;
-    return {
-      screen: asScreen(o.screen),
-      source: String(o.source || ""),
-      stepI: Math.min(6, Math.max(0, Number(o.stepI) || 0)),
-      tooBroad: Boolean(o.tooBroad),
-      warning: o.warning == null ? null : String(o.warning),
-      concepts: Array.isArray(o.concepts) ? o.concepts : [],
-      terms: Array.isArray(o.terms) ? o.terms.map(String).filter(Boolean) : [],
-      picked: Array.isArray(o.picked) ? o.picked.map(String).filter(Boolean) : [],
-      topicPassages: Array.isArray(o.topicPassages)
-        ? o.topicPassages.map(String).filter(Boolean)
-        : [],
-      concept: o.concept || null,
-      explanation: String(o.explanation || ""),
-      qa: Array.isArray(o.qa) ? o.qa : [],
-      pendingQ: String(o.pendingQ || ""),
-      answer: String(o.answer || ""),
-      holes: Array.isArray(o.holes) ? o.holes : [],
-      gapSummary: String(o.gapSummary || ""),
-      solid: Boolean(o.solid),
-      passages: Array.isArray(o.passages) ? o.passages : [],
-      materialNotes: String(o.materialNotes || ""),
-      analogy: String(o.analogy || ""),
-      analogyFb: o.analogyFb || null,
-      finalText: String(o.finalText || ""),
-      questions: Array.isArray(o.questions) ? o.questions : [],
-      answers: (() => {
-        const a = Array.isArray(o.answers) ? o.answers.map(String) : [];
-        while (a.length < 3) a.push("");
-        return a.slice(0, 3);
-      })(),
-      grade: o.grade || null,
-      readingId: o.readingId ? String(o.readingId) : null,
-    };
+    return parseRun(JSON.parse(raw));
   } catch {
     return null;
   }
@@ -197,7 +201,7 @@ export function getRun(): RunSave | null {
 
 export function setRun(v: RunSave) {
   try {
-    localStorage.setItem(RUN, JSON.stringify(v));
+    localStorage.setItem(RUN, JSON.stringify({ ...v, at: v.at || Date.now() }));
   } catch {
     /* quota */
   }

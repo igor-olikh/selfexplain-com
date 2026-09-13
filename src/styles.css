@@ -324,6 +324,13 @@ textarea { resize: vertical; }
   border-color: rgba(143, 191, 136, 0.5);
   border-style: solid;
 }
+.tile:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.work.look textarea {
+  cursor: default;
+}
 
 .work {
   flex: 1;

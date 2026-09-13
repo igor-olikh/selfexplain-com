@@ -3,8 +3,10 @@ import { DEMO } from "./demo";
 import {
   authMe,
   fetchBook,
+  fetchRun,
   logout,
   pushBook,
+  pushRun,
   step,
   status as apiStatus,
   testKey,
@@ -24,6 +26,8 @@ import {
   getModel,
   getReasoning,
   getRun,
+  parseRun,
+  type RunSave,
   setBook as cacheBook,
   setKey,
   setLang as saveLang,
@@ -249,6 +253,7 @@ export function App() {
   const [screen, setScreen] = useState<Screen>(boot?.screen || "home");
   const [source, setSource] = useState(boot?.source || "");
   const [stepI, setStepI] = useState(boot?.stepI || 0);
+  const [viewI, setViewI] = useState(boot?.stepI || 0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [settings, setSettings] = useState(false);
@@ -304,8 +309,10 @@ export function App() {
   const reviewChatRef = useRef<HTMLDivElement>(null);
   const reviewLastRef = useRef<HTMLDivElement>(null);
   const [reviewDraft, setReviewDraft] = useState("");
+  const skipCloud = useRef(true);
 
-  const current = STEPS[stepI];
+  const current = STEPS[viewI] || STEPS[stepI];
+  const lookBack = screen === "run" && viewI < stepI;
   const stepTitle = t(lang, `steps.${current.key}.title`);
   const stepHint = t(lang, `steps.${current.key}.hint`);
 
@@ -317,7 +324,7 @@ export function App() {
   }, [lang]);
 
   useEffect(() => {
-    setRun({
+    const packed: RunSave = {
       screen,
       source,
       stepI,
@@ -344,7 +351,14 @@ export function App() {
       answers,
       grade,
       readingId: reading?.id || null,
-    });
+      at: Date.now(),
+    };
+    setRun(packed);
+    if (!user || skipCloud.current) return;
+    const id = setTimeout(() => {
+      pushRun(packed).catch(() => {});
+    }, 1500);
+    return () => clearTimeout(id);
   }, [
     screen,
     source,
@@ -372,6 +386,7 @@ export function App() {
     answers,
     grade,
     reading,
+    user,
   ]);
 
   useEffect(() => {
@@ -416,7 +431,10 @@ export function App() {
         setProviders(me.providers || { google: false, apple: false });
         const u = me.user || null;
         setUser(u);
-        if (!u) return;
+        if (!u) {
+          skipCloud.current = true;
+          return;
+        }
         const local = getBook();
         if (local.length) {
           const merged = await pushBook(local);
@@ -427,8 +445,22 @@ export function App() {
           setBook(remote);
           cacheBook(remote);
         }
+        const localRun = getRun();
+        const remoteRun = await fetchRun();
+        const localAt = localRun?.at || 0;
+        if (remoteRun.run && (remoteRun.updatedAt || 0) >= localAt) {
+          skipCloud.current = true;
+          const parsed = parseRun(remoteRun.run);
+          if (parsed) applyRun(parsed);
+          setTimeout(() => {
+            skipCloud.current = false;
+          }, 400);
+        } else {
+          skipCloud.current = false;
+          if (localRun) pushRun(localRun).catch(() => {});
+        }
       } catch {
-        /* stay local */
+        skipCloud.current = true;
       }
     })();
   }, []);
@@ -440,8 +472,45 @@ export function App() {
     setKeyOk("");
   }
 
+  function applyRun(r: RunSave) {
+    setScreen(r.screen);
+    setSource(r.source);
+    setStepI(r.stepI);
+    setViewI(r.stepI);
+    setTooBroad(r.tooBroad);
+    setWarning(r.warning);
+    setConcepts(r.concepts);
+    setTerms(r.terms);
+    setPicked(r.picked);
+    setTopicPassages(r.topicPassages);
+    setConcept(r.concept);
+    setExplanation(r.explanation);
+    setQa(r.qa);
+    setPendingQ(r.pendingQ);
+    setAnswer(r.answer);
+    setHoles(r.holes);
+    setGapSummary(r.gapSummary);
+    setSolid(r.solid);
+    setPassages(r.passages);
+    setMaterialNotes(r.materialNotes);
+    setAnalogy(r.analogy);
+    setAnalogyFb(r.analogyFb);
+    setFinalText(r.finalText);
+    setQuestions(r.questions);
+    setAnswers(r.answers);
+    setGrade(r.grade);
+    setReading(r.readingId ? getBook().find((p) => p.id === r.readingId) || null : null);
+  }
+
+  function goStep(i: number) {
+    const n = Math.min(6, Math.max(0, i));
+    setStepI(n);
+    setViewI(n);
+  }
+
   function resetRun() {
     setStepI(0);
+    setViewI(0);
     setErr("");
     setTooBroad(false);
     setWarning(null);
@@ -518,6 +587,7 @@ export function App() {
   }
 
   function toggleTerm(w: string) {
+    if (lookBack) return;
     if (picked.some((p) => sameTerm(p, w))) {
       setPicked(picked.filter((p) => !sameTerm(p, w)));
       return;
@@ -528,6 +598,7 @@ export function App() {
   }
 
   function addTerm() {
+    if (lookBack) return;
     const s = cleanTerm(termDraft);
     if (!s || isYouTerm(s)) return;
     const exists = terms.find((x) => sameTerm(x, s));
@@ -541,12 +612,14 @@ export function App() {
   }
 
   async function pickConcept(c: Concept) {
+    if (lookBack) return;
     if (picked.length < 1) return;
     setConcept(c);
-    setStepI(1);
+    goStep(1);
   }
 
   async function goYoung() {
+    if (lookBack) return;
     if (countWords(explanation) < 40) {
       setErr(t(lang, "err.explainShort"));
       return;
@@ -562,13 +635,14 @@ export function App() {
         qa: [],
       });
       setPendingQ(data.question);
-      setStepI(2);
+      goStep(2);
     } catch {
       /* stay */
     }
   }
 
   async function sendAnswer() {
+    if (lookBack) return;
     if (answer.trim().length < 8) return;
     const nextQa = [...qa, { q: pendingQ, a: answer.trim() }];
     setQa(nextQa);
@@ -593,6 +667,7 @@ export function App() {
   }
 
   async function fillQuizFromSource(i: number) {
+    if (lookBack) return;
     const q = questions[i];
     if (!q?.prompt) return;
     if (!getKey() && !envKey) {
@@ -628,6 +703,7 @@ export function App() {
   }
 
   async function fillYoungFromSource() {
+    if (lookBack) return;
     if (!pendingQ) return;
     if (!getKey() && !envKey) {
       setSettings(true);
@@ -653,6 +729,7 @@ export function App() {
   }
 
   async function goGaps() {
+    if (lookBack) return;
     try {
       const data = await run<{ solid: boolean; summary: string; holes: Hole[] }>("gaps", {
         source,
@@ -665,13 +742,14 @@ export function App() {
       setSolid(Boolean(data.solid));
       setGapSummary(data.summary || "");
       setHoles(data.holes || []);
-      setStepI(3);
+      goStep(3);
     } catch {
       /* stay */
     }
   }
 
   async function goMaterial() {
+    if (lookBack) return;
     try {
       const data = await run<{ passages: Passage[] }>("material", {
         source,
@@ -681,17 +759,19 @@ export function App() {
         holes,
       });
       setPassages(data.passages || []);
-      setStepI(4);
+      goStep(4);
     } catch {
       /* stay */
     }
   }
 
   async function goAnalogy() {
-    setStepI(5);
+    if (lookBack) return;
+    goStep(5);
   }
 
   async function testAnalogy() {
+    if (lookBack) return;
     if (countWords(analogy) < 12) {
       setErr(t(lang, "err.analogyShort"));
       return;
@@ -716,7 +796,8 @@ export function App() {
   }
 
   async function goNail() {
-    setStepI(6);
+    if (lookBack) return;
+    goStep(6);
   }
 
   async function makeQuiz() {
@@ -1194,12 +1275,13 @@ export function App() {
           )}
 
           {screen === "run" && (
-            <div className={`work ${current.key === "young" || current.key === "material" ? "split" : ""}`}>
+            <div className={`work ${current.key === "young" || current.key === "material" ? "split" : ""} ${lookBack ? "look" : ""}`}>
               <section>
                 <p className="kicker">
                   {current.letter} — {stepHint}
                 </p>
                 <h1 className="station">{stepTitle}</h1>
+                {lookBack && <p className="hint">{t(lang, "look.hint")}</p>}
 
                 {current.key === "focus" && (
                   <>
@@ -1217,10 +1299,12 @@ export function App() {
                               type="button"
                               className={picked.some((p) => sameTerm(p, w)) ? "term on" : "term"}
                               onClick={() => toggleTerm(w)}
+                              disabled={lookBack}
                             >
                               {w}
                             </button>
                           ))}
+                          {!lookBack && (
                           <form
                             className="term-add"
                             onSubmit={(e) => {
@@ -1238,6 +1322,7 @@ export function App() {
                               {t(lang, "focus.termsAdd")}
                             </button>
                           </form>
+                          )}
                           <SourceHint
                             label={t(lang, "focus.terms")}
                             text={[
@@ -1265,9 +1350,17 @@ export function App() {
                       {concepts.map((c) => (
                         <button
                           key={c.id}
-                          className={picked.length < 1 ? "card off" : "card"}
+                          className={
+                            lookBack
+                              ? concept?.id === c.id
+                                ? "card pick"
+                                : "card off"
+                              : picked.length < 1
+                                ? "card off"
+                                : "card"
+                          }
                           onClick={() => pickConcept(c)}
-                          disabled={picked.length < 1}
+                          disabled={lookBack || picked.length < 1}
                         >
                           <b>{c.name}</b>
                           <span>{c.hook}</span>
@@ -1290,12 +1383,14 @@ export function App() {
                         value={explanation}
                         onChange={(e) => setExplanation(e.target.value)}
                         placeholder={t(lang, "explain.ph")}
+                        readOnly={lookBack}
                       />
                       <div className="meta">
                         <span>{t(lang, "home.words", { n: countWords(explanation) })}</span>
                         <span>{t(lang, "explain.dontPeek")}</span>
                       </div>
                     </div>
+                    {!lookBack && (
                     <div className="row">
                       <button
                         className="primary"
@@ -1329,6 +1424,7 @@ export function App() {
                         }
                       />
                     </div>
+                    )}
                   </>
                 )}
 
@@ -1350,16 +1446,18 @@ export function App() {
                       {pendingQ && qa[qa.length - 1]?.q !== pendingQ && (
                         <div className="kid-row">
                           <div className="bubble kid">— {pendingQ}</div>
+                          {!lookBack && (
                           <HintDot
                             label={t(lang, "young.fromText")}
                             onClick={fillYoungFromSource}
                             disabled={busy}
                           />
+                          )}
                         </div>
                       )}
                       <div ref={youngLastRef} />
                     </div>
-                    {qa.length < 3 ? (
+                    {!lookBack && (qa.length < 3 ? (
                       <>
                         <div className="paper fit" style={{ marginTop: 10 }}>
                           <textarea
@@ -1397,7 +1495,7 @@ export function App() {
                           </button>
                         </div>
                       </>
-                    )}
+                    ))}
                   </>
                 )}
 
@@ -1423,11 +1521,13 @@ export function App() {
                         </div>
                       ))}
                     </div>
+                    {!lookBack && (
                     <div className="row">
                       <button className="primary" onClick={goMaterial} disabled={busy}>
                         {t(lang, "gaps.next")}
                       </button>
                     </div>
+                    )}
                   </>
                 )}
 
@@ -1445,8 +1545,10 @@ export function App() {
                         onChange={(e) => setMaterialNotes(e.target.value)}
                         placeholder={t(lang, "material.ph")}
                         style={{ minHeight: 300 }}
+                        readOnly={lookBack}
                       />
                     </div>
+                    {!lookBack && (
                     <div className="row">
                       <button
                         className="primary"
@@ -1466,6 +1568,7 @@ export function App() {
                         }
                       />
                     </div>
+                    )}
                   </>
                 )}
 
@@ -1478,8 +1581,10 @@ export function App() {
                         onChange={(e) => setAnalogy(e.target.value)}
                         placeholder={t(lang, "analogy.ph")}
                         style={{ minHeight: 120 }}
+                        readOnly={lookBack}
                       />
                     </div>
+                    {!lookBack && (
                     <div className="row">
                       <button
                         className="primary"
@@ -1507,6 +1612,7 @@ export function App() {
                         }
                       />
                     </div>
+                    )}
                     {analogyFb && (
                       <div className="holes" style={{ marginTop: 12 }}>
                         {analogyFb.maps?.map((m, i) => (
@@ -1723,8 +1829,12 @@ export function App() {
           {STEPS.map((s, i) => (
             <button
               key={i}
-              className={`tile ${i === stepI && screen === "run" ? "on" : ""} ${doneLetters[i] ? "done" : ""}`}
+              className={`tile ${i === viewI && screen === "run" ? "on" : ""} ${doneLetters[i] ? "done" : ""}`}
               title={`${s.letter} ${t(lang, `steps.${s.key}.title`)}`}
+              disabled={screen === "run" && i > stepI}
+              onClick={() => {
+                if (screen === "run" && i <= stepI) setViewI(i);
+              }}
             >
               <b>{s.letter}</b>
               <span>{t(lang, `steps.${s.key}.rail`)}</span>
