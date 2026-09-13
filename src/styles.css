@@ -375,6 +375,13 @@ h1.station {
   outline: none;
   font-size: 16px;
 }
+.paper.fit textarea {
+  flex: none;
+  min-height: 90px;
+  height: auto;
+  field-sizing: content;
+  resize: vertical;
+}
 .paper-body {
   margin: 0;
   font-size: 16px;

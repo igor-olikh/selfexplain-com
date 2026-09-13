@@ -1145,14 +1145,13 @@ export function App() {
                   )}
                 <div ref={reviewLastRef} />
               </div>
-              <div className="paper" style={{ minHeight: 0, marginTop: 10 }}>
+              <div className="paper fit" style={{ marginTop: 10 }}>
                 <textarea
                   value={reviewDraft}
                   onChange={(e) => setReviewDraft(e.target.value)}
                   placeholder={
                     reading.pendingQ ? t(lang, "young.ph") : t(lang, "read.chatPh")
                   }
-                  style={{ minHeight: 90 }}
                   onKeyDown={(e) => {
                     if ((e.metaKey || e.ctrlKey) && e.key === "Enter") sendReview();
                   }}
@@ -1362,13 +1361,12 @@ export function App() {
                     </div>
                     {qa.length < 3 ? (
                       <>
-                        <div className="paper" style={{ minHeight: 0, marginTop: 10 }}>
+                        <div className="paper fit" style={{ marginTop: 10 }}>
                           <textarea
                             ref={youngAnswerRef}
                             value={answer}
                             onChange={(e) => setAnswer(e.target.value)}
                             placeholder={t(lang, "young.ph")}
-                            style={{ minHeight: 90 }}
                             onKeyDown={(e) => {
                               if ((e.metaKey || e.ctrlKey) && e.key === "Enter") sendAnswer();
                             }}
