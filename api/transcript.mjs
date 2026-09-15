@@ -108,7 +108,20 @@ function scoreTrack(track, want) {
   return asr;
 }
 
-async function youtubeTranscript(id, lang) {
+async function youtubeViaKome(id) {
+  const res = await fetch("https://kome.ai/api/transcript", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "User-Agent": UA },
+    body: JSON.stringify({ video_id: id, format: true }),
+  });
+  if (!res.ok) throw Object.assign(new Error("VIDEO_FETCH"), { code: "VIDEO_FETCH" });
+  const data = await res.json().catch(() => ({}));
+  const text = clipText(data.transcript || data.text || "");
+  if (!text) throw Object.assign(new Error("VIDEO_NO_CAPTIONS"), { code: "VIDEO_NO_CAPTIONS" });
+  return text;
+}
+
+async function youtubeDirect(id, lang) {
   const res = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
     method: "POST",
     headers: {
@@ -151,7 +164,17 @@ async function youtubeTranscript(id, lang) {
   text = clipText(text);
   if (!text) throw Object.assign(new Error("VIDEO_NO_CAPTIONS"), { code: "VIDEO_NO_CAPTIONS" });
   const title = String(data?.videoDetails?.title || "").trim();
-  return { text: title ? `${title}\n\n${text}` : text, kind: "youtube" };
+  return title ? `${title}\n\n${text}` : text;
+}
+
+async function youtubeTranscript(id, lang) {
+  try {
+    const text = await youtubeDirect(id, lang);
+    return { text, kind: "youtube" };
+  } catch {
+    const text = await youtubeViaKome(id);
+    return { text, kind: "youtube" };
+  }
 }
 
 function extractArray(html, key) {
