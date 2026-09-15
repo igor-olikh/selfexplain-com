@@ -35,5 +35,11 @@ CREATE TABLE IF NOT EXISTS runs (
   updated_at INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS prefs (
+  user_id TEXT PRIMARY KEY,
+  prefs_json TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);
 CREATE INDEX IF NOT EXISTS idx_pages_user_at ON pages (user_id, at DESC);

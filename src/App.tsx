@@ -3,9 +3,12 @@ import { DEMO } from "./demo";
 import {
   authMe,
   fetchBook,
+  fetchPrefs,
   fetchRun,
   logout,
+  pullTranscript,
   pushBook,
+  pushPrefs,
   pushRun,
   step,
   status as apiStatus,
@@ -26,6 +29,7 @@ import {
   getModel,
   getReasoning,
   getRun,
+  getVideoLinks,
   parseRun,
   runIsOpen,
   type RunSave,
@@ -35,7 +39,9 @@ import {
   setModel,
   setReasoning,
   setRun,
+  setVideoLinks as saveVideoLinks,
 } from "./storage";
+import { isVideoUrl } from "./media";
 import {
   MAX_PICKED,
   cleanTerm,
@@ -265,6 +271,7 @@ export function App() {
   const [keyDraft, setKeyDraft] = useState(getKey());
   const [modelDraft, setModelDraft] = useState(getModel);
   const [reasoningDraft, setReasoningDraft] = useState(getReasoning);
+  const [videoLinks, setVideoLinksState] = useState(getVideoLinks);
   const [keyOk, setKeyOk] = useState("");
 
   const [tooBroad, setTooBroad] = useState(Boolean(boot?.tooBroad));
@@ -449,6 +456,17 @@ export function App() {
           setBook(remote);
           cacheBook(remote);
         }
+        try {
+          const remotePrefs = await fetchPrefs();
+          if (remotePrefs.prefs) {
+            setVideoLinksState(remotePrefs.prefs.videoLinks);
+            saveVideoLinks(remotePrefs.prefs.videoLinks);
+          } else if (getVideoLinks()) {
+            pushPrefs({ videoLinks: true }).catch(() => {});
+          }
+        } catch {
+          /* keep local */
+        }
         const localRun = getRun();
         const remoteRun = await fetchRun();
         const localAt = localRun?.at || 0;
@@ -474,6 +492,12 @@ export function App() {
     setLangState(next);
     setErr("");
     setKeyOk("");
+  }
+
+  function setVideoLinksPref(v: boolean) {
+    setVideoLinksState(v);
+    saveVideoLinks(v);
+    if (user) pushPrefs({ videoLinks: v }).catch(() => {});
   }
 
   function applyRun(r: RunSave) {
@@ -555,7 +579,22 @@ export function App() {
   }
 
   async function start() {
-    if (countWords(source) < 40) {
+    let text = source.trim();
+    if (videoLinks && isVideoUrl(text)) {
+      setBusy(true);
+      setErr("");
+      try {
+        const pulled = await pullTranscript(text);
+        text = String(pulled.text || "").trim();
+        setSource(text);
+      } catch (e) {
+        setErr(e instanceof Error ? e.message : t(lang, "err.generic"));
+        setBusy(false);
+        return;
+      }
+      setBusy(false);
+    }
+    if (countWords(text) < 40) {
       setErr(t(lang, "err.short"));
       return;
     }
@@ -565,6 +604,7 @@ export function App() {
       return;
     }
     resetRun();
+    setSource(text);
     setScreen("run");
     try {
       const data = await run<{
@@ -573,7 +613,7 @@ export function App() {
         concepts: Concept[];
         terms?: string[];
         topic_passages?: string[];
-      }>("focus", { source });
+      }>("focus", { source: text });
       setTooBroad(Boolean(data.too_broad));
       setWarning(data.warning || null);
       setConcepts(data.concepts || []);
@@ -1094,18 +1134,27 @@ export function App() {
               </div>
               <div className="paste">
                 <h2>{t(lang, "home.pasteTitle")}</h2>
-                <p>{t(lang, "home.pasteHint")}</p>
+                <p>{t(lang, videoLinks ? "home.pasteHintVideo" : "home.pasteHint")}</p>
                 <textarea
                   value={source}
                   onChange={(e) => setSource(e.target.value)}
-                  placeholder={t(lang, "home.pastePh")}
+                  placeholder={
+                    videoLinks ? t(lang, "home.pastePhVideo") : t(lang, "home.pastePh")
+                  }
                 />
                 <div className="row">
                   <button
                     className="primary"
                     onClick={start}
-                    disabled={busy || countWords(source) < 40}
-                    title={countWords(source) < 40 ? t(lang, "wait.source") : undefined}
+                    disabled={
+                      busy ||
+                      (!(videoLinks && isVideoUrl(source)) && countWords(source) < 40)
+                    }
+                    title={
+                      !(videoLinks && isVideoUrl(source)) && countWords(source) < 40
+                        ? t(lang, "wait.source")
+                        : undefined
+                    }
                   >
                     {t(lang, "home.start")}
                   </button>
@@ -1119,7 +1168,13 @@ export function App() {
                   </button>
                   <WaitNote
                     text={
-                      !busy && countWords(source) < 40 ? t(lang, "wait.source") : undefined
+                      busy && videoLinks && isVideoUrl(source)
+                        ? t(lang, "wait.video")
+                        : !busy &&
+                            !(videoLinks && isVideoUrl(source)) &&
+                            countWords(source) < 40
+                          ? t(lang, "wait.source")
+                          : undefined
                     }
                   />
                 </div>
@@ -1904,6 +1959,15 @@ export function App() {
               <option value="on">{t(lang, "settings.reasoningOn")}</option>
               <option value="off">{t(lang, "settings.reasoningOff")}</option>
             </select>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={videoLinks}
+                onChange={(e) => setVideoLinksPref(e.target.checked)}
+              />
+              <span>{t(lang, "settings.videoLinks")}</span>
+            </label>
+            <p className="settings-note">{t(lang, "settings.videoLinksHint")}</p>
             {keyOk && <p className="okmsg">{keyOk}</p>}
             <div className="row">
               <button className="primary" onClick={saveSettings} disabled={busy}>

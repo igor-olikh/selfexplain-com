@@ -785,6 +785,22 @@ span.term.miss {
 .foot button:hover,
 .foot a:hover { color: var(--amber); }
 .modal label { display: block; font-size: 13px; margin: 12px 0 4px; }
+.modal label.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+  line-height: 1.4;
+}
+.modal label.check input {
+  width: auto;
+  margin-top: 2px;
+}
+.modal .settings-note {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
 .modal input, .modal select {
   width: 100%;
   padding: 10px 12px;

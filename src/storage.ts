@@ -15,6 +15,7 @@ const REASON = "feynman.reasoning";
 const BOOK = "feynman.book";
 const LANG = "feynman.lang";
 const RUN = "feynman.run";
+const VIDEO = "feynman.videoLinks";
 
 export type RunSave = {
   screen: "home" | "run" | "book" | "read";
@@ -78,6 +79,12 @@ export function getReasoning(): boolean {
 }
 export function setReasoning(v: boolean) {
   localStorage.setItem(REASON, v ? "1" : "0");
+}
+export function getVideoLinks(): boolean {
+  return localStorage.getItem(VIDEO) === "1";
+}
+export function setVideoLinks(v: boolean) {
+  localStorage.setItem(VIDEO, v ? "1" : "0");
 }
 function normalizePageChat(p: Page): Page {
   const raw = p.chat as unknown;

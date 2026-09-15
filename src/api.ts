@@ -124,6 +124,33 @@ export async function pushRun(run: import("./storage").RunSave) {
   return parse(res);
 }
 
+export async function fetchPrefs() {
+  const res = await fetch("/api/prefs");
+  const data = await parse(res);
+  if (data.prefs == null) return { prefs: null as { videoLinks: boolean } | null };
+  return { prefs: { videoLinks: Boolean(data.prefs.videoLinks) } };
+}
+
+export async function pushPrefs(prefs: { videoLinks: boolean }) {
+  const res = await fetch("/api/prefs", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prefs }),
+  });
+  return parse(res);
+}
+
+export async function pullTranscript(url: string) {
+  const lang = getLang();
+  const res = await fetch("/api/transcript", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url, lang }),
+  });
+  const data = await parse(res, lang);
+  return { text: String(data.text || ""), kind: String(data.kind || "") };
+}
+
 export async function pushBook(pages: import("./types").Page[]) {
   const lang = getLang();
   const res = await fetch("/api/book", {

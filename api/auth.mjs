@@ -611,6 +611,52 @@ async function handleRunPut(request, env, user) {
   return json({ ok: true, updatedAt: at });
 }
 
+async function ensurePrefs(env) {
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS prefs (
+      user_id TEXT PRIMARY KEY,
+      prefs_json TEXT NOT NULL,
+      updated_at INTEGER NOT NULL
+    )`
+  ).run();
+}
+
+function sanitizePrefs(raw) {
+  const o = raw && typeof raw === "object" ? raw : {};
+  return { videoLinks: Boolean(o.videoLinks) };
+}
+
+async function handlePrefsGet(env, user) {
+  await ensurePrefs(env);
+  const row = await env.DB.prepare("SELECT prefs_json FROM prefs WHERE user_id = ?")
+    .bind(user.id)
+    .first();
+  if (!row) return json({ prefs: null });
+  let prefs = { videoLinks: false };
+  try {
+    prefs = sanitizePrefs(JSON.parse(row.prefs_json));
+  } catch {
+    /* default */
+  }
+  return json({ prefs });
+}
+
+async function handlePrefsPut(request, env, user) {
+  await ensurePrefs(env);
+  const body = await request.json().catch(() => ({}));
+  const prefs = sanitizePrefs(body.prefs);
+  const at = Date.now();
+  await env.DB.prepare(
+    `INSERT INTO prefs (user_id, prefs_json, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET
+       prefs_json = excluded.prefs_json,
+       updated_at = excluded.updated_at`
+  )
+    .bind(user.id, JSON.stringify(prefs), at)
+    .run();
+  return json({ ok: true, prefs });
+}
+
 export async function dispatchAuth(request, env = {}) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -665,6 +711,14 @@ export async function dispatchAuth(request, env = {}) {
     if (!user) return json({ error: "AUTH_DENIED" }, 401);
     if (method === "GET") return handleRunGet(env, user);
     return handleRunPut(request, env, user);
+  }
+
+  if (path === "/api/prefs" && (method === "GET" || method === "PUT")) {
+    if (!env.DB) return json({ error: "AUTH_NOT_READY" }, 501);
+    const user = await userFromSession(env, request);
+    if (!user) return json({ error: "AUTH_DENIED" }, 401);
+    if (method === "GET") return handlePrefsGet(env, user);
+    return handlePrefsPut(request, env, user);
   }
 
   return json({ error: "NOT_FOUND" }, 404);

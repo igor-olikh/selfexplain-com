@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import { dispatch } from "./api/feynman.mjs";
 import { dispatchAuth } from "./api/auth.mjs";
+import { dispatchTranscript } from "./api/transcript.mjs";
 
 dotenv.config();
 
@@ -37,10 +38,12 @@ app.use("/api", async (req, res) => {
     }
     const request = new Request(url, init);
     const path = req.originalUrl.split("?")[0];
-    const response =
-      path.startsWith("/api/auth") ||
-        path.startsWith("/api/book") ||
-        path.startsWith("/api/run")
+    const response = path.startsWith("/api/transcript")
+      ? await dispatchTranscript(request)
+      : path.startsWith("/api/auth") ||
+          path.startsWith("/api/book") ||
+          path.startsWith("/api/run") ||
+          path.startsWith("/api/prefs")
         ? await dispatchAuth(request, process.env)
         : await dispatch(request, process.env);
     const loc = response.headers.get("location");
