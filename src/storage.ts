@@ -49,6 +49,7 @@ export type RunSave = {
   answers: string[];
   grade: Grade | null;
   readingId: string | null;
+  sourceUrl?: string;
   at?: number;
 };
 
@@ -181,6 +182,7 @@ export function parseRun(raw: unknown): RunSave | null {
   return {
     screen: asScreen(o.screen),
     source: String(o.source || ""),
+    sourceUrl: String(o.sourceUrl || ""),
     stepI: Math.min(6, Math.max(0, Number(o.stepI) || 0)),
     tooBroad: Boolean(o.tooBroad),
     warning: o.warning == null ? null : String(o.warning),

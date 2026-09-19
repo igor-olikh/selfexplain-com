@@ -261,6 +261,7 @@ export function App() {
     runIsOpen(boot) ? "run" : boot?.screen || "home"
   );
   const [source, setSource] = useState(boot?.source || "");
+  const [sourceUrl, setSourceUrl] = useState(boot?.sourceUrl || "");
   const [stepI, setStepI] = useState(boot?.stepI || 0);
   const [viewI, setViewI] = useState(boot?.stepI || 0);
   const [busy, setBusy] = useState(false);
@@ -337,6 +338,7 @@ export function App() {
     const packed: RunSave = {
       screen: "home",
       source,
+      sourceUrl,
       stepI,
       tooBroad,
       warning,
@@ -398,6 +400,7 @@ export function App() {
     grade,
     reading,
     user,
+    sourceUrl,
   ]);
 
   useEffect(() => {
@@ -503,6 +506,7 @@ export function App() {
   function applyRun(r: RunSave) {
     setScreen(runIsOpen(r) ? "run" : r.screen);
     setSource(r.source);
+    setSourceUrl(r.sourceUrl || "");
     setStepI(r.stepI);
     setViewI(r.stepI);
     setTooBroad(r.tooBroad);
@@ -563,6 +567,7 @@ export function App() {
     setQuestions([]);
     setAnswers(["", "", ""]);
     setGrade(null);
+    setSourceUrl("");
   }
 
   async function run<T>(name: string, payload: Record<string, unknown>): Promise<T> {
@@ -580,7 +585,9 @@ export function App() {
 
   async function start() {
     let text = source.trim();
+    let fromUrl = "";
     if (videoLinks && isVideoUrl(text)) {
+      fromUrl = text;
       setBusy(true);
       setErr("");
       try {
@@ -605,6 +612,7 @@ export function App() {
     }
     resetRun();
     setSource(text);
+    setSourceUrl(fromUrl);
     setScreen("run");
     try {
       const data = await run<{
@@ -896,6 +904,8 @@ export function App() {
         terms: picked,
         next: data.next,
         starred: false,
+        source,
+        sourceUrl,
       };
       addPage(page);
       let next = getBook();
@@ -1299,6 +1309,27 @@ export function App() {
               <div className="paper fit">
                 <p className="paper-body">{reading.final}</p>
               </div>
+              {(reading.sourceUrl || (reading.source || "").trim()) && (
+                <div className="source-block">
+                  <p className="kicker">{t(lang, "read.source")}</p>
+                  {reading.sourceUrl ? (
+                    <p>
+                      <a
+                        href={reading.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {reading.sourceUrl}
+                      </a>
+                    </p>
+                  ) : null}
+                  {(reading.source || "").trim() ? (
+                    <div className="paper fit source-box">
+                      <p className="paper-body">{reading.source}</p>
+                    </div>
+                  ) : null}
+                </div>
+              )}
               <p className="hint" style={{ marginTop: 18 }}>
                 {t(lang, "read.chatHint")}
               </p>

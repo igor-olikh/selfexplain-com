@@ -395,6 +395,8 @@ function pageFromRow(row) {
     pendingQ: String(extra.pendingQ || "").slice(0, 800),
     chatSeed: String(extra.chatSeed || "").slice(0, 800),
     starred: Boolean(extra.starred),
+    source: String(extra.source || "").slice(0, 100000),
+    sourceUrl: String(extra.sourceUrl || "").slice(0, 500),
   };
 }
 
@@ -445,6 +447,8 @@ async function handleBookPost(request, env, user) {
       pendingQ: String(p.pendingQ || "").slice(0, 800),
       chatSeed: String(p.chatSeed || "").slice(0, 800),
       starred: Boolean(p.starred),
+      source: clip(p.source, 100000),
+      sourceUrl: clip(p.sourceUrl, 500),
     });
     await env.DB.prepare(
       `INSERT INTO pages (id, user_id, at, concept, final, score, grade_json)
@@ -488,6 +492,7 @@ function sanitizeRun(raw) {
   return {
     screen,
     source: clip(raw.source, 100000),
+    sourceUrl: clip(raw.sourceUrl, 500),
     stepI: Math.min(6, Math.max(0, Number(raw.stepI) || 0)),
     tooBroad: Boolean(raw.tooBroad),
     warning: raw.warning == null ? null : clip(raw.warning, 800),

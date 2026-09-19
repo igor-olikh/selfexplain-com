@@ -59,6 +59,8 @@ export type Page = {
   pendingQ?: string;
   chatSeed?: string;
   starred?: boolean;
+  source?: string;
+  sourceUrl?: string;
 };
 
 export const MODELS = [

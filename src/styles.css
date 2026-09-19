@@ -392,6 +392,13 @@ h1.station {
   field-sizing: content;
   resize: vertical;
 }
+.source-block { margin-top: 22px; }
+.source-block .kicker { margin-bottom: 8px; }
+.source-block a { color: var(--amber); }
+.source-box {
+  max-height: min(50vh, 420px);
+  overflow: auto;
+}
 .paper-body {
   margin: 0;
   font-size: 16px;
