@@ -125,14 +125,14 @@ function normalizePageChat(p: Page): Page {
     }
   }
   if (lastKid) pending = lastKid;
-  return { ...p, chat, pendingQ: pending, chatSeed: seed };
+  return { ...p, chat, pendingQ: pending, chatSeed: seed, starred: Boolean(p.starred) };
 }
 
 export function getBook(): Page[] {
   try {
     const raw = localStorage.getItem(BOOK);
     const list = raw ? (JSON.parse(raw) as Page[]) : [];
-    return list.map(normalizePageChat);
+    return list.map((p) => ({ ...normalizePageChat(p), starred: Boolean(p.starred) }));
   } catch {
     return [];
   }

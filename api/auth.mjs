@@ -394,6 +394,7 @@ function pageFromRow(row) {
     chat: Array.isArray(extra.chat) ? extra.chat.slice(0, 40).map(asQa).filter((t) => t.q && t.a) : [],
     pendingQ: String(extra.pendingQ || "").slice(0, 800),
     chatSeed: String(extra.chatSeed || "").slice(0, 800),
+    starred: Boolean(extra.starred),
   };
 }
 
@@ -443,6 +444,7 @@ async function handleBookPost(request, env, user) {
         : [],
       pendingQ: String(p.pendingQ || "").slice(0, 800),
       chatSeed: String(p.chatSeed || "").slice(0, 800),
+      starred: Boolean(p.starred),
     });
     await env.DB.prepare(
       `INSERT INTO pages (id, user_id, at, concept, final, score, grade_json)

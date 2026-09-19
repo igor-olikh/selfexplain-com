@@ -895,6 +895,7 @@ export function App() {
         still_fake: data.still_fake,
         terms: picked,
         next: data.next,
+        starred: false,
       };
       addPage(page);
       let next = getBook();
@@ -910,6 +911,10 @@ export function App() {
     } catch {
       /* keep */
     }
+  }
+
+  function toggleStar(p: Page) {
+    persistPage({ ...p, starred: !p.starred });
   }
 
   async function persistPage(page: Page) {
@@ -1197,8 +1202,13 @@ export function App() {
               )}
               {book.length === 0 && <p className="hint">{t(lang, "book.empty")}</p>}
               <div className="book">
-                {book.map((p) => (
-                  <button
+                {[...book]
+                  .sort(
+                    (a, b) =>
+                      Number(Boolean(b.starred)) - Number(Boolean(a.starred)) || b.at - a.at
+                  )
+                  .map((p) => (
+                  <div
                     key={p.id}
                     className="page"
                     onClick={() => {
@@ -1208,6 +1218,18 @@ export function App() {
                     }}
                   >
                     <div className="page-top">
+                      <button
+                        type="button"
+                        className={p.starred ? "star on" : "star"}
+                        aria-pressed={Boolean(p.starred)}
+                        aria-label={t(lang, p.starred ? "book.unstar" : "book.star")}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleStar(p);
+                        }}
+                      >
+                        ★
+                      </button>
                       <b>{p.concept}</b>
                       <span className="page-score">{t(lang, "book.score", { score: p.score ?? 0 })}</span>
                     </div>
@@ -1215,7 +1237,7 @@ export function App() {
                       {new Date(p.at).toLocaleString(LANG_LOCALE[lang])}
                     </small>
                     <p>{p.final}</p>
-                  </button>
+                  </div>
                 ))}
               </div>
             </div>
@@ -1224,7 +1246,18 @@ export function App() {
           {screen === "read" && reading && (
             <div>
               <p className="kicker">{t(lang, "read.kicker")}</p>
-              <h1 className="station">{reading.concept}</h1>
+              <h1 className="station">
+                <button
+                  type="button"
+                  className={reading.starred ? "star on" : "star"}
+                  aria-pressed={Boolean(reading.starred)}
+                  aria-label={t(lang, reading.starred ? "book.unstar" : "book.star")}
+                  onClick={() => toggleStar(reading)}
+                >
+                  ★
+                </button>
+                {reading.concept}
+              </h1>
               <p className="hint">
                 {new Date(reading.at).toLocaleString(LANG_LOCALE[lang])}
               </p>
