@@ -324,6 +324,9 @@ export function App() {
 
   const current = STEPS[viewI] || STEPS[stepI];
   const lookBack = screen === "run" && viewI < stepI;
+  const youngLiveQ = String(pendingQ || "").trim();
+  const youngLastQ = qa.length ? String(qa[qa.length - 1]?.q || "").trim() : "";
+  const youngHasNewQ = Boolean(youngLiveQ && youngLiveQ !== youngLastQ);
   const stepTitle = t(lang, `steps.${current.key}.title`);
   const stepHint = t(lang, `steps.${current.key}.hint`);
 
@@ -721,10 +724,8 @@ export function App() {
     const nextQa = [...qa, { q: pendingQ, a: answer.trim() }];
     setQa(nextQa);
     setAnswer("");
-    if (nextQa.length >= 3) {
-      setPendingQ("");
-      return;
-    }
+    setPendingQ("");
+    if (nextQa.length >= 3) return;
     await askYoungNext(nextQa);
   }
 
@@ -1576,7 +1577,7 @@ export function App() {
                           <div className="bubble you">{turn.a}</div>
                         </div>
                       ))}
-                      {pendingQ && qa[qa.length - 1]?.q !== pendingQ && (
+                      {youngHasNewQ && (
                         <div className="kid-row">
                           <div className="bubble kid">— {pendingQ}</div>
                           {!lookBack && (
@@ -1590,7 +1591,7 @@ export function App() {
                       )}
                       <div ref={youngLastRef} />
                     </div>
-                    {!lookBack && qa.length < 3 && !pendingQ.trim() && (
+                    {!lookBack && qa.length < 3 && !youngHasNewQ && (
                       <>
                         <p className="hint">{t(lang, "young.continueHint")}</p>
                         <div className="row">
@@ -1604,7 +1605,7 @@ export function App() {
                         </div>
                       </>
                     )}
-                    {!lookBack && (qa.length < 3 && pendingQ.trim() ? (
+                    {!lookBack && (qa.length < 3 && youngHasNewQ ? (
                       <>
                         <div className="paper fit" style={{ marginTop: 10 }}>
                           <textarea
