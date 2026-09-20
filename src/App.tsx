@@ -686,10 +686,32 @@ export function App() {
         explanation,
         qa: [],
       });
-      setPendingQ(data.question);
+      const q = String(data.question || "").trim();
+      if (!q) throw new Error(t(lang, "young.continueHint"));
+      setPendingQ(q);
       goStep(2);
     } catch {
       /* stay */
+    }
+  }
+
+  async function askYoungNext(turns: QA[]) {
+    if (lookBack) return;
+    if (turns.length >= 3) return;
+    try {
+      const data = await run<{ question: string; ready_for_gaps?: boolean }>("young", {
+        source,
+        concept: concept?.name,
+        siblings: siblingsOf(concepts, concept),
+        terms: picked,
+        explanation,
+        qa: turns,
+      });
+      const q = String(data.question || "").trim();
+      if (!q) throw new Error(t(lang, "young.continueHint"));
+      setPendingQ(q);
+    } catch {
+      setPendingQ("");
     }
   }
 
@@ -703,19 +725,7 @@ export function App() {
       setPendingQ("");
       return;
     }
-    try {
-      const data = await run<{ question: string; ready_for_gaps?: boolean }>("young", {
-        source,
-        concept: concept?.name,
-        siblings: siblingsOf(concepts, concept),
-        terms: picked,
-        explanation,
-        qa: nextQa,
-      });
-      setPendingQ(data.question);
-    } catch {
-      /* keep */
-    }
+    await askYoungNext(nextQa);
   }
 
   async function fillQuizFromSource(i: number) {
@@ -1580,7 +1590,21 @@ export function App() {
                       )}
                       <div ref={youngLastRef} />
                     </div>
-                    {!lookBack && (qa.length < 3 ? (
+                    {!lookBack && qa.length < 3 && !pendingQ.trim() && (
+                      <>
+                        <p className="hint">{t(lang, "young.continueHint")}</p>
+                        <div className="row">
+                          <button
+                            className="primary"
+                            onClick={() => askYoungNext(qa)}
+                            disabled={busy}
+                          >
+                            {t(lang, "young.continue")}
+                          </button>
+                        </div>
+                      </>
+                    )}
+                    {!lookBack && (qa.length < 3 && pendingQ.trim() ? (
                       <>
                         <div className="paper fit" style={{ marginTop: 10 }}>
                           <textarea
@@ -1609,7 +1633,7 @@ export function App() {
                           />
                         </div>
                       </>
-                    ) : (
+                    ) : qa.length >= 3 ? (
                       <>
                         <p className="hint">{t(lang, "young.done")}</p>
                         <div className="row">
@@ -1618,7 +1642,7 @@ export function App() {
                           </button>
                         </div>
                       </>
-                    ))}
+                    ) : null)}
                   </>
                 )}
 
