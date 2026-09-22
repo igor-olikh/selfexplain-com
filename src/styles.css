@@ -664,6 +664,33 @@ span.term.miss {
   margin-top: -4px;
 }
 
+.compass { margin-top: 22px; }
+.compass-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.compass-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.compass-item input {
+  flex: 1;
+  min-width: 0;
+}
+.compass-read {
+  margin: 14px 0 18px;
+}
+.compass-read .check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.compass-read .check input { width: auto; margin-top: 4px; }
+.compass-read .passages { margin-top: 8px; }
 .passages { display: flex; flex-direction: column; gap: 12px; }
 .passage {
   background: var(--paper);

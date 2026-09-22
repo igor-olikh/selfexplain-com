@@ -161,6 +161,15 @@ JSON:
   ]
 }`,
 
+  material_compass: `Task MATERIAL. The learner wrote confusion questions. Pull SHORT verbatim SOURCE passages that help THEM answer each question. Copy the letters exactly as in SOURCE. Do not paraphrase. Do not explain. Do not write the answer. Do not teach. Map each passage to question_id.
+
+JSON:
+{
+  "passages": [
+    { "question_id": "h1", "quote": "verbatim from source", "pointer": "one short cue: this is about the question, not the answer" }
+  ]
+}`,
+
   analogy: `Task ANALOGY. The learner invented an analogy. Test it. Do not invent a better analogy for them.
 
 Judge the mapping of the idea, not whether they reused the source's nouns.
@@ -370,6 +379,7 @@ function coercePassages(data, source) {
     if (!quote) continue;
     out.push({
       hole_id: p?.hole_id ?? null,
+      question_id: p?.question_id ?? p?.hole_id ?? null,
       quote,
       pointer: String(p?.pointer || "").trim(),
     });
@@ -553,13 +563,25 @@ async function handleStep(request, env, body) {
     rec.error = "NO_KEY";
     return json({ error: "NO_KEY" }, 401);
   }
-  const inst = STEP_INSTRUCTIONS[step];
+  const p = body?.payload || {};
+  const compassQs = Array.isArray(p.compassQs)
+    ? p.compassQs
+        .slice(0, 7)
+        .map((q) => ({
+          id: String(q?.id || "").slice(0, 40),
+          text: String(q?.text || "").replace(/\s+/g, " ").trim().slice(0, 500),
+        }))
+        .filter((q) => q.text)
+    : [];
+  const inst =
+    step === "material" && compassQs.length
+      ? STEP_INSTRUCTIONS.material_compass
+      : STEP_INSTRUCTIONS[step];
   if (!inst) {
     rec.error = "BAD_STEP";
     return json({ error: "BAD_STEP" }, 400);
   }
 
-  const p = body?.payload || {};
   const source = clip(p.source, MAX_SOURCE);
   if (step === "focus" && source.trim().length < 80) {
     rec.error = "SHORT_TEXT";
@@ -629,6 +651,11 @@ async function handleStep(request, env, body) {
   if (p.materialNotes) userParts.push(`NOTES AFTER REREADING HOLES:\n${p.materialNotes}`);
   if (Array.isArray(p.holes) && p.holes.length) {
     userParts.push(`HOLES:\n${JSON.stringify(p.holes, null, 2)}`);
+  }
+  if (compassQs.length) {
+    userParts.push(
+      `COMPASS QUESTIONS (learner-written; pull source bits that help them answer; never write the answers):\n${JSON.stringify(compassQs, null, 2)}`
+    );
   }
   if (p.question) {
     userParts.push(

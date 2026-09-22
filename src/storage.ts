@@ -1,4 +1,5 @@
 import type { Lang } from "./i18n";
+import type { CompassQ } from "./compass";
 import type {
   Concept,
   Grade,
@@ -16,6 +17,7 @@ const BOOK = "feynman.book";
 const LANG = "feynman.lang";
 const RUN = "feynman.run";
 const VIDEO = "feynman.videoLinks";
+const COMPASS = "feynman.compass";
 
 export type RunSave = {
   screen: "home" | "run" | "book" | "read";
@@ -50,6 +52,7 @@ export type RunSave = {
   grade: Grade | null;
   readingId: string | null;
   sourceUrl?: string;
+  compassQs?: CompassQ[];
   at?: number;
 };
 
@@ -86,6 +89,12 @@ export function getVideoLinks(): boolean {
 }
 export function setVideoLinks(v: boolean) {
   localStorage.setItem(VIDEO, v ? "1" : "0");
+}
+export function getCompass(): boolean {
+  return localStorage.getItem(COMPASS) === "1";
+}
+export function setCompass(v: boolean) {
+  localStorage.setItem(COMPASS, v ? "1" : "0");
 }
 function normalizePageChat(p: Page): Page {
   const raw = p.chat as unknown;
@@ -168,6 +177,7 @@ export function runIsOpen(r: RunSave | null | undefined): boolean {
   if (r.qa && r.qa.length) return true;
   if (String(r.pendingQ || "").trim()) return true;
   if (r.holes && r.holes.length) return true;
+  if (r.compassQs && r.compassQs.length) return true;
   if (String(r.materialNotes || "").trim()) return true;
   if (String(r.analogy || "").trim()) return true;
   if (String(r.finalText || "").trim()) return true;
@@ -209,6 +219,9 @@ export function parseRun(raw: unknown): RunSave | null {
     answers: answers.slice(0, 3),
     grade: (o.grade as RunSave["grade"]) || null,
     readingId: o.readingId ? String(o.readingId) : null,
+    compassQs: Array.isArray(o.compassQs)
+      ? (o.compassQs as RunSave["compassQs"])
+      : [],
     at: Number(o.at) || 0,
   };
 }

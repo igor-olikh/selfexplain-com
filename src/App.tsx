@@ -29,6 +29,7 @@ import {
   getModel,
   getReasoning,
   getRun,
+  getCompass,
   getVideoLinks,
   parseRun,
   runIsOpen,
@@ -39,9 +40,17 @@ import {
   setModel,
   setReasoning,
   setRun,
+  setCompass as saveCompass,
   setVideoLinks as saveVideoLinks,
 } from "./storage";
 import { isVideoUrl } from "./media";
+import {
+  COMPASS_CAP,
+  allCompassAnswered,
+  liveCompass,
+  questionsFromHoles,
+  type CompassQ,
+} from "./compass";
 import {
   MAX_PICKED,
   cleanTerm,
@@ -273,6 +282,7 @@ export function App() {
   const [modelDraft, setModelDraft] = useState(getModel);
   const [reasoningDraft, setReasoningDraft] = useState(getReasoning);
   const [videoLinks, setVideoLinksState] = useState(getVideoLinks);
+  const [compass, setCompassState] = useState(getCompass);
   const [keyOk, setKeyOk] = useState("");
 
   const [tooBroad, setTooBroad] = useState(Boolean(boot?.tooBroad));
@@ -288,6 +298,7 @@ export function App() {
   const [pendingQ, setPendingQ] = useState(boot?.pendingQ || "");
   const [answer, setAnswer] = useState(boot?.answer || "");
   const [holes, setHoles] = useState<Hole[]>(boot?.holes || []);
+  const [compassQs, setCompassQs] = useState<CompassQ[]>(boot?.compassQs || []);
   const [gapSummary, setGapSummary] = useState(boot?.gapSummary || "");
   const [solid, setSolid] = useState(Boolean(boot?.solid));
   const [passages, setPassages] = useState<Passage[]>(boot?.passages || []);
@@ -327,6 +338,8 @@ export function App() {
   const youngLiveQ = String(pendingQ || "").trim();
   const youngLastQ = qa.length ? String(qa[qa.length - 1]?.q || "").trim() : "";
   const youngHasNewQ = Boolean(youngLiveQ && youngLiveQ !== youngLastQ);
+  const compassLive = liveCompass(compassQs);
+  const compassOn = compass && compassLive.length >= 1;
   const stepTitle = t(lang, `steps.${current.key}.title`);
   const stepHint = t(lang, `steps.${current.key}.hint`);
 
@@ -366,6 +379,7 @@ export function App() {
       answers,
       grade,
       readingId: reading?.id || null,
+      compassQs,
       at: Date.now(),
     };
     packed.screen = runIsOpen(packed) ? "run" : screen;
@@ -404,6 +418,7 @@ export function App() {
     reading,
     user,
     sourceUrl,
+    compassQs,
   ]);
 
   useEffect(() => {
@@ -467,8 +482,10 @@ export function App() {
           if (remotePrefs.prefs) {
             setVideoLinksState(remotePrefs.prefs.videoLinks);
             saveVideoLinks(remotePrefs.prefs.videoLinks);
-          } else if (getVideoLinks()) {
-            pushPrefs({ videoLinks: true }).catch(() => {});
+            setCompassState(remotePrefs.prefs.compass);
+            saveCompass(remotePrefs.prefs.compass);
+          } else if (getVideoLinks() || getCompass()) {
+            pushPrefs({ videoLinks: getVideoLinks(), compass: getCompass() }).catch(() => {});
           }
         } catch {
           /* keep local */
@@ -503,7 +520,13 @@ export function App() {
   function setVideoLinksPref(v: boolean) {
     setVideoLinksState(v);
     saveVideoLinks(v);
-    if (user) pushPrefs({ videoLinks: v }).catch(() => {});
+    if (user) pushPrefs({ videoLinks: v, compass }).catch(() => {});
+  }
+
+  function setCompassPref(v: boolean) {
+    setCompassState(v);
+    saveCompass(v);
+    if (user) pushPrefs({ videoLinks, compass: v }).catch(() => {});
   }
 
   function applyRun(r: RunSave) {
@@ -524,6 +547,7 @@ export function App() {
     setPendingQ(r.pendingQ);
     setAnswer(r.answer);
     setHoles(r.holes);
+    setCompassQs(r.compassQs || []);
     setGapSummary(r.gapSummary);
     setSolid(r.solid);
     setPassages(r.passages);
@@ -560,6 +584,7 @@ export function App() {
     setPendingQ("");
     setAnswer("");
     setHoles([]);
+    setCompassQs([]);
     setGapSummary("");
     setSolid(false);
     setPassages([]);
@@ -804,7 +829,9 @@ export function App() {
       });
       setSolid(Boolean(data.solid));
       setGapSummary(data.summary || "");
-      setHoles(data.holes || []);
+      const nextHoles = data.holes || [];
+      setHoles(nextHoles);
+      if (compass) setCompassQs(questionsFromHoles(nextHoles));
       goStep(3);
     } catch {
       /* stay */
@@ -813,6 +840,8 @@ export function App() {
 
   async function goMaterial() {
     if (lookBack) return;
+    const qs = compass ? liveCompass(compassQs) : [];
+    if (compass && holes.length > 0 && qs.length < 1) return;
     try {
       const data = await run<{ passages: Passage[] }>("material", {
         source,
@@ -820,6 +849,7 @@ export function App() {
         terms: picked,
         explanation,
         holes,
+        compassQs: qs,
       });
       setPassages(data.passages || []);
       goStep(4);
@@ -830,7 +860,43 @@ export function App() {
 
   async function goAnalogy() {
     if (lookBack) return;
+    if (compassOn && !allCompassAnswered(compassQs)) return;
     goStep(5);
+  }
+
+  function retryExplain() {
+    if (lookBack) return;
+    if (compassOn && !allCompassAnswered(compassQs)) return;
+    setQa([]);
+    setPendingQ("");
+    setAnswer("");
+    goStep(1);
+  }
+
+  function addCompassQ() {
+    if (lookBack) return;
+    if (compassQs.length >= COMPASS_CAP) return;
+    setCompassQs([
+      ...compassQs,
+      { id: `cq${Date.now()}`, text: "", answered: false },
+    ]);
+  }
+
+  function setCompassText(id: string, text: string) {
+    if (lookBack) return;
+    setCompassQs(compassQs.map((q) => (q.id === id ? { ...q, text } : q)));
+  }
+
+  function dropCompassQ(id: string) {
+    if (lookBack) return;
+    setCompassQs(compassQs.filter((q) => q.id !== id));
+  }
+
+  function toggleCompassAnswered(id: string) {
+    if (lookBack) return;
+    setCompassQs(
+      compassQs.map((q) => (q.id === id ? { ...q, answered: !q.answered } : q))
+    );
   }
 
   async function testAnalogy() {
@@ -1409,7 +1475,7 @@ export function App() {
           )}
 
           {screen === "run" && (
-            <div className={`work ${current.key === "young" || current.key === "material" ? "split" : ""} ${lookBack ? "look" : ""}`}>
+            <div className={`work ${current.key === "young" || (current.key === "material" && !compassOn) ? "split" : ""} ${lookBack ? "look" : ""}`}>
               <section>
                 <p className="kicker">
                   {current.letter} — {stepHint}
@@ -1669,11 +1735,57 @@ export function App() {
                         </div>
                       ))}
                     </div>
+                    {compass && (
+                      <div className="compass">
+                        <h2 className="compass-title">{t(lang, "compass.title")}</h2>
+                        <p className="hint">{t(lang, "compass.copy")}</p>
+                        {compassQs.map((q) => (
+                          <div className="compass-item" key={q.id}>
+                            <input
+                              value={q.text}
+                              onChange={(e) => setCompassText(q.id, e.target.value)}
+                              placeholder={t(lang, "compass.ph")}
+                              readOnly={lookBack}
+                              maxLength={240}
+                            />
+                            {!lookBack && (
+                              <button
+                                type="button"
+                                className="ghost"
+                                onClick={() => dropCompassQ(q.id)}
+                              >
+                                {t(lang, "compass.delete")}
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                        {!lookBack && compassQs.length < COMPASS_CAP && (
+                          <button type="button" className="ghost" onClick={addCompassQ}>
+                            {t(lang, "compass.add")}
+                          </button>
+                        )}
+                      </div>
+                    )}
                     {!lookBack && (
                     <div className="row">
-                      <button className="primary" onClick={goMaterial} disabled={busy}>
-                        {t(lang, "gaps.next")}
+                      <button
+                        className="primary"
+                        onClick={goMaterial}
+                        disabled={
+                          busy ||
+                          (compass && holes.length > 0 && compassLive.length < 1)
+                        }
+                        title={
+                          compass && holes.length > 0 && compassLive.length < 1
+                            ? t(lang, "compass.min")
+                            : undefined
+                        }
+                      >
+                        {t(lang, compassOn ? "compass.cta" : "gaps.next")}
                       </button>
+                      {compass && holes.length > 0 && compassLive.length < 1 && (
+                        <WaitNote text={t(lang, "compass.min")} />
+                      )}
                     </div>
                     )}
                   </>
@@ -1681,40 +1793,92 @@ export function App() {
 
                 {current.key === "material" && (
                   <>
-                    <p className="hint">{t(lang, "material.hint")}</p>
+                    <p className="hint">
+                      {t(lang, compassOn ? "compass.materialHint" : "material.hint")}
+                    </p>
+                    {compassOn &&
+                      compassLive.map((q) => (
+                        <div className="compass-read" key={q.id}>
+                          <label className="check">
+                            <input
+                              type="checkbox"
+                              checked={q.answered}
+                              disabled={lookBack}
+                              onChange={() => toggleCompassAnswered(q.id)}
+                            />
+                            <span>{q.text}</span>
+                          </label>
+                          <div className="passages">
+                            {passages
+                              .filter(
+                                (p) => p.question_id === q.id || p.hole_id === q.id
+                              )
+                              .map((p, i) => (
+                                <div className="passage" key={i}>
+                                  <i>{p.pointer}</i>
+                                  <q>{p.quote}</q>
+                                </div>
+                              ))}
+                          </div>
+                        </div>
+                      ))}
                     <TermStrip
                       terms={picked}
                       text={materialNotes}
                       label={t(lang, "terms.cue")}
                     />
-                    <div className="paper" style={{ minHeight: 270 }}>
+                    <div className="paper" style={{ minHeight: compassOn ? 140 : 270 }}>
                       <textarea
                         value={materialNotes}
                         onChange={(e) => setMaterialNotes(e.target.value)}
                         placeholder={t(lang, "material.ph")}
-                        style={{ minHeight: 300 }}
+                        style={{ minHeight: compassOn ? 120 : 300 }}
                         readOnly={lookBack}
                       />
                     </div>
                     {!lookBack && (
                     <div className="row">
-                      <button
-                        className="primary"
-                        onClick={goAnalogy}
-                        disabled={busy || countWords(materialNotes) < 15}
-                        title={
-                          countWords(materialNotes) < 15 ? t(lang, "wait.material") : undefined
-                        }
-                      >
-                        {t(lang, "material.next")}
-                      </button>
-                      <WaitNote
-                        text={
-                          !busy && countWords(materialNotes) < 15
-                            ? t(lang, "wait.material")
-                            : undefined
-                        }
-                      />
+                      {compassOn ? (
+                        <>
+                          <button
+                            className="primary"
+                            onClick={retryExplain}
+                            disabled={busy || !allCompassAnswered(compassQs)}
+                          >
+                            {t(lang, "compass.retry")}
+                          </button>
+                          <button
+                            type="button"
+                            className="ghost"
+                            onClick={() => goStep(3)}
+                            disabled={busy}
+                          >
+                            {t(lang, "compass.edit")}
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            className="primary"
+                            onClick={goAnalogy}
+                            disabled={busy || countWords(materialNotes) < 15}
+                            title={
+                              countWords(materialNotes) < 15
+                                ? t(lang, "wait.material")
+                                : undefined
+                            }
+                          >
+                            {t(lang, "material.next")}
+                          </button>
+                          <WaitNote
+                            text={
+                              !busy && countWords(materialNotes) < 15
+                                ? t(lang, "wait.material")
+                                : undefined
+                            }
+                          />
+                        </>
+                      )}
                     </div>
                     )}
                   </>
@@ -1957,7 +2121,7 @@ export function App() {
                   <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{explanation}</p>
                 </aside>
               )}
-              {current.key === "material" && (
+              {current.key === "material" && !compassOn && (
                 <aside>
                   <div className="passages">
                     {passages.map((p, i) => (
@@ -2057,6 +2221,15 @@ export function App() {
               <span>{t(lang, "settings.videoLinks")}</span>
             </label>
             <p className="settings-note">{t(lang, "settings.videoLinksHint")}</p>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={compass}
+                onChange={(e) => setCompassPref(e.target.checked)}
+              />
+              <span>{t(lang, "settings.compass")}</span>
+            </label>
+            <p className="settings-note">{t(lang, "settings.compassHint")}</p>
             {keyOk && <p className="okmsg">{keyOk}</p>}
             <div className="row">
               <button className="primary" onClick={saveSettings} disabled={busy}>

@@ -28,6 +28,7 @@ export type Hole = {
 
 export type Passage = {
   hole_id: string | null;
+  question_id?: string | null;
   quote: string;
   pointer: string;
 };

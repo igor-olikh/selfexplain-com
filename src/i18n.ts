@@ -185,6 +185,21 @@ const en: Record<string, string> = {
   "settings.videoLinks": "YouTube and TikTok links",
   "settings.videoLinksHint":
     "Off until you turn it on. We take the captions if the video has them. Remembered for your account.",
+  "settings.compass": "Confusion Compass",
+  "settings.compassHint":
+    "Off until you turn it on. After holes, you write questions, then open the source only for those. Remembered for your account.",
+  "compass.title": "Your confusion questions",
+  "compass.copy":
+    "Confusion stays useless as a feeling. Turn holes into questions, then answer only those.",
+  "compass.ph": "A question…",
+  "compass.add": "Add a question",
+  "compass.delete": "Remove",
+  "compass.cta": "Answer these in the source",
+  "compass.min": "Write at least one question.",
+  "compass.materialHint":
+    "Only the bits that answer your questions. Mark a question when you can answer it from the source. The site will not answer for you.",
+  "compass.retry": "Explain again",
+  "compass.edit": "Edit questions",
   "settings.save": "Check and save",
   "settings.close": "Close",
   "settings.ok": "Key accepted.",
@@ -407,6 +422,21 @@ const uk: Record<string, string> = {
   "settings.videoLinks": "Посилання YouTube і TikTok",
   "settings.videoLinksHint":
     "Вимкнено, поки не увімкнеш. Беремо субтитри, якщо вони є. Запам'ятовується для акаунта.",
+  "settings.compass": "Компас плутанини",
+  "settings.compassHint":
+    "Вимкнено, поки не увімкнеш. Після дір пишеш питання, потім відкриваєш текст лише для них. Запам'ятовується для акаунта.",
+  "compass.title": "Твої питання з плутанини",
+  "compass.copy":
+    "Плутанина як почуття нічого не дає. Зроби з дір питання, тоді відповідай лише на них.",
+  "compass.ph": "Питання…",
+  "compass.add": "Додати питання",
+  "compass.delete": "Прибрати",
+  "compass.cta": "Відповісти на них у джерелі",
+  "compass.min": "Напиши хоча б одне питання.",
+  "compass.materialHint":
+    "Лише уривки, які відповідають на твої питання. Познач питання, коли можеш відповісти з тексту. Сайт за тебе не відповість.",
+  "compass.retry": "Пояснити знову",
+  "compass.edit": "Правити питання",
   "settings.save": "Перевірити і зберегти",
   "settings.close": "Закрити",
   "settings.ok": "Ключ прийнято.",
@@ -629,6 +659,21 @@ const ru: Record<string, string> = {
   "settings.videoLinks": "Ссылки YouTube и TikTok",
   "settings.videoLinksHint":
     "Выключено, пока не включишь. Берём субтитры, если они есть. Запоминается для аккаунта.",
+  "settings.compass": "Компас путаницы",
+  "settings.compassHint":
+    "Выключено, пока не включишь. После дыр пишешь вопросы, потом открываешь текст только для них. Запоминается для аккаунта.",
+  "compass.title": "Твои вопросы из путаницы",
+  "compass.copy":
+    "Путаница как чувство ничего не даёт. Сделай из дыр вопросы, потом отвечай только на них.",
+  "compass.ph": "Вопрос…",
+  "compass.add": "Добавить вопрос",
+  "compass.delete": "Убрать",
+  "compass.cta": "Ответить на них в источнике",
+  "compass.min": "Напиши хотя бы один вопрос.",
+  "compass.materialHint":
+    "Только куски, которые отвечают на твои вопросы. Отметь вопрос, когда можешь ответить из текста. Сайт за тебя не ответит.",
+  "compass.retry": "Объяснить снова",
+  "compass.edit": "Править вопросы",
   "settings.save": "Проверить и сохранить",
   "settings.close": "Закрыть",
   "settings.ok": "Ключ принят.",

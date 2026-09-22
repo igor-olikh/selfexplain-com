@@ -493,6 +493,13 @@ function sanitizeRun(raw) {
     screen,
     source: clip(raw.source, 100000),
     sourceUrl: clip(raw.sourceUrl, 500),
+    compassQs: Array.isArray(raw.compassQs)
+      ? raw.compassQs.slice(0, 7).map((q, i) => ({
+          id: clip(q?.id || `cq${i + 1}`, 40),
+          text: clip(q?.text, 500),
+          answered: Boolean(q?.answered),
+        }))
+      : [],
     stepI: Math.min(6, Math.max(0, Number(raw.stepI) || 0)),
     tooBroad: Boolean(raw.tooBroad),
     warning: raw.warning == null ? null : clip(raw.warning, 800),
@@ -630,7 +637,7 @@ async function ensurePrefs(env) {
 
 function sanitizePrefs(raw) {
   const o = raw && typeof raw === "object" ? raw : {};
-  return { videoLinks: Boolean(o.videoLinks) };
+  return { videoLinks: Boolean(o.videoLinks), compass: Boolean(o.compass) };
 }
 
 async function handlePrefsGet(env, user) {
