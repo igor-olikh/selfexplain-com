@@ -679,6 +679,18 @@ span.term.miss {
 .compass-item input {
   flex: 1;
   min-width: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 10px 12px;
+  outline: none;
+}
+.compass-item input::placeholder {
+  color: var(--ink-soft);
+}
+.compass-item input:focus {
+  border-color: var(--amber);
 }
 .compass-read {
   margin: 14px 0 18px;
