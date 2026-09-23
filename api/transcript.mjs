@@ -38,6 +38,9 @@ export function parseVideo(raw) {
   if (host === "tiktok.com" || host.endsWith(".tiktok.com")) {
     return { kind: "tiktok", id: "", url: href };
   }
+  if (host === "instagram.com" || host.endsWith(".instagram.com") || host === "instagr.am") {
+    return { kind: "instagram", id: "", url: href };
+  }
   return null;
 }
 
@@ -249,11 +252,50 @@ async function tiktokTranscript(url, lang) {
   return { text, kind: "tiktok" };
 }
 
+function captionFromIgMeta(title, desc) {
+  const fromTitle = String(title || "").match(/on Instagram:\s*"([\s\S]*)"\s*$/i);
+  if (fromTitle) return fromTitle[1].replace(/\\"/g, '"').trim();
+  const fromDesc = String(desc || "").match(/[“"]([\s\S]+?)[”"]\s*\.?\s*$/);
+  if (fromDesc) return fromDesc[1].trim();
+  return "";
+}
+
+async function instagramTranscript(url) {
+  const href = String(url || "");
+  try {
+    const res = await fetch("https://api.microlink.io/?url=" + encodeURIComponent(href), {
+      headers: { Accept: "application/json", "User-Agent": UA },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const d = data?.data || {};
+      const cap = captionFromIgMeta(d.title, d.description);
+      const text = clipText(cap || d.description || d.title || "");
+      if (text.length >= 20) return { text, kind: "instagram" };
+    }
+  } catch {
+    /* try jina */
+  }
+  const res = await fetch("https://r.jina.ai/" + href, {
+    headers: { "User-Agent": UA, Accept: "text/plain" },
+  });
+  if (!res.ok) throw Object.assign(new Error("VIDEO_FETCH"), { code: "VIDEO_FETCH" });
+  const body = await res.text();
+  const title = (body.match(/^Title:\s*(.+)$/m) || [])[1] || "";
+  const cap = captionFromIgMeta(title, body);
+  const text = clipText(cap || title);
+  if (!text || text.length < 20) {
+    throw Object.assign(new Error("VIDEO_NO_CAPTIONS"), { code: "VIDEO_NO_CAPTIONS" });
+  }
+  return { text, kind: "instagram" };
+}
+
 export async function pullTranscript(url, lang) {
   const parsed = parseVideo(url);
   if (!parsed) throw Object.assign(new Error("VIDEO_BAD_URL"), { code: "VIDEO_BAD_URL" });
   if (parsed.kind === "youtube") return youtubeTranscript(parsed.id, lang);
   if (parsed.kind === "tiktok") return tiktokTranscript(parsed.url, lang);
+  if (parsed.kind === "instagram") return instagramTranscript(parsed.url);
   throw Object.assign(new Error("VIDEO_BAD_URL"), { code: "VIDEO_BAD_URL" });
 }
 

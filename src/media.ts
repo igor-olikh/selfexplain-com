@@ -12,7 +12,10 @@ export function isVideoUrl(raw: string) {
       host === "music.youtube.com" ||
       host.endsWith(".youtube.com") ||
       host === "tiktok.com" ||
-      host.endsWith(".tiktok.com")
+      host.endsWith(".tiktok.com") ||
+      host === "instagram.com" ||
+      host.endsWith(".instagram.com") ||
+      host === "instagr.am"
     );
   } catch {
     return false;

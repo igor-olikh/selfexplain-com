@@ -629,7 +629,12 @@ export function App() {
       }
       setBusy(false);
     }
-    if (countWords(text) < 40) {
+    if (fromUrl) {
+      if (text.trim().length < 80) {
+        setErr(t(lang, "err.VIDEO_NO_CAPTIONS"));
+        return;
+      }
+    } else if (countWords(text) < 40) {
       setErr(t(lang, "err.short"));
       return;
     }
