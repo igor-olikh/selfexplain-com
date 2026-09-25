@@ -220,35 +220,75 @@ function captionUrls(items) {
   return out;
 }
 
+function unescapeJsonString(raw) {
+  try {
+    return JSON.parse(`"${String(raw || "")}"`);
+  } catch {
+    return String(raw || "");
+  }
+}
+
+function tiktokDesc(html) {
+  const m = String(html || "").match(/"desc":"((?:\\.|[^"\\])*)"/);
+  if (!m) return "";
+  return unescapeJsonString(m[1]).replace(/\s+/g, " ").trim();
+}
+
+async function metaText(url) {
+  try {
+    const res = await fetch("https://api.microlink.io/?url=" + encodeURIComponent(url), {
+      headers: { Accept: "application/json", "User-Agent": UA },
+    });
+    if (!res.ok) return "";
+    const data = await res.json();
+    const d = data?.data || {};
+    return clipText(d.description || d.title || "");
+  } catch {
+    return "";
+  }
+}
+
 async function tiktokTranscript(url, lang) {
-  const res = await fetch(url, {
-    redirect: "follow",
-    headers: {
-      "User-Agent": UA,
-      Accept: "text/html,application/xhtml+xml",
-    },
-  });
-  if (!res.ok) throw Object.assign(new Error("VIDEO_FETCH"), { code: "VIDEO_FETCH" });
-  const html = await res.text();
-  const urls = [
-    ...captionUrls(extractArray(html, "subtitleInfos")),
-    ...captionUrls(extractArray(html, "captionInfos")),
-  ];
-  if (!urls.length) throw Object.assign(new Error("VIDEO_NO_CAPTIONS"), { code: "VIDEO_NO_CAPTIONS" });
-  const want = wantLang(lang);
-  urls.sort((a, b) => {
-    const al = a.lang.toLowerCase();
-    const bl = b.lang.toLowerCase();
-    const as = al.startsWith(want) || al.startsWith("en") ? 1 : 0;
-    const bs = bl.startsWith(want) || bl.startsWith("en") ? 1 : 0;
-    return bs - as;
-  });
-  const cap = await fetch(urls[0].url, { headers: { "User-Agent": UA } });
-  if (!cap.ok) throw Object.assign(new Error("VIDEO_FETCH"), { code: "VIDEO_FETCH" });
-  const body = await cap.text();
-  let text = body.trim().startsWith("WEBVTT") ? vttToText(body) : xmlCaptionsToText(body);
+  let text = "";
+  try {
+    const res = await fetch(url, {
+      redirect: "follow",
+      headers: {
+        "User-Agent": UA,
+        Accept: "text/html,application/xhtml+xml",
+      },
+    });
+    if (res.ok) {
+      const html = await res.text();
+      const urls = [
+        ...captionUrls(extractArray(html, "subtitleInfos")),
+        ...captionUrls(extractArray(html, "captionInfos")),
+      ];
+      const want = wantLang(lang);
+      urls.sort((a, b) => {
+        const al = a.lang.toLowerCase();
+        const bl = b.lang.toLowerCase();
+        const as = al.startsWith(want) || al.startsWith("en") ? 1 : 0;
+        const bs = bl.startsWith(want) || bl.startsWith("en") ? 1 : 0;
+        return bs - as;
+      });
+      if (urls[0]?.url) {
+        const cap = await fetch(urls[0].url, { headers: { "User-Agent": UA } });
+        if (cap.ok) {
+          const body = await cap.text();
+          text = body.trim().startsWith("WEBVTT") ? vttToText(body) : xmlCaptionsToText(body);
+        }
+      }
+      if (!text) text = tiktokDesc(html);
+    }
+  } catch {
+    text = "";
+  }
   text = clipText(text);
-  if (!text) throw Object.assign(new Error("VIDEO_NO_CAPTIONS"), { code: "VIDEO_NO_CAPTIONS" });
+  if (text.length < 20) text = await metaText(url);
+  if (!text || text.length < 20) {
+    throw Object.assign(new Error("VIDEO_NO_CAPTIONS"), { code: "VIDEO_NO_CAPTIONS" });
+  }
   return { text, kind: "tiktok" };
 }
 
