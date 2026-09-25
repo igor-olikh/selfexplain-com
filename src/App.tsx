@@ -985,6 +985,7 @@ export function App() {
         still_fake: data.still_fake,
         terms: picked,
         next: data.next,
+        answer_faults: data.answer_faults || [],
         starred: false,
         source,
         sourceUrl,
@@ -1038,6 +1039,7 @@ export function App() {
       verdict: page.verdict,
       owned: page.owned,
       still_fake: page.still_fake,
+      answer_faults: page.answer_faults,
       next: page.next,
       qa: page.chat || [],
       seed: page.chatSeed || extra.seed || "",
@@ -1382,6 +1384,18 @@ export function App() {
                         .filter(Boolean)
                         .join(", ")}
                     </p>
+                  )}
+                  {(reading.answer_faults || []).length > 0 && (
+                    <>
+                      <p className="warn">{t(lang, "nail.faults")}</p>
+                      <ul>
+                        {(reading.answer_faults || []).map((f) => (
+                          <li key={f.id}>
+                            <b>{quizLabel(lang, f.kind) || f.id}</b> — {f.fault}
+                          </li>
+                        ))}
+                      </ul>
+                    </>
                   )}
                   {reading.next && (
                     <p className="hint">{t(lang, "nail.next", { text: reading.next })}</p>
@@ -2080,6 +2094,18 @@ export function App() {
                               <ul>
                                 {grade.owned.map((x, i) => (
                                   <li key={i}>{x}</li>
+                                ))}
+                              </ul>
+                            </>
+                          )}
+                          {grade.answer_faults && grade.answer_faults.length > 0 && (
+                            <>
+                              <p className="warn">{t(lang, "nail.faults")}</p>
+                              <ul>
+                                {grade.answer_faults.map((f) => (
+                                  <li key={f.id}>
+                                    <b>{quizLabel(lang, f.kind) || f.id}</b> — {f.fault}
+                                  </li>
                                 ))}
                               </ul>
                             </>

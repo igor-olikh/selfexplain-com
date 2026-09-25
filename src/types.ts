@@ -37,12 +37,19 @@ export type QA = { q: string; a: string };
 
 export type Question = { id: string; kind: string; prompt: string };
 
+export type AnswerFault = {
+  id: string;
+  kind: string;
+  fault: string;
+};
+
 export type Grade = {
   score: number;
   verdict: string;
   owned: string[];
   still_fake: string[];
   next: string;
+  answer_faults?: AnswerFault[];
 };
 
 export type Page = {
@@ -62,6 +69,7 @@ export type Page = {
   starred?: boolean;
   source?: string;
   sourceUrl?: string;
+  answer_faults?: AnswerFault[];
 };
 
 export const MODELS = [

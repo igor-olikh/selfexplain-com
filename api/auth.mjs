@@ -397,6 +397,13 @@ function pageFromRow(row) {
     starred: Boolean(extra.starred),
     source: String(extra.source || "").slice(0, 100000),
     sourceUrl: String(extra.sourceUrl || "").slice(0, 500),
+    answer_faults: Array.isArray(extra.answer_faults)
+      ? extra.answer_faults.slice(0, 3).map((f) => ({
+          id: String(f?.id || "").slice(0, 40),
+          kind: String(f?.kind || "").slice(0, 40),
+          fault: String(f?.fault || "").slice(0, 400),
+        })).filter((f) => f.fault)
+      : [],
   };
 }
 
@@ -449,6 +456,13 @@ async function handleBookPost(request, env, user) {
       starred: Boolean(p.starred),
       source: clip(p.source, 100000),
       sourceUrl: clip(p.sourceUrl, 500),
+      answer_faults: Array.isArray(p.answer_faults)
+        ? p.answer_faults.slice(0, 3).map((f) => ({
+            id: clip(f?.id, 40),
+            kind: clip(f?.kind, 40),
+            fault: clip(f?.fault, 400),
+          })).filter((f) => f.fault)
+        : [],
     });
     await env.DB.prepare(
       `INSERT INTO pages (id, user_id, at, concept, final, score, grade_json)

@@ -215,12 +215,17 @@ If MARKED TERMS exist and they still use one as an unopened label, put that in s
 
 next: one specific thing to restudy so they can progress, or empty string if they can stop. Do not send them back to recopy a sentence they already understand.
 
+answer_faults: for each LEARNER ANSWER that is seriously wrong about the mechanism, one item. id must be that quiz question's id (q1, q2, or q3). kind is that question's kind. fault is ONE short sentence: what is wrong. Do not write the correct answer. Do not lecture. Empty array if none of the three answers has a serious error. Different words for the same idea are not a fault.
+
+Score cap (law): 1 fault → score at most 6. 2 or 3 faults → score at most 4. Zero faults → score 0–10 as usual. Do not hide a serious error to keep the score high.
+
 JSON:
 {
   "score": 0,
   "verdict": "one blunt paragraph",
   "owned": ["what they actually understand"],
   "still_fake": ["what they still hide behind words, or empty if none"],
+  "answer_faults": [{ "id": "q2", "kind": "contrast", "fault": "one sentence, no correct answer" }],
   "next": "one specific thing to restudy, or empty string if they can stop"
 }`,
 
@@ -229,6 +234,8 @@ JSON:
 SEED is their opening question or the hole they tapped. Keep it in mind for the whole chat.
 
 If they ask to list what they still lie to themselves about: return the STILL FAKE list, word for word. Number it. Do not invent items. Do not explain the concept. Do not add a lecture. Put that list in "question".
+
+If they ask where an answer was wrong: use ANSWER FAULTS only. Name the question kind and the fault sentence. Do not write the correct answer. If the list is empty, say there was no marked fault.
 
 Otherwise same role as Young mind: YOU ask, they answer.
 - If they just started, ask the FIRST question about the seed.
@@ -369,6 +376,35 @@ function coerceQuote(quote, source) {
     }
   }
   return bestN >= 3 ? best : "";
+}
+
+function capGrade(data, questions) {
+  const qs = Array.isArray(questions) ? questions : [];
+  const byId = new Map();
+  qs.forEach((q, i) => {
+    const id = String(q?.id || `q${i + 1}`);
+    byId.set(id, String(q?.kind || ""));
+  });
+  const seen = new Set();
+  const faults = [];
+  for (const f of Array.isArray(data.answer_faults) ? data.answer_faults : []) {
+    let id = String(f?.id || "").trim();
+    if (!byId.has(id)) {
+      const n = faults.length + 1;
+      if (byId.has(`q${n}`)) id = `q${n}`;
+    }
+    if (!id || seen.has(id)) continue;
+    const fault = String(f?.fault || f?.why || "").replace(/\s+/g, " ").trim().slice(0, 400);
+    if (!fault) continue;
+    seen.add(id);
+    faults.push({ id, kind: String(f?.kind || byId.get(id) || ""), fault });
+    if (faults.length >= 3) break;
+  }
+  let score = Math.max(0, Math.min(10, Number(data.score) || 0));
+  if (faults.length >= 2) score = Math.min(score, 4);
+  else if (faults.length === 1) score = Math.min(score, 6);
+  data.score = score;
+  data.answer_faults = faults;
 }
 
 function coercePassages(data, source) {
@@ -671,6 +707,9 @@ async function handleStep(request, env, body) {
   if (Array.isArray(p.answers) && p.answers.length) {
     userParts.push(`LEARNER ANSWERS:\n${JSON.stringify(p.answers, null, 2)}`);
   }
+  if (Array.isArray(p.answer_faults) && p.answer_faults.length) {
+    userParts.push(`ANSWER FAULTS:\n${JSON.stringify(p.answer_faults, null, 2)}`);
+  }
   userParts.push(
     `UI language: ${uiLang}. Write warning, hook, question, why, look_for, in_text, pointer, summary, verdict, quiz prompts, maps, breaks, owned, still_fake, next in this language — unless the learner is clearly writing in another language, then follow the learner. Quoted source stays verbatim.`
   );
@@ -712,6 +751,9 @@ async function handleStep(request, env, body) {
     }
     if (step === "material" && data && typeof data === "object") {
       coercePassages(data, source);
+    }
+    if (step === "grade" && data && typeof data === "object") {
+      capGrade(data, p.questions);
     }
     return json({ ok: true, model, data });
   } catch (e) {
