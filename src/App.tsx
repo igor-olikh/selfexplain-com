@@ -310,6 +310,7 @@ export function App() {
     question: string;
     usable: boolean;
   } | null>(boot?.analogyFb || null);
+  const [altAnalogy, setAltAnalogy] = useState(boot?.altAnalogy || "");
   const [finalText, setFinalText] = useState(boot?.finalText || "");
   const [questions, setQuestions] = useState<Question[]>(boot?.questions || []);
   const [answers, setAnswers] = useState<string[]>(boot?.answers || ["", "", ""]);
@@ -374,6 +375,7 @@ export function App() {
       materialNotes,
       analogy,
       analogyFb,
+      altAnalogy,
       finalText,
       questions,
       answers,
@@ -411,6 +413,7 @@ export function App() {
     materialNotes,
     analogy,
     analogyFb,
+    altAnalogy,
     finalText,
     questions,
     answers,
@@ -554,6 +557,7 @@ export function App() {
     setMaterialNotes(r.materialNotes);
     setAnalogy(r.analogy);
     setAnalogyFb(r.analogyFb);
+    setAltAnalogy(r.altAnalogy || "");
     setFinalText(r.finalText);
     setQuestions(r.questions);
     setAnswers(r.answers);
@@ -591,6 +595,7 @@ export function App() {
     setMaterialNotes("");
     setAnalogy("");
     setAnalogyFb(null);
+    setAltAnalogy("");
     setFinalText("");
     setQuestions([]);
     setAnswers(["", "", ""]);
@@ -924,6 +929,25 @@ export function App() {
         analogy,
       });
       setAnalogyFb(data);
+    } catch {
+      /* keep */
+    }
+  }
+
+  async function otherAnalogy() {
+    if (lookBack || !analogyFb) return;
+    if (countWords(analogy) < 12) return;
+    try {
+      const data = await run<{ analogy: string }>("analogy_other", {
+        source,
+        concept: concept?.name,
+        explanation,
+        materialNotes,
+        analogy,
+        analogyFb,
+      });
+      const text = String(data.analogy || "").trim();
+      if (text) setAltAnalogy(text);
     } catch {
       /* keep */
     }
@@ -1964,6 +1988,24 @@ export function App() {
                             />
                             <span>{t(lang, "analogy.q", { text: analogyFb.question })}</span>
                           </p>
+                        )}
+                        {!lookBack && (
+                          <div className="row">
+                            <button
+                              type="button"
+                              className="ghost"
+                              onClick={otherAnalogy}
+                              disabled={busy}
+                            >
+                              {t(lang, "analogy.other")}
+                            </button>
+                          </div>
+                        )}
+                        {altAnalogy && (
+                          <div className="paper fit" style={{ marginTop: 10 }}>
+                            <p className="kicker">{t(lang, "analogy.otherLabel")}</p>
+                            <p className="paper-body">{altAnalogy}</p>
+                          </div>
                         )}
                       </div>
                     )}

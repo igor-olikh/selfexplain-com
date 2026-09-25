@@ -185,6 +185,11 @@ JSON:
   "usable": boolean
 }`,
 
+  analogy_other: `Task OTHER ANALOGY. The learner already wrote their own analogy and it was tested. Write ONE different analogy for the same mechanism. Do not copy their image, their people, or their setting. Do not grade them. Do not lecture. Do not explain the idea in the abstract first. 2–5 sentences, starting from the image. The mechanism must still be true. If their analogy broke somewhere, do not repeat that lie.
+
+JSON:
+{ "analogy": "It is like…" }`,
+
   quiz: `Task NAIL IT — closed-book quiz. Write 3 questions from the SOURCE and the concept. They will answer without the source.
 
 1. why — mechanism, not a definition. Kind "why".
@@ -684,6 +689,7 @@ async function handleStep(request, env, body) {
   if (p.explanation) userParts.push(`FIRST EXPLANATION (from memory):\n${p.explanation}`);
   if (p.final) userParts.push(`FINAL EXPLANATION:\n${p.final}`);
   if (p.analogy) userParts.push(`LEARNER ANALOGY:\n${p.analogy}`);
+  if (p.analogyFb) userParts.push(`TEST OF THEIR ANALOGY:\n${JSON.stringify(p.analogyFb)}`);
   if (p.materialNotes) userParts.push(`NOTES AFTER REREADING HOLES:\n${p.materialNotes}`);
   if (Array.isArray(p.holes) && p.holes.length) {
     userParts.push(`HOLES:\n${JSON.stringify(p.holes, null, 2)}`);
@@ -721,7 +727,10 @@ async function handleStep(request, env, body) {
       model: body?.model,
       reasoning: body?.reasoning,
       env,
-      temperature: step === "young" || step === "analogy" || step === "review" ? 0.5 : 0.25,
+      temperature:
+        step === "young" || step === "analogy" || step === "analogy_other" || step === "review"
+          ? 0.5
+          : 0.25,
       messages: [
         { role: "system", content: `${SYSTEM}\n\n${inst}` },
         { role: "user", content: userParts.join("\n\n") },

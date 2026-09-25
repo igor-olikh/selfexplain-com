@@ -567,6 +567,7 @@ function sanitizeRun(raw) {
       : [],
     materialNotes: clip(raw.materialNotes, 20000),
     analogy: clip(raw.analogy, 8000),
+    altAnalogy: clip(raw.altAnalogy, 4000),
     analogyFb: raw.analogyFb
       ? {
           maps: Array.isArray(raw.analogyFb.maps)

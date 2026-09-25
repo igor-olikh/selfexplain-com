@@ -46,6 +46,7 @@ export type RunSave = {
     question: string;
     usable: boolean;
   } | null;
+  altAnalogy?: string;
   finalText: string;
   questions: Question[];
   answers: string[];
@@ -214,6 +215,7 @@ export function parseRun(raw: unknown): RunSave | null {
     materialNotes: String(o.materialNotes || ""),
     analogy: String(o.analogy || ""),
     analogyFb: (o.analogyFb as RunSave["analogyFb"]) || null,
+    altAnalogy: String(o.altAnalogy || ""),
     finalText: String(o.finalText || ""),
     questions: Array.isArray(o.questions) ? (o.questions as RunSave["questions"]) : [],
     answers: answers.slice(0, 3),
