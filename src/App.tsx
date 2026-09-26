@@ -1952,7 +1952,9 @@ export function App() {
 
                 {current.key === "analogy" && (
                   <>
-                    <p className="hint">{t(lang, "analogy.hint")}</p>
+                    <p className="hint">
+                      {t(lang, "analogy.hint", { name: concept?.name || "…" })}
+                    </p>
                     <div className="paper" style={{ minHeight: 140 }}>
                       <textarea
                         value={analogy}

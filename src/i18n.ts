@@ -140,7 +140,7 @@ const en: Record<string, string> = {
   "material.ph": "Now I see that…",
   "material.next": "To the analogy",
   "analogy.hint":
-    "Compare the idea to something from life. Not pretty — exact. The AI will not invent it for you. It will say where the comparison lies.",
+    "Compare the idea “{name}” to something from life. Not pretty — exact. The AI will not invent it for you. It will say where the comparison lies.",
   "analogy.ph": "It is like…",
   "analogy.test": "Test the image",
   "analogy.next": "Final explanation",
@@ -382,7 +382,7 @@ const uk: Record<string, string> = {
   "material.ph": "Тепер я бачу, що…",
   "material.next": "До аналогії",
   "analogy.hint":
-    "Порівняй ідею з чимось із життя. Не гарно — точно. ШІ не вигадає за тебе. Він скаже, де порівняння бреше.",
+    "Порівняй ідею «{name}» з чимось із життя. Не гарно — точно. ШІ не вигадає за тебе. Він скаже, де порівняння бреше.",
   "analogy.ph": "Це як…",
   "analogy.test": "Перевірити образ",
   "analogy.next": "Фінальне пояснення",
@@ -624,7 +624,7 @@ const ru: Record<string, string> = {
   "material.ph": "Теперь я вижу, что…",
   "material.next": "К аналогии",
   "analogy.hint":
-    "Сравни идею с чем-то из жизни. Не красиво — точно. ИИ не придумает за тебя. Он скажет, где сравнение врёт.",
+    "Сравни идею «{name}» с чем-то из жизни. Не красиво — точно. ИИ не придумает за тебя. Он скажет, где сравнение врёт.",
   "analogy.ph": "Это как…",
   "analogy.test": "Проверить образ",
   "analogy.next": "Финальное объяснение",
