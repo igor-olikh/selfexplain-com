@@ -861,6 +861,20 @@ span.term.miss {
 .modal ol { padding-left: 18px; color: var(--ink); }
 .modal ol li { margin: 8px 0; }
 
+.book-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.book-head h1 { flex: 1; min-width: 0; }
+.book-find {
+  flex-shrink: 0;
+  margin-top: 6px;
+  padding: 6px 12px;
+  min-height: 0;
+  font-size: 13px;
+}
 .book { display: flex; flex-direction: column; gap: 10px; }
 .page {
   text-align: left;

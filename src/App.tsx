@@ -44,6 +44,7 @@ import {
   setVideoLinks as saveVideoLinks,
 } from "./storage";
 import { isVideoUrl } from "./media";
+import { downloadNotebook } from "./exportBook";
 import {
   COMPASS_CAP,
   allCompassAnswered,
@@ -1312,7 +1313,19 @@ export function App() {
           {screen === "book" && (
             <div>
               <p className="kicker">{t(lang, "book.kicker")}</p>
-              <h1 className="station">{t(lang, "book.title")}</h1>
+              <div className="book-head">
+                <h1 className="station">{t(lang, "book.title")}</h1>
+                {book.length > 0 && (
+                  <button
+                    type="button"
+                    className="ghost book-find"
+                    onClick={() => downloadNotebook(book)}
+                    title={t(lang, "book.findTip")}
+                  >
+                    {t(lang, "book.find")}
+                  </button>
+                )}
+              </div>
               <p className="hint">{t(lang, "book.hint")}</p>
               <p className="hint">{t(lang, user ? "book.cloud" : "book.local")}</p>
               {!user && providers.google && (
