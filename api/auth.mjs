@@ -404,6 +404,27 @@ function pageFromRow(row) {
           fault: String(f?.fault || "").slice(0, 400),
         })).filter((f) => f.fault)
       : [],
+    quiz: Array.isArray(extra.quiz)
+      ? extra.quiz.slice(0, 3).map((q) => ({
+          id: String(q?.id || "").slice(0, 40),
+          kind: String(q?.kind || "").slice(0, 40),
+          prompt: String(q?.prompt || "").slice(0, 800),
+          answer: String(q?.answer || "").slice(0, 8000),
+        }))
+      : [],
+    analogy: String(extra.analogy || "").slice(0, 8000),
+    altAnalogy: String(extra.altAnalogy || "").slice(0, 4000),
+    analogyFb: extra.analogyFb
+      ? {
+          maps: Array.isArray(extra.analogyFb.maps) ? extra.analogyFb.maps.slice(0, 8).map((x) => String(x).slice(0, 800)) : [],
+          breaks: Array.isArray(extra.analogyFb.breaks) ? extra.analogyFb.breaks.slice(0, 8).map((x) => String(x).slice(0, 800)) : [],
+          question: String(extra.analogyFb.question || "").slice(0, 800),
+          usable: Boolean(extra.analogyFb.usable),
+        }
+      : null,
+    young: Array.isArray(extra.young)
+      ? extra.young.slice(0, 6).map(asQa).filter((t) => t.q || t.a)
+      : [],
   };
 }
 
@@ -462,6 +483,27 @@ async function handleBookPost(request, env, user) {
             kind: clip(f?.kind, 40),
             fault: clip(f?.fault, 400),
           })).filter((f) => f.fault)
+        : [],
+      quiz: Array.isArray(p.quiz)
+        ? p.quiz.slice(0, 3).map((q) => ({
+            id: clip(q?.id, 40),
+            kind: clip(q?.kind, 40),
+            prompt: clip(q?.prompt, 800),
+            answer: clip(q?.answer, 8000),
+          }))
+        : [],
+      analogy: clip(p.analogy, 8000),
+      altAnalogy: clip(p.altAnalogy, 4000),
+      analogyFb: p.analogyFb
+        ? {
+            maps: Array.isArray(p.analogyFb.maps) ? p.analogyFb.maps.slice(0, 8).map((x) => clip(x, 800)) : [],
+            breaks: Array.isArray(p.analogyFb.breaks) ? p.analogyFb.breaks.slice(0, 8).map((x) => clip(x, 800)) : [],
+            question: clip(p.analogyFb.question, 800),
+            usable: Boolean(p.analogyFb.usable),
+          }
+        : null,
+      young: Array.isArray(p.young)
+        ? p.young.slice(0, 6).map((t) => ({ q: clip(t?.q, 2000), a: clip(t?.a, 8000) })).filter((t) => t.q || t.a)
         : [],
     });
     await env.DB.prepare(

@@ -29,6 +29,11 @@ Each \`##\` section is one notebook page. Read the field names below before the 
 - **You own this** — what the examiner thinks the learner actually understands.
 - **Still lying to yourself** — what the examiner thinks the learner still fakes.
 - **Wrong in an answer** — a serious mistake in one Nail quiz answer. The label is the question kind: why, contrast (not the neighbor), whatif, or teach. The sentence says what was wrong. It is not the correct answer.
+- **Nail quiz** — the three closed-book questions and the learner's answers. This is what the score was based on, together with the final explanation.
+- **Learner analogy** — the image the learner wrote.
+- **Analogy test** — where that image fits, where it breaks, and the follow-up question. Not a new analogy.
+- **Another image** — a different analogy written by the model after the test. Not the learner's words.
+- **Young mind** — the child's questions during the round and the learner's answers.
 - **Marked words** — words the learner chose on Focus and had to use.
 - **Restudy** — one thing to study next, if any.
 - **Source URL** — link, if the round started from YouTube, TikTok, or Instagram.
@@ -37,7 +42,7 @@ Each \`##\` section is one notebook page. Read the field names below before the 
 - **Opening question** — the question that started the notebook chat, if any.
 - **Notebook chat** — questions asked later on this page, and the learner's replies. "Question" is not the learner. "Learner answer" is the learner.
 
-The three Nail quiz answers themselves are not stored. Only a marked fault, if there was one.
+Old pages finished before this export may lack the quiz, the analogy, and the child chat. Those were not kept.
 
 Pages: ${ordered.length}
 Exported: ${when}
@@ -65,6 +70,38 @@ Exported: ${when}
     out += block("Source URL", p.sourceUrl);
     out += block("Source text", p.source);
     out += block("Final explanation", p.final);
+    const quiz = p.quiz || [];
+    if (quiz.length) {
+      out += `### Nail quiz\n\n`;
+      quiz.forEach((q, n) => {
+        const kind = String(q.kind || q.id || `q${n + 1}`).trim();
+        out += `#### ${n + 1}. ${kind}\n\n`;
+        out += `**Question:** ${String(q.prompt || "").trim()}\n\n`;
+        out += `**Learner answer:** ${String(q.answer || "").trim()}\n\n`;
+      });
+    }
+    out += block("Learner analogy", p.analogy);
+    if (p.analogyFb) {
+      out += `### Analogy test\n\n`;
+      (p.analogyFb.maps || []).forEach((m) => {
+        if (String(m).trim()) out += `- Fits: ${String(m).trim()}\n`;
+      });
+      (p.analogyFb.breaks || []).forEach((m) => {
+        if (String(m).trim()) out += `- Breaks: ${String(m).trim()}\n`;
+      });
+      if (p.analogyFb.question) out += `\n**Question:** ${p.analogyFb.question}\n`;
+      out += "\n";
+    }
+    out += block("Another image", p.altAnalogy);
+    const young = p.young || [];
+    if (young.length) {
+      out += `### Young mind\n\n`;
+      young.forEach((t, n) => {
+        out += `#### Turn ${n + 1}\n\n`;
+        out += `**Child question:** ${String(t.q || "").trim()}\n\n`;
+        out += `**Learner answer:** ${String(t.a || "").trim()}\n\n`;
+      });
+    }
     out += block("Opening question", p.chatSeed || p.pendingQ);
     const chat = p.chat || [];
     if (chat.length) {

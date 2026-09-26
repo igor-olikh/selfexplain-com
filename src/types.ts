@@ -70,6 +70,11 @@ export type Page = {
   source?: string;
   sourceUrl?: string;
   answer_faults?: AnswerFault[];
+  quiz?: { id: string; kind: string; prompt: string; answer: string }[];
+  analogy?: string;
+  analogyFb?: { maps: string[]; breaks: string[]; question: string; usable: boolean } | null;
+  altAnalogy?: string;
+  young?: QA[];
 };
 
 export const MODELS = [
