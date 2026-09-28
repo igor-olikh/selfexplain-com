@@ -45,6 +45,7 @@ import {
 } from "./storage";
 import { isVideoUrl } from "./media";
 import { downloadNotebook } from "./exportBook";
+import { pptxToText } from "./pptx";
 import {
   COMPASS_CAP,
   allCompassAnswered,
@@ -1300,6 +1301,34 @@ export function App() {
                   >
                     {t(lang, "home.demo")}
                   </button>
+                  <label className="pptx-add" title={t(lang, "home.pptx")}>
+                    +
+                    <input
+                      type="file"
+                      accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        if (!file) return;
+                        if (!file.name.toLowerCase().endsWith(".pptx")) {
+                          setErr(t(lang, "err.PPTX_ONLY"));
+                          return;
+                        }
+                        try {
+                          const text = await pptxToText(await file.arrayBuffer());
+                          if (!text.trim()) {
+                            setErr(t(lang, "err.PPTX_EMPTY"));
+                            return;
+                          }
+                          setSource(text);
+                          setSourceUrl("");
+                          setErr("");
+                        } catch {
+                          setErr(t(lang, "err.PPTX_BAD"));
+                        }
+                      }}
+                    />
+                  </label>
                   <WaitNote
                     text={
                       busy && videoLinks && isVideoUrl(source)
