@@ -298,6 +298,7 @@ export function App() {
   const [explanation, setExplanation] = useState(boot?.explanation || "");
   const [qa, setQa] = useState<QA[]>(boot?.qa || []);
   const [pendingQ, setPendingQ] = useState(boot?.pendingQ || "");
+  const [youngWait, setYoungWait] = useState(false);
   const [answer, setAnswer] = useState(boot?.answer || "");
   const [holes, setHoles] = useState<Hole[]>(boot?.holes || []);
   const [compassQs, setCompassQs] = useState<CompassQ[]>(boot?.compassQs || []);
@@ -588,6 +589,7 @@ export function App() {
     setExplanation("");
     setQa([]);
     setPendingQ("");
+    setYoungWait(false);
     setAnswer("");
     setHoles([]);
     setCompassQs([]);
@@ -738,6 +740,7 @@ export function App() {
   async function askYoungNext(turns: QA[]) {
     if (lookBack) return;
     if (turns.length >= 3) return;
+    setYoungWait(true);
     try {
       const data = await run<{ question: string; ready_for_gaps?: boolean }>("young", {
         source,
@@ -752,6 +755,8 @@ export function App() {
       setPendingQ(q);
     } catch {
       setPendingQ("");
+    } finally {
+      setYoungWait(false);
     }
   }
 
@@ -1753,6 +1758,9 @@ export function App() {
                       <div ref={youngLastRef} />
                     </div>
                     {!lookBack && qa.length < 3 && !youngHasNewQ && (
+                      youngWait ? (
+                        <p className="hint">{t(lang, "wait.young")}</p>
+                      ) : (
                       <>
                         <p className="hint">{t(lang, "young.continueHint")}</p>
                         <div className="row">
@@ -1765,6 +1773,7 @@ export function App() {
                           </button>
                         </div>
                       </>
+                      )
                     )}
                     {!lookBack && (qa.length < 3 && youngHasNewQ ? (
                       <>
