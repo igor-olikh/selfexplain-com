@@ -122,6 +122,10 @@ const en: Record<string, string> = {
   "explain.ph": "It is when… Because…",
   "explain.dontPeek": "don't peek",
   "explain.next": "Teach the student",
+  "explain.aloudTitle": "Say it out loud",
+  "explain.aloud":
+    "Speaking the explanation to a made-up student raised conceptual knowledge (g = 0.336). Writing it did not (g = −0.070, no clear effect).",
+  "explain.aloudCite": "Lachner, Jacob & Hoogerheide, 2021",
   "young.hint":
     "They do not know the topic. Three questions, then stop: a word you left shut, a what-if from the text, and how this is not the neighbor. Not a trap.",
   "young.ph": "Answer the student…",
@@ -369,6 +373,10 @@ const uk: Record<string, string> = {
   "explain.ph": "Це коли… Тому що…",
   "explain.dontPeek": "не підглядай",
   "explain.next": "Учити учня",
+  "explain.aloudTitle": "Скажи вголос",
+  "explain.aloud":
+    "Пояснення вголос вигаданому учню підняло розуміння (g = 0.336). Запис майже нічого не дав (g = −0.070, ясної різниці немає).",
+  "explain.aloudCite": "Lachner, Jacob & Hoogerheide, 2021",
   "young.hint":
     "Він не знає тему. Три питання і стоп: слово, яке ти не відкрив, «а якщо» з тексту, і чим це не сусідня ідея. Не пастка.",
   "young.ph": "Відповісти учню…",
@@ -616,6 +624,10 @@ const ru: Record<string, string> = {
   "explain.ph": "Это когда… Потому что…",
   "explain.dontPeek": "не подглядывай",
   "explain.next": "Учить ученика",
+  "explain.aloudTitle": "Скажи вслух",
+  "explain.aloud":
+    "Объяснение вслух выдуманному ученику подняло понимание (g = 0.336). Запись почти ничего не дала (g = −0.070, ясной разницы нет).",
+  "explain.aloudCite": "Lachner, Jacob & Hoogerheide, 2021",
   "young.hint":
     "Он не знает тему. Три вопроса и стоп: слово, которое ты не открыл, «а если» из текста, и чем это не соседняя идея. Не ловушка.",
   "young.ph": "Ответь ученику…",

@@ -1673,6 +1673,34 @@ export function App() {
                 {current.key === "explain" && (
                   <>
                     <p className="hint">{t(lang, "explain.hint", { name: concept?.name || "" })}</p>
+                    <div className="aloud" role="note">
+                      <span className="aloud-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                          <path
+                            fill="currentColor"
+                            d="M4 9.2v5.6h3.2L13 20.2V3.8L7.2 9.2H4z"
+                          />
+                          <path
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.7"
+                            strokeLinecap="round"
+                            d="M16 8.2a5.2 5.2 0 0 1 0 7.6M18.4 5.6a8.4 8.4 0 0 1 0 12.8"
+                          />
+                        </svg>
+                      </span>
+                      <p>
+                        <b>{t(lang, "explain.aloudTitle")}</b>
+                        {t(lang, "explain.aloud")}{" "}
+                        <a
+                          href="https://doi.org/10.1016/j.learninstruc.2020.101438"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {t(lang, "explain.aloudCite")}
+                        </a>
+                      </p>
+                    </div>
                     <TermStrip
                       terms={picked}
                       text={explanation}
