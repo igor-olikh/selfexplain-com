@@ -40,7 +40,7 @@
   margin: 0;
 }
 .menu-row > .menu { display: contents; }
-.menu a {
+nav.menu a {
   display: inline-flex;
   align-items: center;
   color: var(--chalk, #f2ead8);
@@ -50,12 +50,12 @@
   padding: 8px 12px;
   font-size: 13px;
 }
-.menu a.on {
+nav.menu a.on {
   color: var(--ink, #1b1713);
   background: var(--chalk, #f2ead8);
   border-color: var(--chalk, #f2ead8);
 }
-.menu a:hover { border-color: var(--chalk-dim, #b9ae96); }
+nav.menu a:hover { border-color: var(--chalk-dim, #b9ae96); }
 .foot-menu { margin-top: 28px; }
 .langs {
   display: flex;
