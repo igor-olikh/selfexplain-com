@@ -278,7 +278,6 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [settings, setSettings] = useState(false);
-  const [about, setAbout] = useState(false);
   const [envKey, setEnvKey] = useState(false);
   const [keyDraft, setKeyDraft] = useState(getKey());
   const [modelDraft, setModelDraft] = useState(getModel);
@@ -1242,9 +1241,9 @@ export function App() {
             <button className="ghost" onClick={() => setScreen("book")}>
               {t(lang, "nav.book")}
             </button>
-            <button className="ghost" onClick={() => setAbout(true)}>
+            <a className="ghost" href={`/why?lang=${lang}`}>
               {t(lang, "nav.why")}
-            </button>
+            </a>
             <button className="ghost" onClick={() => setSettings(true)}>
               {t(lang, "nav.key")}
             </button>
@@ -2318,9 +2317,7 @@ export function App() {
           ))}
         </nav>
         <p className="foot">
-          <button type="button" onClick={() => setAbout(true)}>
-            {t(lang, "foot.name")}
-          </button>
+          <a href={`/why?lang=${lang}`}>{t(lang, "foot.name")}</a>
           {" · "}
           <a href="/worth">{t(lang, "foot.worth")}</a>
         </p>
@@ -2407,37 +2404,6 @@ export function App() {
         </div>
       )}
 
-      {about && (
-        <div className="modal-back" onClick={() => setAbout(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h2>{t(lang, "about.title")}</h2>
-            <div className="name-block">
-              <h3>{t(lang, "about.nameTitle")}</h3>
-              {t(lang, "about.name")
-                .split("\n\n")
-                .map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-            </div>
-            <p>{t(lang, "about.p1")}</p>
-            <ol>
-              <li>{t(lang, "about.f")}</li>
-              <li>{t(lang, "about.e")}</li>
-              <li>{t(lang, "about.y")}</li>
-              <li>{t(lang, "about.n1")}</li>
-              <li>{t(lang, "about.m")}</li>
-              <li>{t(lang, "about.a")}</li>
-              <li>{t(lang, "about.n2")}</li>
-            </ol>
-            <p>{t(lang, "about.p2")}</p>
-            <div className="row">
-              <button className="primary" onClick={() => setAbout(false)}>
-                {t(lang, "about.ok")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

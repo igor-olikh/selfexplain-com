@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Why — how this works — selfexplain.com</title>
+    <meta
+      name="description"
+      content="How selfexplain.com works, and the studies named in the video on learning that feels slow and sticks."
+    />
+    <link rel="canonical" href="https://www.selfexplain.com/why" />
+    <link rel="alternate" hreflang="en" href="https://www.selfexplain.com/why?lang=en" />
+    <link rel="alternate" hreflang="uk" href="https://www.selfexplain.com/why?lang=uk" />
+    <link rel="alternate" hreflang="ru" href="https://www.selfexplain.com/why?lang=ru" />
+    <link rel="alternate" hreflang="x-default" href="https://www.selfexplain.com/why" />
+    <link rel="describedby" href="/llms.txt" type="text/plain" />
+    <meta property="og:title" content="Why — selfexplain.com" />
+    <meta
+      property="og:description"
+      content="How the method works, plus the studies the video actually names."
+    />
+    <meta property="og:url" content="https://www.selfexplain.com/why" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/fonts.css" />
+    <style>
+      :root {
+        --wood: #5a3b24;
+        --board: #1c271f;
+        --chalk: #f2ead8;
+        --chalk-dim: #b9ae96;
+        --amber: #e0ae52;
+        --paper: #f3ead5;
+        --ink: #1b1713;
+        --ink-soft: #5e564c;
+        --rule: rgba(242, 234, 216, 0.28);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        font-family: var(--font);
+        background: #0b0d0c;
+        color: var(--chalk);
+      }
+      .room { padding: 18px; }
+      .frame {
+        min-height: calc(100svh - 36px);
+        border: 12px solid var(--wood);
+        border-bottom-width: 18px;
+        border-radius: 10px;
+        background:
+          linear-gradient(180deg, rgba(255,255,255,0.035), transparent 28%),
+          radial-gradient(ellipse at 30% 20%, #2c3a31 0%, var(--board) 58%);
+        padding: 28px 32px 40px;
+        max-width: 820px;
+        margin: 0 auto;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .brand {
+        letter-spacing: 0.38em;
+        font-size: 13px;
+        color: var(--chalk);
+        text-decoration: none;
+      }
+      .brand span { display: block; letter-spacing: 0.04em; color: var(--chalk-dim); margin-top: 4px; }
+      .langs { display: flex; gap: 6px; }
+      .langs button {
+        background: transparent;
+        color: var(--chalk-dim);
+        border: 1px solid var(--rule);
+        border-radius: 999px;
+        padding: 6px 10px;
+        font: inherit;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        cursor: pointer;
+      }
+      .langs button.on {
+        color: var(--ink);
+        background: var(--chalk);
+        border-color: var(--chalk);
+      }
+      h1 {
+        font-size: clamp(32px, 5vw, 48px);
+        font-weight: 600;
+        margin: 28px 0 12px;
+      }
+      h2 {
+        font-size: 22px;
+        margin: 28px 0 10px;
+        color: var(--amber);
+      }
+      p, li { line-height: 1.55; color: var(--chalk-dim); }
+      p.lede { color: var(--chalk); font-size: 20px; max-width: 40ch; }
+      ol { padding-left: 1.2em; }
+      li { margin: 8px 0; }
+      strong { color: var(--chalk); }
+      .paper {
+        background: var(--paper);
+        color: var(--ink);
+        padding: 16px 18px;
+        border-radius: 0 8px 8px 0;
+        border-left: 3px solid var(--amber);
+        margin: 18px 0;
+      }
+      .paper p { color: var(--ink-soft); }
+      .paper p:first-child { color: var(--ink); margin-top: 0; }
+      .paper .kind { color: var(--ink-soft); font-size: 13px; margin: 8px 0 0; }
+      a { color: var(--amber); }
+      .paper a { color: #8a5a12; }
+      nav { margin-top: 32px; }
+      [hidden] { display: none !important; }
+      @media (max-width: 640px) {
+        .room { padding: 8px; }
+        .frame { border-width: 8px; padding: 18px 16px 28px; }
+        .top { flex-direction: column; }
+      }
+    </style>
+    <noscript>
+      <style>[data-lang][hidden] { display: block !important; }</style>
+    </noscript>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "Why — selfexplain.com",
+        "url": "https://www.selfexplain.com/why",
+        "inLanguage": ["en", "uk", "ru"],
+        "about": ["Richard Feynman", "self-explanation", "desirable difficulties", "retrieval practice"],
+        "isPartOf": {
+          "@type": "WebApplication",
+          "name": "selfexplain",
+          "url": "https://www.selfexplain.com/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="room">
+      <article class="frame">
+        <div class="top">
+          <a class="brand" href="/">FEYNMAN<span>don't fool yourself</span></a>
+          <div class="langs" role="group" aria-label="Language">
+            <button type="button" data-set="en" aria-pressed="true">EN</button>
+            <button type="button" data-set="uk" aria-pressed="false">UA</button>
+            <button type="button" data-set="ru" aria-pressed="false">RU</button>
+          </div>
+        </div>
+
+        <div data-lang="en">
+          <h1>How this works</h1>
+          <p class="lede">If you cannot say it simply, you do not understand it yet.</p>
+
+          <h2>Why selfexplain.com</h2>
+          <div class="paper">
+            <p>The method is named after <strong>Richard Feynman</strong>. He tested whether he understood an idea by explaining it in plain words — as if to a child. Where the words broke, he did not yet know.</p>
+            <p>In the studies, that same act has a name: <strong>self-explanation</strong>. You explain it yourself. Papers measure that. They do not always say “the Feynman technique”.</p>
+            <p>This site is called selfexplain.com so the name matches the research, and still points to Feynman.</p>
+          </div>
+
+          <h2>The steps</h2>
+          <p>Feynman never published “seven letters”. He tested understanding like this: explain it simply, find the hole, go back to the source, simplify. F-E-Y-N-M-A-N is those steps, cut so you cannot skip the work.</p>
+          <ol>
+            <li><strong>F Focus.</strong> One idea. A chapter is too wide.</li>
+            <li><strong>E From memory.</strong> You write with the book closed. Recall beats rereading.</li>
+            <li><strong>Y Young mind.</strong> You teach a child. They ask from three sides, not the same hole three times.</li>
+            <li><strong>N Note the holes.</strong> Jargon and a missing “why” are not knowledge.</li>
+            <li><strong>M Material.</strong> Back to the text only for the holes. Not the whole chapter again.</li>
+            <li><strong>A Analogy.</strong> An image you invented. A borrowed image does not count.</li>
+            <li><strong>N Nail it.</strong> Again without the book, then a short test. Testing is the strongest way to make it stick.</li>
+          </ol>
+          <p>The AI is not a teacher. If it explains for you, you get the feeling of understanding without the understanding. So it only asks, points at holes, and scores you honestly.</p>
+
+          <h2>Studies named in this video</h2>
+          <p>
+            <a href="https://www.youtube.com/watch?v=f1gkkzHZxNg">Psychology of Intelligence: Learn Anything So Fast It's Almost Unfair</a>
+          </p>
+          <p>Below, only the research the video actually names, in the order it says them. A short line is what the video uses that study for.</p>
+
+          <div class="paper">
+            <p>Robert Bjork at UCLA. What slows you down while you learn often sticks longer. What feels fast often fades. He called that desirable difficulties. The open chapter is Elizabeth and Robert Bjork explaining that name.</p>
+            <p><a href="https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/04/EBjork_RBjork_2011.pdf">Bjork, E. L., &amp; Bjork, R. A. (2011). Making things hard on yourself, but in a good way.</a></p>
+            <p class="kind">PDF</p>
+          </div>
+
+          <div class="paper">
+            <p>In 1992 Robert and Elizabeth Bjork split memory in two. Storage: how deep a fact sits in what you already know. Retrieval: how easy it is to pull up right now. You can feel sure today and lose it in nine days. That is cramming. The video’s “space it out” law is this model, not a second paper: the gain is bigger when the memory has faded a little.</p>
+            <p><a href="https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/07/RBjork_EBjork_1992.pdf">Bjork, R. A., &amp; Bjork, E. L. (1992). A new theory of disuse and an old theory of stimulus fluctuation.</a></p>
+            <p class="kind">PDF</p>
+          </div>
+
+          <div class="paper">
+            <p>Just before this study the video names the fluency illusion: ease feels like knowledge. It cites no separate paper for that name. This is the evidence it gives. Students read a passage, then either reread it or took a recall test. After 5 minutes, rereading won. After 2 days and after a week, testing won. The rereaders were more sure they would remember.</p>
+            <p><a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">Roediger, H. L., &amp; Karpicke, J. D. (2006). Test-enhanced learning. Psychological Science.</a></p>
+          </div>
+
+          <div class="paper">
+            <p>Harold Pashler, Mark McDaniel, Doug Rohrer, and Robert Bjork went through the learning-styles research. Almost none of the studies were even built to test the claim. Of the ones that were, several went the other way. There is no good evidence for sorting people into visual, auditory, or hands-on learners.</p>
+            <p><a href="https://doi.org/10.1111/j.1539-6053.2009.01038.x">Pashler, H., McDaniel, M., Rohrer, D., &amp; Bjork, R. (2008). Learning styles: Concepts and evidence. Psychological Science in the Public Interest.</a></p>
+          </div>
+
+          <div class="paper">
+            <p>Jeffrey Karpicke and Henry Roediger, in Science. Students learned Swahili–English pairs. After a pair was recalled once, some kept rereading it and some kept being tested. A week later the testers remembered about 80%. The rereaders remembered about a third. Students’ guesses about which method worked did not match the results.</p>
+            <p><a href="https://doi.org/10.1126/science.1152408">Karpicke, J. D., &amp; Roediger, H. L. (2008). The critical importance of retrieval for learning. Science.</a></p>
+          </div>
+
+          <div class="paper">
+            <p>Doug Rohrer and colleagues, in real classrooms. Seventh grade, nine weeks of math, either mixed or blocked. A surprise test two weeks later: mixed practice 72%, blocked practice 38%.</p>
+            <p><a href="https://doi.org/10.3758/s13423-014-0588-3">Rohrer, D., Dedrick, R. F., &amp; Burgess, K. (2014). The benefit of interleaved mathematics practice is not limited to superficially similar kinds of problems. Psychonomic Bulletin &amp; Review.</a></p>
+          </div>
+
+          <div class="paper">
+            <p>The video then describes an earlier experiment and does not say the names. The numbers it gives are this one. During practice, mixed work looked worse: about 60% correct, blocked about 90%. A week later the mixed group scored about three times higher: 63% versus 20%.</p>
+            <p><a href="https://doi.org/10.1007/s11251-007-9015-8">Rohrer, D., &amp; Taylor, K. (2007). The shuffling of mathematics problems improves learning. Instructional Science.</a></p>
+          </div>
+
+          <p>The video’s fourth law — explain it with the source closed — is the method at the top of this page. It does not name a separate study for that law.</p>
+
+          <div class="paper">
+            <p>In 1973 William Chase and Herbert Simon showed chess masters and beginners a real position for a few seconds, then asked them to rebuild it. Masters were far better. With the pieces placed at random, that advantage almost disappeared. Their memory was not bigger. They saw familiar chunks.</p>
+            <p><a href="https://doi.org/10.1016/0010-0285(73)90004-2">Chase, W. G., &amp; Simon, H. A. (1973). Perception in chess. Cognitive Psychology.</a></p>
+          </div>
+
+          <div class="paper">
+            <p>The video ends on Herbert Simon’s line: learning results from what the student does and thinks, and only from that. In the paper below he puts the same point this way: learning takes place in the minds of students and nowhere else. A teacher helps only by getting the student to do the work.</p>
+            <p><a href="https://doi.org/10.1002/j.2168-9830.1998.tb00363.x">Simon, H. A. (1998). What we know about learning. Journal of Engineering Education.</a></p>
+          </div>
+        </div>
+
+        <div data-lang="uk" hidden>
+          <h1>Як це влаштовано</h1>
+          <p class="lede">Якщо не можеш сказати просто, ти ще не зрозумів.</p>
+
+          <h2>Чому selfexplain.com</h2>
+          <div class="paper">
+            <p>Метод названо на честь <strong>Річарда Фейнмана</strong>. Він перевіряв, чи зрозумів ідею, пояснюючи її простими словами — ніби дитині. Де слова ламались, він ще не знав.</p>
+            <p>У дослідженнях цей самий вчинок має назву: <strong>self-explanation</strong>. Поясни сам. Статті вимірюють саме це. Вони не завжди кажуть «техніка Фейнмана».</p>
+            <p>Сайт називається selfexplain.com, щоб ім'я збігалося з науковим і все одно вело до Фейнмана.</p>
+          </div>
+
+          <h2>Кроки</h2>
+          <p>Фейнман не публікував «сім літер». Він перевіряв розуміння так: поясни просто, знайди діру, повернись до джерела, спрості. Літери F-E-Y-N-M-A-N — це ці кроки, розкладені так, щоб їх не можна було проскочити.</p>
+          <ol>
+            <li><strong>F фокус.</strong> Одна ідея. Розділ — занадто широко.</li>
+            <li><strong>E з пам'яті.</strong> Пишеш без тексту. Пригадування вчить краще за перечитування.</li>
+            <li><strong>Y юний розум.</strong> Учиш дитину. Питає з трьох боків, не одну діру тричі.</li>
+            <li><strong>N знайти діри.</strong> Жаргон і пропущене «чому» — не знання.</li>
+            <li><strong>M матеріал.</strong> Назад до тексту лише за дірами. Не все спочатку.</li>
+            <li><strong>A аналогія.</strong> Образ, який ти сам вигадав. Чужий образ не рахується.</li>
+            <li><strong>N намертво.</strong> Знову без книжки і коротка перевірка. Тест — найкращий спосіб закріпити.</li>
+          </ol>
+          <p>ШІ тут не вчитель. Якщо він пояснить за тебе, ти отримаєш відчуття розуміння без розуміння. Тому він лише питає, вказує діри й оцінює чесно.</p>
+
+          <h2>Дослідження з цього відео</h2>
+          <p>
+            <a href="https://www.youtube.com/watch?v=f1gkkzHZxNg">Psychology of Intelligence: Learn Anything So Fast It's Almost Unfair</a>
+          </p>
+          <p>Нижче лише ті дослідження, які відео справді називає, у тому ж порядку. Короткий рядок — навіщо відео їх згадує.</p>
+
+          <div class="paper">
+            <p>Роберт Бйорк з UCLA. Те, що сповільнює тебе під час навчання, часто лишається надовго. Те, що дається легко, часто зникає. Він назвав це бажаними труднощами. Відкритий розділ — Елізабет і Роберт Бйорк пояснюють цю назву.</p>
+            <p><a href="https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/04/EBjork_RBjork_2011.pdf">Bjork, E. L., &amp; Bjork, R. A. (2011). Making things hard on yourself, but in a good way.</a></p>
+            <p class="kind">PDF</p>
+          </div>
+
+          <div class="paper">
+            <p>У 1992 році Роберт і Елізабет Бйорк розділили пам'ять надвоє. Зберігання: як глибоко факт сидить у тому, що ти вже знаєш. Витяг: як легко дістати його просто зараз. Можна бути впевненим сьогодні і втратити це за дев'ять днів. Це зубріння. Закон відео «роби паузу» — це ця модель, не друга стаття: виграш більший, коли пам'ять трохи згасла.</p>
+            <p><a href="https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/07/RBjork_EBjork_1992.pdf">Bjork, R. A., &amp; Bjork, E. L. (1992). A new theory of disuse and an old theory of stimulus fluctuation.</a></p>
+            <p class="kind">PDF</p>
+          </div>
+
+          <div class="paper">
+            <p>Просто перед цим дослідженням відео називає ілюзію легкості: легкість здається знанням. Окремої статті на цю назву воно не дає. Ось доказ, який воно наводить. Студенти читали уривок, потім або перечитували його, або писали з пам'яті. Через 5 хвилин перечитування виграло. Через 2 дні і через тиждень виграв тест. Ті, хто перечитував, були впевненіші, що запам'ятають.</p>
+            <p><a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">Roediger, H. L., &amp; Karpicke, J. D. (2006). Test-enhanced learning. Psychological Science.</a></p>
+          </div>
+
+          <div class="paper">
+            <p>Гарольд Пашлер, Марк Макденіел, Даг Рорер і Роберт Бйорк пройшли дослідження про стилі навчання. Майже жодне з них навіть не було побудоване так, щоб перевірити твердження. З тих, що були, кілька пішли навпаки. Немає доброго доказу ділити людей на візуальних, слухових чи тих, хто вчиться руками.</p>
+            <p><a href="https://doi.org/10.1111/j.1539-6053.2009.01038.x">Pashler, H., McDaniel, M., Rohrer, D., &amp; Bjork, R. (2008). Learning styles: Concepts and evidence. Psychological Science in the Public Interest.</a></p>
+          </div>
+
+          <div class="paper">
+            <p>Джеффрі Карпіке і Генрі Редігер, у Science. Студенти вчили пари суахілі–англійська. Після одного правильного пригадування одні далі перечитували пару, інші далі проходили тест. За тиждень ті, кого тестували, пам'ятали близько 80%. Ті, хто перечитував, — близько третини. Здогади студентів, який спосіб працює, не збіглися з результатом.</p>
+            <p><a href="https://doi.org/10.1126/science.1152408">Karpicke, J. D., &amp; Roediger, H. L. (2008). The critical importance of retrieval for learning. Science.</a></p>
+          </div>
+
+          <div class="paper">
+            <p>Даг Рорер і колеги, у справжніх класах. Сьомий клас, дев'ять тижнів математики, або впереміш, або блоками. Несподіваний тест через два тижні: впереміш 72%, блоками 38%.</p>
+            <p><a href="https://doi.org/10.3758/s13423-014-0588-3">Rohrer, D., Dedrick, R. F., &amp; Burgess, K. (2014). The benefit of interleaved mathematics practice is not limited to superficially similar kinds of problems. Psychonomic Bulletin &amp; Review.</a></p>
+          </div>
+
+          <div class="paper">
+            <p>Далі відео описує раніший дослід і не називає авторів. Цифри, які воно дає, — це ця робота. Під час практики мішані задачі виглядали гірше: близько 60% правильних, блоками близько 90%. За тиждень мішана група набрала приблизно втричі більше: 63% проти 20%.</p>
+            <p><a href="https://doi.org/10.1007/s11251-007-9015-8">Rohrer, D., &amp; Taylor, K. (2007). The shuffling of mathematics problems improves learning. Instructional Science.</a></p>
+          </div>
+
+          <p>Четвертий закон відео — поясни із закритим джерелом — це метод на початку цієї сторінки. Окремого дослідження для цього закону відео не називає.</p>
+
+          <div class="paper">
+            <p>У 1973 році Вільям Чейз і Герберт Саймон показували майстрам і новачкам у шахах справжню позицію кілька секунд, потім просили зібрати її знову. Майстри були набагато кращі. Коли фігури стояли випадково, ця перевага майже зникла. Пам'ять у них не більша. Вони бачили знайомі шматки.</p>
+            <p><a href="https://doi.org/10.1016/0010-0285(73)90004-2">Chase, W. G., &amp; Simon, H. A. (1973). Perception in chess. Cognitive Psychology.</a></p>
+          </div>
+
+          <div class="paper">
+            <p>Відео закінчує рядком Герберта Саймона: навчання йде від того, що робить і думає учень, і тільки від цього. У статті нижче він каже те саме так: навчання відбувається в головах учнів і більше ніде. Учитель допомагає лише тим, що змушує учня робити роботу.</p>
+            <p><a href="https://doi.org/10.1002/j.2168-9830.1998.tb00363.x">Simon, H. A. (1998). What we know about learning. Journal of Engineering Education.</a></p>
+          </div>
+        </div>
+
+        <div data-lang="ru" hidden>
+          <h1>Как это устроено</h1>
+          <p class="lede">Если не можешь сказать просто, ты ещё не понял.</p>
+
+          <h2>Почему selfexplain.com</h2>
+          <div class="paper">
+            <p>Метод назван в честь <strong>Ричарда Фейнмана</strong>. Он проверял, понял ли идею, объясняя её простыми словами — будто ребёнку. Где слова ломались, он ещё не знал.</p>
+            <p>В исследованиях этот же поступок называется <strong>self-explanation</strong>. Объясни сам. Статьи измеряют именно это. Они не всегда говорят «техника Фейнмана».</p>
+            <p>Сайт называется selfexplain.com, чтобы имя совпадало с научным и всё равно вело к Фейнману.</p>
+          </div>
+
+          <h2>Шаги</h2>
+          <p>Фейнман не публиковал «семь букв». Он проверял понимание так: объясни просто, найди дыру, вернись к источнику, упрости. Буквы F-E-Y-N-M-A-N — это эти шаги, разложенные так, чтобы их нельзя было проскочить.</p>
+          <ol>
+            <li><strong>F фокус.</strong> Одна идея. Глава — слишком широко.</li>
+            <li><strong>E из памяти.</strong> Пишешь без текста. Вспоминание учит лучше перечитывания.</li>
+            <li><strong>Y юный ум.</strong> Учишь ребёнка. Спрашивает с трёх сторон, не одну дыру трижды.</li>
+            <li><strong>N найти дыры.</strong> Жаргон и пропущенное «почему» — не знание.</li>
+            <li><strong>M материал.</strong> Назад к тексту только за дырами. Не всё сначала.</li>
+            <li><strong>A аналогия.</strong> Образ, который ты сам придумал. Чужой образ не считается.</li>
+            <li><strong>N намертво.</strong> Снова без книги и короткая проверка. Тест — лучший способ закрепить.</li>
+          </ol>
+          <p>ИИ здесь не учитель. Если он объяснит за тебя, ты получишь ощущение понимания без понимания. Поэтому он только спрашивает, указывает дыры и оценивает честно.</p>
+
+          <h2>Исследования из этого видео</h2>
+          <p>
+            <a href="https://www.youtube.com/watch?v=f1gkkzHZxNg">Psychology of Intelligence: Learn Anything So Fast It's Almost Unfair</a>
+          </p>
+          <p>Ниже только те исследования, которые видео правда называет, в том же порядке. Короткая строка — зачем видео их упоминает.</p>
+
+          <div class="paper">
+            <p>Роберт Бьорк из UCLA. То, что замедляет тебя во время учёбы, часто остаётся надолго. То, что даётся легко, часто пропадает. Он назвал это желательными трудностями. Открытая глава — Элизабет и Роберт Бьорк объясняют это имя.</p>
+            <p><a href="https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/04/EBjork_RBjork_2011.pdf">Bjork, E. L., &amp; Bjork, R. A. (2011). Making things hard on yourself, but in a good way.</a></p>
+            <p class="kind">PDF</p>
+          </div>
+
+          <div class="paper">
+            <p>В 1992 году Роберт и Элизабет Бьорк разделили память надвое. Хранение: как глубоко факт сидит в том, что ты уже знаешь. Извлечение: как легко достать его прямо сейчас. Можно быть уверенным сегодня и потерять это через девять дней. Это зубрёжка. Закон видео «сделай паузу» — это эта модель, не вторая статья: выигрыш больше, когда память чуть потускнела.</p>
+            <p><a href="https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/07/RBjork_EBjork_1992.pdf">Bjork, R. A., &amp; Bjork, E. L. (1992). A new theory of disuse and an old theory of stimulus fluctuation.</a></p>
+            <p class="kind">PDF</p>
+          </div>
+
+          <div class="paper">
+            <p>Прямо перед этим исследованием видео называет иллюзию лёгкости: лёгкость кажется знанием. Отдельной статьи на это имя оно не даёт. Вот доказательство, которое оно приводит. Студенты читали отрывок, потом либо перечитывали его, либо писали по памяти. Через 5 минут перечитывание выиграло. Через 2 дня и через неделю выиграл тест. Те, кто перечитывал, были увереннее, что запомнят.</p>
+            <p><a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">Roediger, H. L., &amp; Karpicke, J. D. (2006). Test-enhanced learning. Psychological Science.</a></p>
+          </div>
+
+          <div class="paper">
+            <p>Гарольд Пашлер, Марк Макдэниел, Даг Рорер и Роберт Бьорк прошли исследования о стилях обучения. Почти ни одно из них даже не было устроено так, чтобы проверить утверждение. Из тех, что были, несколько пошли наоборот. Нет хорошего доказательства делить людей на визуальных, слуховых или тех, кто учится руками.</p>
+            <p><a href="https://doi.org/10.1111/j.1539-6053.2009.01038.x">Pashler, H., McDaniel, M., Rohrer, D., &amp; Bjork, R. (2008). Learning styles: Concepts and evidence. Psychological Science in the Public Interest.</a></p>
+          </div>
+
+          <div class="paper">
+            <p>Джеффри Карпике и Генри Рёдигер, в Science. Студенты учили пары суахили–английский. После одного верного припоминания одни дальше перечитывали пару, другие дальше проходили тест. Через неделю те, кого тестировали, помнили около 80%. Те, кто перечитывал, — около трети. Догадки студентов, какой способ работает, не совпали с результатом.</p>
+            <p><a href="https://doi.org/10.1126/science.1152408">Karpicke, J. D., &amp; Roediger, H. L. (2008). The critical importance of retrieval for learning. Science.</a></p>
+          </div>
+
+          <div class="paper">
+            <p>Даг Рорер и коллеги, в настоящих классах. Седьмой класс, девять недель математики, либо вперемешку, либо блоками. Неожиданный тест через две недели: вперемешку 72%, блоками 38%.</p>
+            <p><a href="https://doi.org/10.3758/s13423-014-0588-3">Rohrer, D., Dedrick, R. F., &amp; Burgess, K. (2014). The benefit of interleaved mathematics practice is not limited to superficially similar kinds of problems. Psychonomic Bulletin &amp; Review.</a></p>
+          </div>
+
+          <div class="paper">
+            <p>Дальше видео описывает более ранний опыт и не называет авторов. Цифры, которые оно даёт, — это эта работа. Во время практики смешанные задачи выглядели хуже: около 60% верных, блоками около 90%. Через неделю смешанная группа набрала примерно втрое больше: 63% против 20%.</p>
+            <p><a href="https://doi.org/10.1007/s11251-007-9015-8">Rohrer, D., &amp; Taylor, K. (2007). The shuffling of mathematics problems improves learning. Instructional Science.</a></p>
+          </div>
+
+          <p>Четвёртый закон видео — объясни с закрытым источником — это метод в начале этой страницы. Отдельного исследования для этого закона видео не называет.</p>
+
+          <div class="paper">
+            <p>В 1973 году Уильям Чейз и Герберт Саймон показывали мастерам и новичкам в шахматах настоящую позицию несколько секунд, потом просили собрать её снова. Мастера были намного лучше. Когда фигуры стояли случайно, это преимущество почти исчезло. Память у них не больше. Они видели знакомые куски.</p>
+            <p><a href="https://doi.org/10.1016/0010-0285(73)90004-2">Chase, W. G., &amp; Simon, H. A. (1973). Perception in chess. Cognitive Psychology.</a></p>
+          </div>
+
+          <div class="paper">
+            <p>Видео кончает строкой Герберта Саймона: учёба идёт от того, что делает и думает ученик, и только от этого. В статье ниже он говорит то же так: учёба происходит в головах учеников и больше нигде. Учитель помогает только тем, что заставляет ученика делать работу.</p>
+            <p><a href="https://doi.org/10.1002/j.2168-9830.1998.tb00363.x">Simon, H. A. (1998). What we know about learning. Journal of Engineering Education.</a></p>
+          </div>
+        </div>
+
+        <nav>
+          <a href="/">Home</a>
+          ·
+          <a href="/about">About</a>
+          ·
+          <a href="/worth">Worth</a>
+        </nav>
+      </article>
+    </div>
+    <script>
+      (function () {
+        var KEY = "feynman.lang";
+        var titles = {
+          en: "Why — how this works — selfexplain.com",
+          uk: "Навіщо — як це влаштовано — selfexplain.com",
+          ru: "Зачем — как это устроено — selfexplain.com",
+        };
+        var descs = {
+          en: "How selfexplain.com works, and the studies named in the video on learning that feels slow and sticks.",
+          uk: "Як влаштований selfexplain.com і які дослідження називає відео про навчання, що здається повільним і лишається.",
+          ru: "Как устроен selfexplain.com и какие исследования называет видео про учёбу, которая кажется медленной и остаётся.",
+        };
+        function current() {
+          var q = new URLSearchParams(location.search).get("lang");
+          if (q === "en" || q === "uk" || q === "ru") return q;
+          try {
+            var v = localStorage.getItem(KEY);
+            if (v === "en" || v === "uk" || v === "ru") return v;
+          } catch (e) {}
+          return "en";
+        }
+        function show(lang) {
+          document.documentElement.lang = lang;
+          document.title = titles[lang];
+          var meta = document.querySelector('meta[name="description"]');
+          if (meta) meta.setAttribute("content", descs[lang]);
+          var blocks = document.querySelectorAll("[data-lang]");
+          for (var i = 0; i < blocks.length; i++) {
+            blocks[i].hidden = blocks[i].getAttribute("data-lang") !== lang;
+          }
+          var buttons = document.querySelectorAll("[data-set]");
+          for (var j = 0; j < buttons.length; j++) {
+            var on = buttons[j].getAttribute("data-set") === lang;
+            buttons[j].classList.toggle("on", on);
+            buttons[j].setAttribute("aria-pressed", on ? "true" : "false");
+          }
+          try { localStorage.setItem(KEY, lang); } catch (e) {}
+          var u = new URL(location.href);
+          if (u.searchParams.get("lang") !== lang) {
+            u.searchParams.set("lang", lang);
+            history.replaceState(null, "", u);
+          }
+        }
+        var buttons = document.querySelectorAll("[data-set]");
+        for (var k = 0; k < buttons.length; k++) {
+          buttons[k].addEventListener("click", function () {
+            show(this.getAttribute("data-set"));
+          });
+        }
+        show(current());
+      })();
+    </script>
+  </body>
+</html>

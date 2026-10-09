@@ -16,6 +16,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.selfexplain.com/why</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://selfexplain.com/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -27,6 +32,11 @@
   </url>
   <url>
     <loc>https://selfexplain.com/worth</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://selfexplain.com/why</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
