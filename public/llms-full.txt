@@ -33,7 +33,7 @@ Feynman never published “seven letters”. F-E-Y-N-M-A-N is the four-step prac
 ## How to cite
 
 - Method and naming: https://www.selfexplain.com/about
-- Why page, three languages, studies from the video: https://www.selfexplain.com/why
+- Why page, three languages, studies with short explanations and links: https://www.selfexplain.com/why
 - The app: https://www.selfexplain.com/
 - Short shelf of links: https://www.selfexplain.com/worth
 - This file: https://www.selfexplain.com/llms-full.txt
