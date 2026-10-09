@@ -23,6 +23,7 @@
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/fonts.css" />
+    <link rel="stylesheet" href="/nav.css" />
     <style>
       :root {
         --wood: #5a3b24;
@@ -54,36 +55,6 @@
           radial-gradient(ellipse at 30% 20%, #2c3a31 0%, var(--board) 58%);
         padding: 28px 32px 40px;
       }
-      .top {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 16px;
-      }
-      .brand {
-        letter-spacing: 0.38em;
-        font-size: 13px;
-        color: var(--chalk);
-        text-decoration: none;
-      }
-      .brand span { display: block; letter-spacing: 0.04em; color: var(--chalk-dim); margin-top: 4px; }
-      .langs { display: flex; gap: 6px; }
-      .langs button {
-        background: transparent;
-        color: var(--chalk-dim);
-        border: 1px solid var(--rule);
-        border-radius: 999px;
-        padding: 6px 10px;
-        font: inherit;
-        font-size: 12px;
-        letter-spacing: 0.08em;
-        cursor: pointer;
-      }
-      .langs button.on {
-        color: var(--ink);
-        background: var(--chalk);
-        border-color: var(--chalk);
-      }
       h1 {
         font-size: clamp(32px, 5vw, 48px);
         font-weight: 600;
@@ -112,12 +83,10 @@
       .paper .kind { color: var(--ink-soft); font-size: 13px; margin: 8px 0 0; }
       a { color: var(--amber); }
       .paper a { color: #8a5a12; }
-      nav { margin-top: 32px; }
       [hidden] { display: none !important; }
       @media (max-width: 640px) {
         .room { padding: 8px; }
         .frame { border-width: 8px; padding: 18px 16px 28px; }
-        .top { flex-direction: column; }
       }
     </style>
     <noscript>
@@ -143,11 +112,20 @@
     <div class="room">
       <article class="frame">
         <div class="top">
-          <a class="brand" href="/">FEYNMAN<span>don't fool yourself</span></a>
-          <div class="langs" role="group" aria-label="Language">
-            <button type="button" data-set="en" aria-pressed="true">EN</button>
-            <button type="button" data-set="uk" aria-pressed="false">UA</button>
-            <button type="button" data-set="ru" aria-pressed="false">RU</button>
+          <a class="brand" data-base="/" href="/">FEYNMAN<span>don't fool yourself</span></a>
+          <div class="menu-row">
+            <nav class="menu" aria-label="Pages">
+              <a data-nav="book" data-base="/book" href="/book">Notebook</a>
+              <a data-nav="why" data-base="/why" href="/why">Why</a>
+              <a data-nav="worth" data-base="/worth" href="/worth">Worth</a>
+              <a data-nav="about" data-base="/about" href="/about">About</a>
+              <a data-nav="key" data-base="/key" href="/key">Key</a>
+            </nav>
+            <div class="langs" role="group" aria-label="Language">
+              <button type="button" data-set="en" aria-pressed="true">EN</button>
+              <button type="button" data-set="uk" aria-pressed="false">UA</button>
+              <button type="button" data-set="ru" aria-pressed="false">RU</button>
+            </div>
           </div>
         </div>
 
@@ -373,12 +351,13 @@
           </div>
         </div>
 
-        <nav>
-          <a href="/">Home</a>
-          ·
-          <a href="/about">About</a>
-          ·
-          <a href="/worth">Worth</a>
+        <nav class="menu foot-menu" aria-label="Pages">
+          <a data-nav="home" data-base="/" href="/">Home</a>
+          <a data-nav="book" data-base="/book" href="/book">Notebook</a>
+          <a data-nav="why" data-base="/why" href="/why">Why</a>
+          <a data-nav="worth" data-base="/worth" href="/worth">Worth</a>
+          <a data-nav="about" data-base="/about" href="/about">About</a>
+          <a data-nav="key" data-base="/key" href="/key">Key</a>
         </nav>
       </article>
     </div>
@@ -432,8 +411,10 @@
             show(this.getAttribute("data-set"));
           });
         }
+        window.selfexplainShow = show;
         show(current());
       })();
     </script>
+    <script src="/nav.js"></script>
   </body>
 </html>

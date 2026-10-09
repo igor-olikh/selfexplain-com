@@ -6,7 +6,12 @@ function whyPage() {
     const url = req.url || "";
     const q = url.indexOf("?");
     const path = q === -1 ? url : url.slice(0, q);
-    if (path === "/why") req.url = "/why.html" + (q === -1 ? "" : url.slice(q));
+    const pages: Record<string, string> = {
+      "/why": "/why.html",
+      "/about": "/about.html",
+      "/worth": "/worth.html",
+    };
+    if (pages[path]) req.url = pages[path] + (q === -1 ? "" : url.slice(q));
   };
   return {
     name: "why-page",

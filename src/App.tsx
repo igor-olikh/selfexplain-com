@@ -268,9 +268,10 @@ function GoogleMark() {
 export function App() {
   const [boot] = useState(getRun);
   const [lang, setLangState] = useState<Lang>(getLang);
-  const [screen, setScreen] = useState<Screen>(
-    runIsOpen(boot) ? "run" : boot?.screen || "home"
-  );
+  const [screen, setScreen] = useState<Screen>(() => {
+    if (window.location.pathname === "/book") return "book";
+    return runIsOpen(boot) ? "run" : boot?.screen || "home";
+  });
   const [source, setSource] = useState(boot?.source || "");
   const [sourceUrl, setSourceUrl] = useState(boot?.sourceUrl || "");
   const [stepI, setStepI] = useState(boot?.stepI || 0);
@@ -348,7 +349,12 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = path === "/key" ? t(lang, "settings.title") : t(lang, "meta.title");
+    document.title =
+      path === "/key"
+        ? t(lang, "settings.title")
+        : path === "/book"
+          ? t(lang, "book.title")
+          : t(lang, "meta.title");
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute("content", t(lang, "meta.description"));
   }, [lang, path]);
@@ -525,11 +531,29 @@ export function App() {
     setLangState(next);
     setErr("");
     setKeyOk("");
-    if (window.location.pathname === "/key") {
+    const where = window.location.pathname;
+    if (where === "/key" || where === "/book") {
       const u = new URL(window.location.href);
       u.searchParams.set("lang", next);
       window.history.replaceState({}, "", u.pathname + u.search);
     }
+  }
+
+  function goHome() {
+    const where = window.location.pathname;
+    if (where === "/key" || where === "/book") {
+      window.history.pushState({}, "", `/?lang=${lang}`);
+    }
+    setPath("/");
+    setScreen("home");
+  }
+
+  function openBook() {
+    if (window.location.pathname !== "/book") {
+      window.history.pushState({}, "", `/book?lang=${lang}`);
+    }
+    setPath("/book");
+    setScreen("book");
   }
 
   function openKey() {
@@ -540,12 +564,26 @@ export function App() {
   }
 
   function closeKey() {
-    if (window.location.pathname === "/key") window.history.pushState({}, "", "/");
-    setPath("/");
+    if (window.location.pathname !== "/key") return;
+    const back = screen === "book" || screen === "read" ? `/book?lang=${lang}` : `/?lang=${lang}`;
+    window.history.pushState({}, "", back);
+    setPath(screen === "book" || screen === "read" ? "/book" : "/");
   }
 
   useEffect(() => {
-    const sync = () => setPath(window.location.pathname);
+    const sync = () => {
+      const where = window.location.pathname;
+      setPath(where);
+      if (where === "/book") {
+        setScreen((cur) => (cur === "read" ? "read" : "book"));
+        return;
+      }
+      if (where === "/key") return;
+      setScreen((cur) => {
+        if (cur !== "book" && cur !== "read") return cur;
+        return runIsOpen(getRun()) ? "run" : "home";
+      });
+    };
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, []);
@@ -563,7 +601,9 @@ export function App() {
   }
 
   function applyRun(r: RunSave) {
-    setScreen(runIsOpen(r) ? "run" : r.screen);
+    if (window.location.pathname !== "/book") {
+      setScreen(runIsOpen(r) ? "run" : r.screen);
+    }
     setSource(r.source);
     setSourceUrl(r.sourceUrl || "");
     setStepI(r.stepI);
@@ -1216,16 +1256,18 @@ export function App() {
     <div className="room">
       <div className={`frame ${busy ? "busy" : ""}`}>
         <header className="topbar">
-          <button
+          <a
             className="brand"
-            onClick={() => {
-              closeKey();
-              setScreen("home");
+            href={`/?lang=${lang}`}
+            aria-current={path !== "/key" && path !== "/book" && screen === "home" ? "page" : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              goHome();
             }}
           >
             <strong>FEYNMAN</strong>
             <span>{t(lang, "brand.tag")}</span>
-          </button>
+          </a>
           <div className="top-actions">
             <div className="langs" role="group" aria-label="Language">
               {LANGS.map((l) => (
@@ -1267,22 +1309,35 @@ export function App() {
                 )}
               </>
             )}
-            <button
-              className="ghost"
-              onClick={() => {
-                closeKey();
-                setScreen("book");
+            <a
+              className={path === "/book" || (path !== "/key" && (screen === "book" || screen === "read")) ? "ghost on" : "ghost"}
+              href={`/book?lang=${lang}`}
+              aria-current={path === "/book" || (path !== "/key" && (screen === "book" || screen === "read")) ? "page" : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                openBook();
               }}
             >
               {t(lang, "nav.book")}
-            </button>
+            </a>
             <a className="ghost" href={`/why?lang=${lang}`}>
               {t(lang, "nav.why")}
             </a>
-            <a className="ghost" href={`/key?lang=${lang}`} onClick={(e) => {
-              e.preventDefault();
-              openKey();
-            }}>
+            <a className="ghost" href={`/worth?lang=${lang}`}>
+              {t(lang, "nav.worth")}
+            </a>
+            <a className="ghost" href={`/about?lang=${lang}`}>
+              {t(lang, "nav.about")}
+            </a>
+            <a
+              className={path === "/key" ? "ghost on" : "ghost"}
+              href={`/key?lang=${lang}`}
+              aria-current={path === "/key" ? "page" : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                openKey();
+              }}
+            >
               {t(lang, "nav.key")}
             </a>
             {busy && <span className="hint" style={{ margin: 0 }}>{t(lang, "nav.thinking")}</span>}
@@ -1372,7 +1427,7 @@ export function App() {
             <>
           {keyOk && <p className="okmsg">{keyOk}</p>}
 
-          {screen === "home" && (
+          {screen === "home" && path !== "/book" && (
             <div className="hero">
               <div>
                 <h1 className="word">
@@ -1470,7 +1525,7 @@ export function App() {
             </div>
           )}
 
-          {screen === "book" && (
+          {(screen === "book" || path === "/book") && screen !== "read" && (
             <div>
               <p className="kicker">{t(lang, "book.kicker")}</p>
               <div className="book-head">
@@ -1665,7 +1720,7 @@ export function App() {
                 >
                   {t(lang, "read.chatSend")}
                 </button>
-                <button className="ghost" onClick={() => setScreen("book")}>
+                <button className="ghost" onClick={openBook}>
                   {t(lang, "read.back")}
                 </button>
                 <button
@@ -1690,7 +1745,7 @@ export function App() {
             </div>
           )}
 
-          {screen === "run" && (
+          {screen === "run" && path !== "/book" && (
             <div className={`work ${current.key === "young" || (current.key === "material" && !compassOn) ? "split" : ""} ${lookBack ? "look" : ""}`}>
               <section>
                 <p className="kicker">
@@ -2373,10 +2428,10 @@ export function App() {
                             <p className="hint">{t(lang, "nail.next", { text: grade.next })}</p>
                           )}
                           <div className="row">
-                            <button className="primary" onClick={() => setScreen("home")}>
+                            <button className="primary" onClick={goHome}>
                               {t(lang, "nail.new")}
                             </button>
-                            <button className="ghost" onClick={() => setScreen("book")}>
+                            <button className="ghost" onClick={openBook}>
                               {t(lang, "nail.book")}
                             </button>
                           </div>
@@ -2440,7 +2495,7 @@ export function App() {
         <p className="foot">
           <a href={`/why?lang=${lang}`}>{t(lang, "foot.name")}</a>
           {" · "}
-          <a href="/worth">{t(lang, "foot.worth")}</a>
+          <a href={`/worth?lang=${lang}`}>{t(lang, "foot.worth")}</a>
         </p>
       </div>
 

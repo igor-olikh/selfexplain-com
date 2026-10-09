@@ -40,6 +40,7 @@ textarea { resize: vertical; }
 
 .frame {
   min-height: calc(100svh - 36px);
+  height: calc(100svh - 36px);
   border: 12px solid var(--wood);
   border-bottom-width: 18px;
   border-radius: 10px;
@@ -132,6 +133,12 @@ textarea { resize: vertical; }
   align-items: center;
 }
 .ghost:hover { border-color: var(--chalk-dim); }
+.ghost.on {
+  color: var(--ink);
+  background: var(--chalk);
+  border-color: var(--chalk);
+}
+.brand { text-decoration: none; }
 .ghost:disabled,
 .secondary:disabled {
   opacity: 0.4;
@@ -175,6 +182,7 @@ textarea { resize: vertical; }
   flex-direction: column;
   padding: 8px 22px 18px;
   min-height: 0;
+  overflow: auto;
 }
 
 .hero {

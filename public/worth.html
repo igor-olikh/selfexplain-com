@@ -19,6 +19,7 @@
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/fonts.css" />
+    <link rel="stylesheet" href="/nav.css" />
     <style>
       :root {
         --wood: #5a3b24;
@@ -29,6 +30,7 @@
         --paper: #f3ead5;
         --ink: #1b1713;
         --ink-soft: #5e564c;
+        --rule: rgba(242, 234, 216, 0.28);
       }
       * { box-sizing: border-box; }
       body {
@@ -49,13 +51,6 @@
           radial-gradient(ellipse at 30% 20%, #2c3a31 0%, var(--board) 58%);
         padding: 28px 32px 40px;
       }
-      .brand {
-        letter-spacing: 0.38em;
-        font-size: 13px;
-        color: var(--chalk);
-        text-decoration: none;
-      }
-      .brand span { display: block; letter-spacing: 0.04em; color: var(--chalk-dim); margin-top: 4px; }
       h1 {
         font-size: clamp(32px, 5vw, 48px);
         font-weight: 600;
@@ -80,7 +75,6 @@
       .paper p:first-child { color: var(--ink); margin-top: 0; }
       .paper .kind { color: var(--ink-soft); font-size: 13px; margin: 8px 0 0; }
       a { color: var(--amber); }
-      nav { margin-top: 32px; }
       @media (max-width: 640px) {
         .room { padding: 8px; }
         .frame { border-width: 8px; padding: 18px 16px 28px; }
@@ -135,7 +129,23 @@
   <body>
     <div class="room">
       <article class="frame">
-        <a class="brand" href="/">FEYNMAN<span>don't fool yourself</span></a>
+        <div class="top">
+          <a class="brand" data-base="/" href="/">FEYNMAN<span>don't fool yourself</span></a>
+          <div class="menu-row">
+            <nav class="menu" aria-label="Pages">
+              <a data-nav="book" data-base="/book" href="/book">Notebook</a>
+              <a data-nav="why" data-base="/why" href="/why">Why</a>
+              <a data-nav="worth" data-base="/worth" href="/worth">Worth</a>
+              <a data-nav="about" data-base="/about" href="/about">About</a>
+              <a data-nav="key" data-base="/key" href="/key">Key</a>
+            </nav>
+            <div class="langs" role="group" aria-label="Language">
+              <button type="button" data-set="en" aria-pressed="true">EN</button>
+              <button type="button" data-set="uk" aria-pressed="false">UA</button>
+              <button type="button" data-set="ru" aria-pressed="false">RU</button>
+            </div>
+          </div>
+        </div>
         <h1>Worth</h1>
         <p class="lede">A short shelf. Why first, then the link. At most ten.</p>
         <p>Not a lesson. Not a notebook. Things worth the time before you paste a text and explain it.</p>
@@ -204,14 +214,16 @@
           і не зошит.
         </p>
 
-        <nav>
-          <a href="/">Open the app</a>
-          ·
-          <a href="/about">About</a>
-          ·
-          <a href="/why">Why</a>
+        <nav class="menu foot-menu" aria-label="Pages">
+          <a data-nav="home" data-base="/" href="/">Home</a>
+          <a data-nav="book" data-base="/book" href="/book">Notebook</a>
+          <a data-nav="why" data-base="/why" href="/why">Why</a>
+          <a data-nav="worth" data-base="/worth" href="/worth">Worth</a>
+          <a data-nav="about" data-base="/about" href="/about">About</a>
+          <a data-nav="key" data-base="/key" href="/key">Key</a>
         </nav>
       </article>
     </div>
+    <script src="/nav.js"></script>
   </body>
 </html>
