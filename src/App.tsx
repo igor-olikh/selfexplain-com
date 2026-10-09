@@ -277,7 +277,7 @@ export function App() {
   const [viewI, setViewI] = useState(boot?.stepI || 0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [settings, setSettings] = useState(false);
+  const [path, setPath] = useState(() => window.location.pathname);
   const [envKey, setEnvKey] = useState(false);
   const [keyDraft, setKeyDraft] = useState(getKey());
   const [modelDraft, setModelDraft] = useState(getModel);
@@ -348,10 +348,10 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = t(lang, "meta.title");
+    document.title = path === "/key" ? t(lang, "settings.title") : t(lang, "meta.title");
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute("content", t(lang, "meta.description"));
-  }, [lang]);
+  }, [lang, path]);
 
   useEffect(() => {
     const packed: RunSave = {
@@ -454,6 +454,11 @@ export function App() {
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
+    const langQ = q.get("lang");
+    if (langQ === "en" || langQ === "uk" || langQ === "ru") {
+      saveLang(langQ);
+      setLangState(langQ);
+    }
     const login = q.get("login");
     if (login === "ok") setKeyOk(t(getLang(), "auth.ok"));
     if (login === "denied") setErr(t(getLang(), "auth.denied"));
@@ -520,7 +525,30 @@ export function App() {
     setLangState(next);
     setErr("");
     setKeyOk("");
+    if (window.location.pathname === "/key") {
+      const u = new URL(window.location.href);
+      u.searchParams.set("lang", next);
+      window.history.replaceState({}, "", u.pathname + u.search);
+    }
   }
+
+  function openKey() {
+    if (window.location.pathname !== "/key") {
+      window.history.pushState({}, "", `/key?lang=${lang}`);
+    }
+    setPath("/key");
+  }
+
+  function closeKey() {
+    if (window.location.pathname === "/key") window.history.pushState({}, "", "/");
+    setPath("/");
+  }
+
+  useEffect(() => {
+    const sync = () => setPath(window.location.pathname);
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
 
   function setVideoLinksPref(v: boolean) {
     setVideoLinksState(v);
@@ -647,7 +675,7 @@ export function App() {
       return;
     }
     if (!getKey() && !envKey) {
-      setSettings(true);
+      openKey();
       setErr(t(lang, "err.needKey"));
       return;
     }
@@ -775,7 +803,7 @@ export function App() {
     const q = questions[i];
     if (!q?.prompt) return;
     if (!getKey() && !envKey) {
-      setSettings(true);
+      openKey();
       setErr(t(lang, "err.needKey"));
       return;
     }
@@ -810,7 +838,7 @@ export function App() {
     if (lookBack) return;
     if (!pendingQ) return;
     if (!getKey() && !envKey) {
-      setSettings(true);
+      openKey();
       setErr(t(lang, "err.needKey"));
       return;
     }
@@ -1097,7 +1125,7 @@ export function App() {
     const text = seed.trim();
     if (!reading || text.length < 3) return;
     if (!getKey() && !envKey) {
-      setSettings(true);
+      openKey();
       setErr(t(lang, "err.needKey"));
       return;
     }
@@ -1118,7 +1146,7 @@ export function App() {
     const text = reviewDraft.trim();
     if (!reading || text.length < 8) return;
     if (!getKey() && !envKey) {
-      setSettings(true);
+      openKey();
       setErr(t(lang, "err.needKey"));
       return;
     }
@@ -1191,6 +1219,7 @@ export function App() {
           <button
             className="brand"
             onClick={() => {
+              closeKey();
               setScreen("home");
             }}
           >
@@ -1238,22 +1267,110 @@ export function App() {
                 )}
               </>
             )}
-            <button className="ghost" onClick={() => setScreen("book")}>
+            <button
+              className="ghost"
+              onClick={() => {
+                closeKey();
+                setScreen("book");
+              }}
+            >
               {t(lang, "nav.book")}
             </button>
             <a className="ghost" href={`/why?lang=${lang}`}>
               {t(lang, "nav.why")}
             </a>
-            <button className="ghost" onClick={() => setSettings(true)}>
+            <a className="ghost" href={`/key?lang=${lang}`} onClick={(e) => {
+              e.preventDefault();
+              openKey();
+            }}>
               {t(lang, "nav.key")}
-            </button>
+            </a>
             {busy && <span className="hint" style={{ margin: 0 }}>{t(lang, "nav.thinking")}</span>}
           </div>
         </header>
 
         <div className="stage">
           {err && <div className="err">{err}</div>}
-          {keyOk && !settings && <p className="okmsg">{keyOk}</p>}
+          {path === "/key" ? (
+            <div className="sheet">
+              <h2>{t(lang, "settings.title")}</h2>
+              <p>{t(lang, "settings.body")}</p>
+              <p>
+                <a
+                  className="key-link"
+                  href="https://openrouter.ai/keys"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t(lang, "settings.getKey")}
+                </a>
+              </p>
+              <label>{t(lang, "settings.key")}</label>
+              <input
+                type="password"
+                value={keyDraft}
+                onChange={(e) => setKeyDraft(e.target.value)}
+                placeholder="sk-or-…"
+              />
+              <label>{t(lang, "settings.model")}</label>
+              <select value={modelDraft} onChange={(e) => setModelDraft(e.target.value)}>
+                {MODELS.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {t(lang, m.labelKey)}
+                  </option>
+                ))}
+                {!MODELS.some((m) => m.id === modelDraft) && modelDraft.trim() && (
+                  <option value={modelDraft}>{modelDraft}</option>
+                )}
+              </select>
+              <label>{t(lang, "settings.modelPaste")}</label>
+              <input
+                value={modelDraft}
+                onChange={(e) => setModelDraft(e.target.value)}
+                placeholder={t(lang, "settings.modelPh")}
+                spellCheck={false}
+                autoCapitalize="off"
+                autoCorrect="off"
+              />
+              <label>{t(lang, "settings.mode")}</label>
+              <select
+                value={reasoningDraft ? "on" : "off"}
+                onChange={(e) => setReasoningDraft(e.target.value === "on")}
+              >
+                <option value="on">{t(lang, "settings.reasoningOn")}</option>
+                <option value="off">{t(lang, "settings.reasoningOff")}</option>
+              </select>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={videoLinks}
+                  onChange={(e) => setVideoLinksPref(e.target.checked)}
+                />
+                <span>{t(lang, "settings.videoLinks")}</span>
+              </label>
+              <p className="settings-note">{t(lang, "settings.videoLinksHint")}</p>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={compass}
+                  onChange={(e) => setCompassPref(e.target.checked)}
+                />
+                <span>{t(lang, "settings.compass")}</span>
+              </label>
+              <p className="settings-note">{t(lang, "settings.compassHint")}</p>
+              {keyOk && <p className="okmsg">{keyOk}</p>}
+              <div className="row">
+                <button className="primary" onClick={saveSettings} disabled={busy}>
+                  {t(lang, "settings.save")}
+                </button>
+                <button className="secondary" onClick={closeKey}>
+                  {t(lang, "settings.close")}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+          {keyOk && <p className="okmsg">{keyOk}</p>}
 
           {screen === "home" && (
             <div className="hero">
@@ -2298,8 +2415,11 @@ export function App() {
               )}
             </div>
           )}
+            </>
+          )}
         </div>
 
+        {path !== "/key" && (
         <nav className="rail" aria-label={t(lang, "nav.steps")}>
           {STEPS.map((s, i) => (
             <button
@@ -2316,93 +2436,13 @@ export function App() {
             </button>
           ))}
         </nav>
+        )}
         <p className="foot">
           <a href={`/why?lang=${lang}`}>{t(lang, "foot.name")}</a>
           {" · "}
           <a href="/worth">{t(lang, "foot.worth")}</a>
         </p>
       </div>
-
-      {settings && (
-        <div className="modal-back" onClick={() => setSettings(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h2>{t(lang, "settings.title")}</h2>
-            <p>{t(lang, "settings.body")}</p>
-            <p>
-              <a
-                className="key-link"
-                href="https://openrouter.ai/keys"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t(lang, "settings.getKey")}
-              </a>
-            </p>
-            <label>{t(lang, "settings.key")}</label>
-            <input
-              type="password"
-              value={keyDraft}
-              onChange={(e) => setKeyDraft(e.target.value)}
-              placeholder="sk-or-…"
-            />
-            <label>{t(lang, "settings.model")}</label>
-            <select value={modelDraft} onChange={(e) => setModelDraft(e.target.value)}>
-              {MODELS.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {t(lang, m.labelKey)}
-                </option>
-              ))}
-              {!MODELS.some((m) => m.id === modelDraft) && modelDraft.trim() && (
-                <option value={modelDraft}>{modelDraft}</option>
-              )}
-            </select>
-            <label>{t(lang, "settings.modelPaste")}</label>
-            <input
-              value={modelDraft}
-              onChange={(e) => setModelDraft(e.target.value)}
-              placeholder={t(lang, "settings.modelPh")}
-              spellCheck={false}
-              autoCapitalize="off"
-              autoCorrect="off"
-            />
-            <label>{t(lang, "settings.mode")}</label>
-            <select
-              value={reasoningDraft ? "on" : "off"}
-              onChange={(e) => setReasoningDraft(e.target.value === "on")}
-            >
-              <option value="on">{t(lang, "settings.reasoningOn")}</option>
-              <option value="off">{t(lang, "settings.reasoningOff")}</option>
-            </select>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={videoLinks}
-                onChange={(e) => setVideoLinksPref(e.target.checked)}
-              />
-              <span>{t(lang, "settings.videoLinks")}</span>
-            </label>
-            <p className="settings-note">{t(lang, "settings.videoLinksHint")}</p>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={compass}
-                onChange={(e) => setCompassPref(e.target.checked)}
-              />
-              <span>{t(lang, "settings.compass")}</span>
-            </label>
-            <p className="settings-note">{t(lang, "settings.compassHint")}</p>
-            {keyOk && <p className="okmsg">{keyOk}</p>}
-            <div className="row">
-              <button className="primary" onClick={saveSettings} disabled={busy}>
-                {t(lang, "settings.save")}
-              </button>
-              <button className="secondary" onClick={() => setSettings(false)}>
-                {t(lang, "settings.close")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
     </div>
   );

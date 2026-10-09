@@ -833,45 +833,21 @@ span.term.miss {
 }
 .grade .hint { margin-top: 16px; }
 
-.modal-back {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.55);
-  z-index: 20;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-}
-.modal {
+.sheet {
   background: var(--paper);
   color: var(--ink);
   width: min(560px, 100%);
-  max-height: 86vh;
-  overflow: auto;
+  margin: 12px auto 28px;
   padding: 22px;
   border-radius: 8px;
-  box-shadow: var(--shadow);
 }
-.modal h2 { margin: 0 0 8px; }
-.modal h3 {
-  font-size: 18px;
-  font-weight: 600;
-  margin: 0 0 8px;
-}
-.modal p { color: var(--ink-soft); line-height: 1.5; }
-.modal a.key-link {
+.sheet h2 { margin: 0 0 8px; }
+.sheet p { color: var(--ink-soft); line-height: 1.5; }
+.sheet .okmsg { color: var(--ok); }
+.sheet a.key-link {
   color: var(--ink);
   font-size: 14px;
 }
-.name-block {
-  background: rgba(27, 23, 19, 0.05);
-  border-left: 3px solid var(--amber);
-  padding: 12px 14px;
-  border-radius: 0 6px 6px 0;
-  margin: 12px 0 18px;
-}
-.name-block p { margin: 0 0 10px; color: var(--ink); }
-.name-block p:last-child { margin-bottom: 0; }
 .foot {
   position: relative;
   z-index: 2;
@@ -890,24 +866,24 @@ span.term.miss {
 }
 .foot button:hover,
 .foot a:hover { color: var(--amber); }
-.modal label { display: block; font-size: 13px; margin: 12px 0 4px; }
-.modal label.check {
+.sheet label { display: block; font-size: 13px; margin: 12px 0 4px; }
+.sheet label.check {
   display: flex;
   align-items: flex-start;
   gap: 8px;
   margin-top: 16px;
   line-height: 1.4;
 }
-.modal label.check input {
+.sheet label.check input {
   width: auto;
   margin-top: 2px;
 }
-.modal .settings-note {
+.sheet .settings-note {
   margin: 6px 0 0;
   font-size: 13px;
   color: var(--ink-soft);
 }
-.modal input, .modal select {
+.sheet input, .sheet select {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid rgba(27,23,19,0.2);
@@ -915,8 +891,6 @@ span.term.miss {
   background: #fff;
   color: var(--ink);
 }
-.modal ol { padding-left: 18px; color: var(--ink); }
-.modal ol li { margin: 8px 0; }
 
 .book-head {
   display: flex;
