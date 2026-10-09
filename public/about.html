@@ -48,6 +48,7 @@
         border-radius: 10px;
         background:
           linear-gradient(180deg, rgba(255,255,255,0.035), transparent 28%),
+          repeating-linear-gradient(-12deg, transparent 0 13px, rgba(255,255,255,0.012) 14px, transparent 15px),
           radial-gradient(ellipse at 30% 20%, #2c3a31 0%, var(--board) 58%);
         padding: 14px 22px 40px;
       }
@@ -75,7 +76,7 @@
       }
       .paper p { color: var(--ink-soft); }
       .paper p:first-child { color: var(--ink); margin-top: 0; }
-      a { color: var(--amber); }
+      a:not(.brand) { color: var(--amber); }
       @media (max-width: 640px) {
         .room { padding: 8px; }
         .frame { border-width: 8px; padding: 14px 22px 28px; }
@@ -102,7 +103,7 @@
     <div class="room">
       <article class="frame">
         <div class="top">
-          <a class="brand" data-base="/" href="/">FEYNMAN<span>don't fool yourself</span></a>
+          <a class="brand" data-base="/" href="/"><strong>FEYNMAN</strong><span>don't fool yourself</span></a>
           <div class="menu-row">
             <div class="langs" role="group" aria-label="Language">
               <button type="button" data-set="en" aria-pressed="true">EN</button>
