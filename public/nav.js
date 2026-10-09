@@ -1,9 +1,14 @@
 (function () {
   var KEY = "feynman.lang";
   var LABELS = {
-    en: { home: "Home", book: "Notebook", why: "Why", worth: "Worth", about: "About", key: "Key" },
-    uk: { home: "Головна", book: "Зошит", why: "Навіщо", worth: "Варто", about: "Про сайт", key: "Ключ" },
-    ru: { home: "Главная", book: "Тетрадь", why: "Зачем", worth: "Стоит", about: "О сайте", key: "Ключ" },
+    en: { home: "Home", book: "Notebook", why: "Why", worth: "Worth", key: "Key" },
+    uk: { home: "Головна", book: "Зошит", why: "Навіщо", worth: "Варто", key: "Ключ" },
+    ru: { home: "Главная", book: "Тетрадь", why: "Зачем", worth: "Стоит", key: "Ключ" },
+  };
+  var TAG = {
+    en: "don't fool yourself",
+    uk: "не обманюй себе",
+    ru: "не обманывай себя",
   };
   var MENU_NAME = { en: "Pages", uk: "Сторінки", ru: "Страницы" };
   var LANG_NAME = { en: "Language", uk: "Мова", ru: "Язык" };
@@ -53,6 +58,8 @@
       buttons[j].classList.toggle("on", onb);
       buttons[j].setAttribute("aria-pressed", onb ? "true" : "false");
     }
+    var tag = document.querySelector(".brand span");
+    if (tag) tag.textContent = TAG[lang] || TAG.en;
     var menus = document.querySelectorAll("nav.menu");
     for (var m = 0; m < menus.length; m++) menus[m].setAttribute("aria-label", MENU_NAME[lang] || MENU_NAME.en);
     var langs = document.querySelectorAll(".langs");

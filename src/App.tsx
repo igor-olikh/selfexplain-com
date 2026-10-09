@@ -1326,9 +1326,6 @@ export function App() {
             <a className="ghost" href={`/worth?lang=${lang}`}>
               {t(lang, "nav.worth")}
             </a>
-            <a className="ghost" href={`/about?lang=${lang}`}>
-              {t(lang, "nav.about")}
-            </a>
             <a
               className={path === "/key" ? "ghost on" : "ghost"}
               href={`/key?lang=${lang}`}

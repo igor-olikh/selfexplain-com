@@ -40,7 +40,6 @@ textarea { resize: vertical; }
 
 .frame {
   min-height: calc(100svh - 36px);
-  height: calc(100svh - 36px);
   border: 12px solid var(--wood);
   border-bottom-width: 18px;
   border-radius: 10px;
@@ -182,7 +181,6 @@ textarea { resize: vertical; }
   flex-direction: column;
   padding: 8px 22px 18px;
   min-height: 0;
-  overflow: auto;
 }
 
 .hero {
