@@ -265,6 +265,12 @@ function GoogleMark() {
   );
 }
 
+const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+
+function monthDue(starred: boolean | undefined, at: number, now = Date.now()) {
+  return Boolean(starred) && now - at >= MONTH_MS;
+}
+
 export function App() {
   const [boot] = useState(getRun);
   const [lang, setLangState] = useState<Lang>(getLang);
@@ -1573,6 +1579,11 @@ export function App() {
                       >
                         ★
                       </button>
+                      {monthDue(p.starred, p.at) && (
+                        <span className="due" title={t(lang, "book.monthTip")}>
+                          {t(lang, "book.month")}
+                        </span>
+                      )}
                       <b>{p.concept}</b>
                       <span className="page-score">{t(lang, "book.score", { score: p.score ?? 0 })}</span>
                     </div>
@@ -1599,6 +1610,11 @@ export function App() {
                 >
                   ★
                 </button>
+                {monthDue(reading.starred, reading.at) && (
+                  <span className="due" title={t(lang, "book.monthTip")}>
+                    {t(lang, "book.month")}
+                  </span>
+                )}
                 {reading.concept}
               </h1>
               <p className="hint">
