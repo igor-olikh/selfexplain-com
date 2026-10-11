@@ -265,10 +265,26 @@ function GoogleMark() {
   );
 }
 
-const DUE_MS = 21 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const DUE_DAYS = 21;
+
+function daysSince(at: number, now = Date.now()) {
+  return Math.floor((now - at) / DAY_MS);
+}
 
 function dueAgain(starred: boolean | undefined, at: number, now = Date.now()) {
-  return Boolean(starred) && now - at >= DUE_MS;
+  return Boolean(starred) && daysSince(at, now) >= DUE_DAYS;
+}
+
+function dueLabel(lang: Lang, at: number, now = Date.now()) {
+  const n = daysSince(at, now);
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  const one = mod10 === 1 && mod100 !== 11;
+  const few = mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14);
+  const key =
+    lang === "en" ? (n === 1 ? "book.due1" : "book.due") : one ? "book.due1" : few ? "book.due2" : "book.due";
+  return t(lang, key, { n });
 }
 
 export function App() {
@@ -1580,9 +1596,7 @@ export function App() {
                         ★
                       </button>
                       {dueAgain(p.starred, p.at) && (
-                        <span className="due" title={t(lang, "book.dueTip")}>
-                          {t(lang, "book.due")}
-                        </span>
+                        <span className="due">{dueLabel(lang, p.at)}</span>
                       )}
                       <b>{p.concept}</b>
                       <span className="page-score">{t(lang, "book.score", { score: p.score ?? 0 })}</span>
@@ -1611,9 +1625,7 @@ export function App() {
                   ★
                 </button>
                 {dueAgain(reading.starred, reading.at) && (
-                  <span className="due" title={t(lang, "book.dueTip")}>
-                    {t(lang, "book.due")}
-                  </span>
+                  <span className="due">{dueLabel(lang, reading.at)}</span>
                 )}
                 {reading.concept}
               </h1>
