@@ -287,6 +287,60 @@ function dueLabel(lang: Lang, at: number, now = Date.now()) {
   return t(lang, key, { n });
 }
 
+function countLabel(lang: Lang, n: number) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  const one = mod10 === 1 && mod100 !== 11;
+  const few = mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14);
+  const key =
+    lang === "en" ? (n === 1 ? "book.times1" : "book.times") : one ? "book.times1" : few ? "book.times2" : "book.times";
+  return t(lang, key, { n });
+}
+
+function chainKey(p: Page) {
+  return p.chain || p.id;
+}
+
+function sameHead(text: string, head: string) {
+  const h = head.trim();
+  return h.length > 0 && text.trim().startsWith(h);
+}
+
+function pageIsLatest(pages: Page[], page: Page) {
+  const k = chainKey(page);
+  return !pages.some((p) => chainKey(p) === k && p.at > page.at);
+}
+
+function chainCount(pages: Page[], page: Page) {
+  const k = chainKey(page);
+  return pages.reduce((n, p) => n + (chainKey(p) === k ? 1 : 0), 0);
+}
+
+function chainMates(pages: Page[], page: Page) {
+  const k = chainKey(page);
+  return pages.filter((p) => p.id !== page.id && chainKey(p) === k).sort((a, b) => b.at - a.at);
+}
+
+function groupChains(pages: Page[]) {
+  const map = new Map<string, Page[]>();
+  for (const p of pages) {
+    const k = chainKey(p);
+    const list = map.get(k);
+    if (list) list.push(p);
+    else map.set(k, [p]);
+  }
+  const groups = [...map.values()].map((list) => {
+    const sorted = [...list].sort((a, b) => b.at - a.at);
+    return { latest: sorted[0], rest: sorted.slice(1), n: sorted.length };
+  });
+  groups.sort(
+    (a, b) =>
+      Number(Boolean(b.latest.starred)) - Number(Boolean(a.latest.starred)) ||
+      b.latest.at - a.latest.at
+  );
+  return groups;
+}
+
 export function App() {
   const [boot] = useState(getRun);
   const [lang, setLangState] = useState<Lang>(getLang);
@@ -296,6 +350,9 @@ export function App() {
   });
   const [source, setSource] = useState(boot?.source || "");
   const [sourceUrl, setSourceUrl] = useState(boot?.sourceUrl || "");
+  const [repeatChain, setRepeatChain] = useState(boot?.chain || "");
+  const [repeatStar, setRepeatStar] = useState(Boolean(boot?.keepStar));
+  const [repeatHead, setRepeatHead] = useState(boot?.chainSource || "");
   const [stepI, setStepI] = useState(boot?.stepI || 0);
   const [viewI, setViewI] = useState(boot?.stepI || 0);
   const [busy, setBusy] = useState(false);
@@ -412,6 +469,9 @@ export function App() {
       grade,
       readingId: reading?.id || null,
       compassQs,
+      chain: repeatChain,
+      keepStar: repeatStar,
+      chainSource: repeatHead,
       at: Date.now(),
     };
     packed.screen = runIsOpen(packed) ? "run" : screen;
@@ -452,6 +512,9 @@ export function App() {
     user,
     sourceUrl,
     compassQs,
+    repeatChain,
+    repeatStar,
+    repeatHead,
   ]);
 
   useEffect(() => {
@@ -561,6 +624,18 @@ export function App() {
     }
   }
 
+  function putSource(text: string, url?: string) {
+    const drop = Boolean(repeatChain) && !sameHead(text, repeatHead);
+    if (drop) {
+      setRepeatChain("");
+      setRepeatStar(false);
+      setRepeatHead("");
+    }
+    setSource(text);
+    if (url !== undefined) setSourceUrl(url);
+    else if (drop) setSourceUrl("");
+  }
+
   function goHome() {
     const where = window.location.pathname;
     if (where === "/key" || where === "/book") {
@@ -628,6 +703,9 @@ export function App() {
     }
     setSource(r.source);
     setSourceUrl(r.sourceUrl || "");
+    setRepeatChain(r.chain || "");
+    setRepeatStar(Boolean(r.keepStar));
+    setRepeatHead(r.chainSource || "");
     setStepI(r.stepI);
     setViewI(r.stepI);
     setTooBroad(r.tooBroad);
@@ -741,9 +819,16 @@ export function App() {
       setErr(t(lang, "err.needKey"));
       return;
     }
+    const still = !fromUrl && sameHead(text, repeatHead) && Boolean(repeatChain);
+    const keptUrl = still ? sourceUrl : fromUrl;
+    if (!still) {
+      setRepeatChain("");
+      setRepeatStar(false);
+      setRepeatHead("");
+    }
     resetRun();
     setSource(text);
-    setSourceUrl(fromUrl);
+    setSourceUrl(keptUrl);
     setScreen("run");
     try {
       const data = await run<{
@@ -1094,6 +1179,7 @@ export function App() {
         answers,
       });
       setGrade(data);
+      const still = Boolean(repeatChain) && sameHead(source, repeatHead);
       const page: Page = {
         id: crypto.randomUUID(),
         at: Date.now(),
@@ -1116,10 +1202,16 @@ export function App() {
         analogyFb,
         altAnalogy,
         young: qa,
-        starred: false,
+        starred: still ? repeatStar : false,
         source,
         sourceUrl,
+        ...(still ? { chain: repeatChain } : {}),
       };
+      if (still) {
+        setRepeatChain("");
+        setRepeatStar(false);
+        setRepeatHead("");
+      }
       addPage(page);
       let next = getBook();
       if (user) {
@@ -1138,6 +1230,21 @@ export function App() {
 
   function toggleStar(p: Page) {
     persistPage({ ...p, starred: !p.starred });
+  }
+
+  function studyAgain(p: Page) {
+    const text = (p.source || "").trim();
+    if (!text) return;
+    const id = chainKey(p);
+    if (!p.chain) void persistPage({ ...p, chain: id });
+    const anyStar = book.some((x) => chainKey(x) === id && x.starred);
+    setRepeatChain(id);
+    setRepeatStar(anyStar);
+    setRepeatHead(text.slice(0, 80));
+    resetRun();
+    setSource(text);
+    setSourceUrl(p.sourceUrl || "");
+    goHome();
   }
 
   async function persistPage(page: Page) {
@@ -1467,7 +1574,7 @@ export function App() {
                 <p>{t(lang, videoLinks ? "home.pasteHintVideo" : "home.pasteHint")}</p>
                 <textarea
                   value={source}
-                  onChange={(e) => setSource(e.target.value)}
+                  onChange={(e) => putSource(e.target.value)}
                   placeholder={
                     videoLinks ? t(lang, "home.pastePhVideo") : t(lang, "home.pastePh")
                   }
@@ -1491,7 +1598,7 @@ export function App() {
                   <button
                     className="secondary"
                     onClick={() => {
-                      setSource(DEMO[lang]);
+                      putSource(DEMO[lang]);
                     }}
                   >
                     {t(lang, "home.demo")}
@@ -1515,8 +1622,7 @@ export function App() {
                             setErr(t(lang, "err.PPTX_EMPTY"));
                             return;
                           }
-                          setSource(text);
-                          setSourceUrl("");
+                          putSource(text, "");
                           setErr("");
                         } catch {
                           setErr(t(lang, "err.PPTX_BAD"));
@@ -1567,17 +1673,12 @@ export function App() {
               )}
               {book.length === 0 && <p className="hint">{t(lang, "book.empty")}</p>}
               <div className="book">
-                {[...book]
-                  .sort(
-                    (a, b) =>
-                      Number(Boolean(b.starred)) - Number(Boolean(a.starred)) || b.at - a.at
-                  )
-                  .map((p) => (
+                {groupChains(book).map((g) => (
                   <div
-                    key={p.id}
+                    key={chainKey(g.latest)}
                     className="page"
                     onClick={() => {
-                      setReading(p);
+                      setReading(g.latest);
                       setReviewDraft("");
                       setScreen("read");
                     }}
@@ -1585,26 +1686,41 @@ export function App() {
                     <div className="page-top">
                       <button
                         type="button"
-                        className={p.starred ? "star on" : "star"}
-                        aria-pressed={Boolean(p.starred)}
-                        aria-label={t(lang, p.starred ? "book.unstar" : "book.star")}
+                        className={g.latest.starred ? "star on" : "star"}
+                        aria-pressed={Boolean(g.latest.starred)}
+                        aria-label={t(lang, g.latest.starred ? "book.unstar" : "book.star")}
                         onClick={(e) => {
                           e.stopPropagation();
-                          toggleStar(p);
+                          toggleStar(g.latest);
                         }}
                       >
                         ★
                       </button>
-                      {dueAgain(p.starred, p.at) && (
-                        <span className="due">{dueLabel(lang, p.at)}</span>
+                      {dueAgain(g.latest.starred, g.latest.at) && (
+                        <span className="due">{dueLabel(lang, g.latest.at)}</span>
                       )}
-                      <b>{p.concept}</b>
-                      <span className="page-score">{t(lang, "book.score", { score: p.score ?? 0 })}</span>
+                      <b>{g.latest.concept}</b>
+                      <span className="page-score">{t(lang, "book.score", { score: g.latest.score ?? 0 })}</span>
                     </div>
-                    <small>
-                      {new Date(p.at).toLocaleString(LANG_LOCALE[lang])}
-                    </small>
-                    <p>{p.final}</p>
+                    <div className="page-meta">
+                      <small>
+                        {new Date(g.latest.at).toLocaleString(LANG_LOCALE[lang])}
+                      </small>
+                      {g.n > 1 && <span className="times">{countLabel(lang, g.n)}</span>}
+                      {(g.latest.source || "").trim() && (
+                        <button
+                          type="button"
+                          className="again"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            studyAgain(g.latest);
+                          }}
+                        >
+                          {t(lang, "book.again")}
+                        </button>
+                      )}
+                    </div>
+                    <p>{g.latest.final}</p>
                   </div>
                 ))}
               </div>
@@ -1624,14 +1740,44 @@ export function App() {
                 >
                   ★
                 </button>
-                {dueAgain(reading.starred, reading.at) && (
+                {pageIsLatest(book, reading) && dueAgain(reading.starred, reading.at) && (
                   <span className="due">{dueLabel(lang, reading.at)}</span>
                 )}
                 {reading.concept}
               </h1>
-              <p className="hint">
-                {new Date(reading.at).toLocaleString(LANG_LOCALE[lang])}
-              </p>
+              <div className="page-meta">
+                <p className="hint">
+                  {new Date(reading.at).toLocaleString(LANG_LOCALE[lang])}
+                </p>
+                {chainCount(book, reading) > 1 && (
+                  <span className="times">{countLabel(lang, chainCount(book, reading))}</span>
+                )}
+                {(reading.source || "").trim() && (
+                  <button type="button" className="again" onClick={() => studyAgain(reading)}>
+                    {t(lang, "book.again")}
+                  </button>
+                )}
+              </div>
+              {chainMates(book, reading).length > 0 && (
+                <div className="past">
+                  <p className="past-label">{t(lang, "book.past")}</p>
+                  {chainMates(book, reading).map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className="past-row"
+                      onClick={() => {
+                        setReading(p);
+                        setReviewDraft("");
+                      }}
+                    >
+                      <span>{new Date(p.at).toLocaleString(LANG_LOCALE[lang])}</span>
+                      <b>{p.concept}</b>
+                      <span>{t(lang, "book.score", { score: p.score ?? 0 })}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="grade" style={{ margin: "8px 0 16px" }}>
                 <div className="score">{reading.score ?? 0}</div>
                 <div>

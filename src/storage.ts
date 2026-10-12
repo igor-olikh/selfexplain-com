@@ -54,6 +54,9 @@ export type RunSave = {
   readingId: string | null;
   sourceUrl?: string;
   compassQs?: CompassQ[];
+  chain?: string;
+  keepStar?: boolean;
+  chainSource?: string;
   at?: number;
 };
 
@@ -224,6 +227,9 @@ export function parseRun(raw: unknown): RunSave | null {
     compassQs: Array.isArray(o.compassQs)
       ? (o.compassQs as RunSave["compassQs"])
       : [],
+    chain: String(o.chain || "").slice(0, 80),
+    keepStar: Boolean(o.keepStar),
+    chainSource: String(o.chainSource || "").slice(0, 80),
     at: Number(o.at) || 0,
   };
 }

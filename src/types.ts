@@ -69,6 +69,7 @@ export type Page = {
   starred?: boolean;
   source?: string;
   sourceUrl?: string;
+  chain?: string;
   answer_faults?: AnswerFault[];
   quiz?: { id: string; kind: string; prompt: string; answer: string }[];
   analogy?: string;

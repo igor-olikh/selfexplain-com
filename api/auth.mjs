@@ -397,6 +397,7 @@ function pageFromRow(row) {
     starred: Boolean(extra.starred),
     source: String(extra.source || "").slice(0, 100000),
     sourceUrl: String(extra.sourceUrl || "").slice(0, 500),
+    chain: String(extra.chain || "").slice(0, 80) || undefined,
     answer_faults: Array.isArray(extra.answer_faults)
       ? extra.answer_faults.slice(0, 3).map((f) => ({
           id: String(f?.id || "").slice(0, 40),
@@ -477,6 +478,7 @@ async function handleBookPost(request, env, user) {
       starred: Boolean(p.starred),
       source: clip(p.source, 100000),
       sourceUrl: clip(p.sourceUrl, 500),
+      chain: clip(p.chain, 80),
       answer_faults: Array.isArray(p.answer_faults)
         ? p.answer_faults.slice(0, 3).map((f) => ({
             id: clip(f?.id, 40),
@@ -645,6 +647,9 @@ function sanitizeRun(raw) {
         }
       : null,
     readingId: raw.readingId ? clip(raw.readingId, 80) : null,
+    chain: clip(raw.chain, 80),
+    keepStar: Boolean(raw.keepStar),
+    chainSource: clip(raw.chainSource, 80),
     at: Number(raw.at) || Date.now(),
   };
 }
