@@ -329,6 +329,16 @@ function sameHead(text: string, head: string) {
   return h.length > 0 && text.trim().startsWith(h);
 }
 
+function urlsMatch(a: string, b: string) {
+  const left = asHref(a);
+  const right = asHref(b);
+  return Boolean(left && right && left === right);
+}
+
+function againSeed(pages: Page[]) {
+  return originUrl(pages) || (pages[0]?.source || "").trim();
+}
+
 function pageIsLatest(pages: Page[], page: Page) {
   const k = chainKey(page);
   return !pages.some((p) => chainKey(p) === k && p.at > page.at);
@@ -810,15 +820,27 @@ export function App() {
     }
   }
 
+  function readyToStart(text: string) {
+    const raw = text.trim();
+    const repeatLink =
+      Boolean(repeatChain) && (sameHead(raw, repeatHead) || urlsMatch(raw, sourceUrl));
+    if ((videoLinks || repeatLink) && isVideoUrl(raw)) return true;
+    return countWords(raw) >= 40;
+  }
+
   async function start() {
     let text = source.trim();
+    const pasted = text;
+    const linked =
+      Boolean(repeatChain) &&
+      (sameHead(pasted, repeatHead) || urlsMatch(pasted, sourceUrl));
     let fromUrl = "";
-    if (videoLinks && isVideoUrl(text)) {
-      fromUrl = text;
+    if ((videoLinks || linked) && isVideoUrl(pasted)) {
+      fromUrl = pasted;
       setBusy(true);
       setErr("");
       try {
-        const pulled = await pullTranscript(text);
+        const pulled = await pullTranscript(pasted);
         text = String(pulled.text || "").trim();
         setSource(text);
       } catch (e) {
@@ -842,9 +864,8 @@ export function App() {
       setErr(t(lang, "err.needKey"));
       return;
     }
-    const still = !fromUrl && sameHead(text, repeatHead) && Boolean(repeatChain);
-    const keptUrl = still ? sourceUrl : fromUrl;
-    if (!still) {
+    const keptUrl = fromUrl || (linked ? sourceUrl : "");
+    if (!linked) {
       setRepeatChain("");
       setRepeatStar(false);
       setRepeatHead("");
@@ -1202,7 +1223,7 @@ export function App() {
         answers,
       });
       setGrade(data);
-      const still = Boolean(repeatChain) && sameHead(source, repeatHead);
+      const still = Boolean(repeatChain);
       const page: Page = {
         id: crypto.randomUUID(),
         at: Date.now(),
@@ -1256,17 +1277,19 @@ export function App() {
   }
 
   function studyAgain(p: Page) {
-    const text = (p.source || "").trim();
-    if (!text) return;
+    const mates = book.filter((x) => x.id !== p.id && chainKey(x) === chainKey(p));
+    const seed = againSeed([p, ...mates]);
+    if (!seed) return;
     const id = chainKey(p);
     if (!p.chain) void persistPage({ ...p, chain: id });
     const anyStar = book.some((x) => chainKey(x) === id && x.starred);
+    const url = isVideoUrl(seed) ? seed : "";
     setRepeatChain(id);
     setRepeatStar(anyStar);
-    setRepeatHead(text.slice(0, 80));
+    setRepeatHead(seed.slice(0, 80));
     resetRun();
-    setSource(text);
-    setSourceUrl(p.sourceUrl || "");
+    setSource(seed);
+    setSourceUrl(url);
     goHome();
   }
 
@@ -1606,15 +1629,8 @@ export function App() {
                   <button
                     className="primary"
                     onClick={start}
-                    disabled={
-                      busy ||
-                      (!(videoLinks && isVideoUrl(source)) && countWords(source) < 40)
-                    }
-                    title={
-                      !(videoLinks && isVideoUrl(source)) && countWords(source) < 40
-                        ? t(lang, "wait.source")
-                        : undefined
-                    }
+                    disabled={busy || !readyToStart(source)}
+                    title={!readyToStart(source) ? t(lang, "wait.source") : undefined}
                   >
                     {t(lang, "home.start")}
                   </button>
@@ -1655,11 +1671,9 @@ export function App() {
                   </label>
                   <WaitNote
                     text={
-                      busy && videoLinks && isVideoUrl(source)
+                      busy && isVideoUrl(source) && (videoLinks || Boolean(repeatChain))
                         ? t(lang, "wait.video")
-                        : !busy &&
-                            !(videoLinks && isVideoUrl(source)) &&
-                            countWords(source) < 40
+                        : !busy && !readyToStart(source)
                           ? t(lang, "wait.source")
                           : undefined
                     }
@@ -1730,7 +1744,7 @@ export function App() {
                         {new Date(g.latest.at).toLocaleString(LANG_LOCALE[lang])}
                       </small>
                       {g.n > 1 && <span className="times">{countLabel(lang, g.n)}</span>}
-                      {(g.latest.source || "").trim() && (
+                      {againSeed([g.latest, ...g.rest]) && (
                         <button
                           type="button"
                           className="again"
@@ -1787,7 +1801,7 @@ export function App() {
                 {chainCount(book, reading) > 1 && (
                   <span className="times">{countLabel(lang, chainCount(book, reading))}</span>
                 )}
-                {(reading.source || "").trim() && (
+                {againSeed([reading, ...chainMates(book, reading)]) && (
                   <button type="button" className="again" onClick={() => studyAgain(reading)}>
                     {t(lang, "book.again")}
                   </button>
