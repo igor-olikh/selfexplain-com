@@ -978,6 +978,37 @@ h1.station .star.on { color: var(--amber); }
   margin: 6px 0 0;
 }
 .page-meta .hint { margin: 0; }
+a.origin-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  text-decoration: none;
+  color: inherit;
+}
+.origin-name { flex-shrink: 0; color: var(--chalk-dim); }
+.page .origin-name { color: var(--ink-soft); }
+.origin {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--amber);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.page .origin {
+  color: var(--ink);
+  white-space: nowrap;
+}
+.origin-line.open .origin {
+  white-space: normal;
+  overflow: visible;
+  word-break: break-all;
+}
 .times {
   flex-shrink: 0;
   font-size: 12px;

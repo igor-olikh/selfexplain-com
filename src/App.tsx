@@ -301,6 +301,29 @@ function chainKey(p: Page) {
   return p.chain || p.id;
 }
 
+function asHref(raw: string) {
+  const s = raw.trim();
+  if (!s) return "";
+  return /^https?:\/\//i.test(s) ? s : "https://" + s;
+}
+
+function videoUrlIn(text: string) {
+  const first = (text || "").trim().split(/\s+/)[0]?.replace(/[),.;]+$/, "") || "";
+  return first && isVideoUrl(first) ? first : "";
+}
+
+function originUrl(pages: Page[]) {
+  for (const p of pages) {
+    const saved = (p.sourceUrl || "").trim();
+    if (saved) return saved;
+  }
+  for (const p of pages) {
+    const found = videoUrlIn(p.source || "");
+    if (found) return found;
+  }
+  return "";
+}
+
 function sameHead(text: string, head: string) {
   const h = head.trim();
   return h.length > 0 && text.trim().startsWith(h);
@@ -1720,6 +1743,18 @@ export function App() {
                         </button>
                       )}
                     </div>
+                    {originUrl([g.latest, ...g.rest]) && (
+                      <a
+                        className="origin-line"
+                        href={asHref(originUrl([g.latest, ...g.rest]))}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <span className="origin-name">{t(lang, "book.from")}</span>
+                        <span className="origin">{originUrl([g.latest, ...g.rest])}</span>
+                      </a>
+                    )}
                     <p>{g.latest.final}</p>
                   </div>
                 ))}
@@ -1758,6 +1793,17 @@ export function App() {
                   </button>
                 )}
               </div>
+              {originUrl([reading, ...chainMates(book, reading)]) && (
+                <a
+                  className="origin-line open"
+                  href={asHref(originUrl([reading, ...chainMates(book, reading)]))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="origin-name">{t(lang, "book.from")}</span>
+                  <span className="origin">{originUrl([reading, ...chainMates(book, reading)])}</span>
+                </a>
+              )}
               {chainMates(book, reading).length > 0 && (
                 <div className="past">
                   <p className="past-label">{t(lang, "book.past")}</p>
