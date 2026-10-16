@@ -454,6 +454,27 @@ async function handleBookPost(request, env, user) {
     const final = String(p.final || "").slice(0, 20000);
     const score = Math.max(0, Math.min(10, Number(p.score) || 0));
     const at = Number(p.at) || Date.now();
+    let sourceUrl = clip(p.sourceUrl, 500);
+    if (!sourceUrl) {
+      const prev = await env.DB.prepare(
+        "SELECT grade_json FROM pages WHERE id = ? AND user_id = ?"
+      )
+        .bind(p.id, user.id)
+        .first();
+      if (prev?.grade_json) {
+        try {
+          const old = JSON.parse(prev.grade_json);
+          const oldUrl = clip(old.sourceUrl, 500);
+          const sameText =
+            oldUrl &&
+            String(old.source || "").slice(0, 80) &&
+            String(old.source || "").slice(0, 80) === String(p.source || "").slice(0, 80);
+          if (sameText) sourceUrl = oldUrl;
+        } catch {
+          /* keep empty */
+        }
+      }
+    }
     const grade_json = JSON.stringify({
       verdict: String(p.verdict || "").slice(0, 4000),
       owned: Array.isArray(p.owned) ? p.owned.slice(0, 20).map((x) => String(x).slice(0, 400)) : [],
@@ -477,7 +498,7 @@ async function handleBookPost(request, env, user) {
       chatSeed: String(p.chatSeed || "").slice(0, 800),
       starred: Boolean(p.starred),
       source: clip(p.source, 100000),
-      sourceUrl: clip(p.sourceUrl, 500),
+      sourceUrl,
       chain: clip(p.chain, 80),
       answer_faults: Array.isArray(p.answer_faults)
         ? p.answer_faults.slice(0, 3).map((f) => ({
@@ -674,6 +695,24 @@ async function handleRunPut(request, env, user) {
   const body = await request.json().catch(() => ({}));
   const run = sanitizeRun(body.run);
   if (!run) return json({ error: "EMPTY" }, 400);
+  if (!run.sourceUrl) {
+    const prev = await env.DB.prepare("SELECT run_json FROM runs WHERE user_id = ?")
+      .bind(user.id)
+      .first();
+    if (prev?.run_json) {
+      try {
+        const old = JSON.parse(prev.run_json);
+        const oldUrl = clip(old.sourceUrl, 500);
+        const sameText =
+          oldUrl &&
+          String(old.source || "").slice(0, 80) &&
+          String(old.source || "").slice(0, 80) === String(run.source || "").slice(0, 80);
+        if (sameText) run.sourceUrl = oldUrl;
+      } catch {
+        /* keep empty */
+      }
+    }
+  }
   const at = Date.now();
   run.at = at;
   await env.DB.prepare(

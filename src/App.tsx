@@ -383,6 +383,7 @@ export function App() {
   });
   const [source, setSource] = useState(boot?.source || "");
   const [sourceUrl, setSourceUrl] = useState(boot?.sourceUrl || "");
+  const linkRef = useRef(boot?.sourceUrl || "");
   const [repeatChain, setRepeatChain] = useState(boot?.chain || "");
   const [repeatStar, setRepeatStar] = useState(Boolean(boot?.keepStar));
   const [repeatHead, setRepeatHead] = useState(boot?.chainSource || "");
@@ -833,16 +834,21 @@ export function App() {
     const pasted = text;
     const linked =
       Boolean(repeatChain) &&
-      (sameHead(pasted, repeatHead) || urlsMatch(pasted, sourceUrl));
+      (sameHead(pasted, repeatHead) || urlsMatch(pasted, sourceUrl) || urlsMatch(pasted, linkRef.current));
     let fromUrl = "";
-    if ((videoLinks || linked) && isVideoUrl(pasted)) {
+    const pulling = (videoLinks || linked) && isVideoUrl(pasted);
+    if (!getKey() && !envKey) {
+      openKey();
+      setErr(t(lang, "err.needKey"));
+      return;
+    }
+    if (pulling) {
       fromUrl = pasted;
       setBusy(true);
       setErr("");
       try {
         const pulled = await pullTranscript(pasted);
         text = String(pulled.text || "").trim();
-        setSource(text);
       } catch (e) {
         setErr(e instanceof Error ? e.message : t(lang, "err.generic"));
         setBusy(false);
@@ -859,18 +865,14 @@ export function App() {
       setErr(t(lang, "err.short"));
       return;
     }
-    if (!getKey() && !envKey) {
-      openKey();
-      setErr(t(lang, "err.needKey"));
-      return;
-    }
-    const keptUrl = fromUrl || (linked ? sourceUrl : "");
+    const keptUrl = fromUrl || (linked ? sourceUrl || linkRef.current : "");
     if (!linked) {
       setRepeatChain("");
       setRepeatStar(false);
       setRepeatHead("");
     }
     resetRun();
+    linkRef.current = keptUrl;
     setSource(text);
     setSourceUrl(keptUrl);
     setScreen("run");
@@ -1224,6 +1226,7 @@ export function App() {
       });
       setGrade(data);
       const still = Boolean(repeatChain);
+      const savedUrl = (sourceUrl || linkRef.current || "").trim();
       const page: Page = {
         id: crypto.randomUUID(),
         at: Date.now(),
@@ -1248,7 +1251,7 @@ export function App() {
         young: qa,
         starred: still ? repeatStar : false,
         source,
-        sourceUrl,
+        sourceUrl: savedUrl,
         ...(still ? { chain: repeatChain } : {}),
       };
       if (still) {
@@ -1288,6 +1291,7 @@ export function App() {
     setRepeatStar(anyStar);
     setRepeatHead(seed.slice(0, 80));
     resetRun();
+    linkRef.current = url;
     setSource(seed);
     setSourceUrl(url);
     goHome();
