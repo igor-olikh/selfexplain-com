@@ -22,7 +22,7 @@ Hard rules:
 - NEVER give a model-answer paragraph "so they can compare".
 - Use the source as ground for meaning: to pick a sharp concept, to detect real breaks, to pull short verbatim passages, to write questions, to grade. Do not use it as a script they must recite.
 - If they are wrong, do not correct with a lecture. Ask a question that makes the break visible.
-- Match the learner's language (the language they write in). The UI language is a fallback.
+- The REPLY LANGUAGE in the user message is law for every string you write. It is the language of the pasted source. These English instructions do not make the reply English. The site's button language does not override the source. If the source is not clearly one language, match the language they write in, then the UI language. Quoted source and marked terms stay verbatim.
 - Simple words. Short sentences. No cheerleading. No "great job". Honesty is the kindness.
 - Return ONLY valid JSON. No markdown fences.`;
 
@@ -42,6 +42,8 @@ TERMS and topic sentences MUST come only from the 1–3 concepts you extracted, 
 
 Do not pick "you", "your", "ты", "твой", "ваш", or any phrase that is just the text talking to the reader. They must appear in the SOURCE. Not a sentence. Not a whole topic restated. The learner will tap some and must say them in their explanation, then unpack them.
 
+Concept name and hook follow REPLY LANGUAGE. A Russian source gets a Russian name and a Russian hook. Do not title the idea in English.
+
 Also return 4–10 short verbatim SOURCE sentences that belong to those 1–3 concepts (the bits a learner would reread for those ideas). Copy letters exactly. No paraphrase.
 
 JSON:
@@ -49,7 +51,7 @@ JSON:
   "too_broad": boolean,
   "warning": string | null,
   "concepts": [
-    { "id": "c1", "name": "short concrete name", "hook": "one sentence: what would it mean to really understand this", "size": "small|ok|wide" }
+    { "id": "c1", "name": "short concrete name in the REPLY LANGUAGE", "hook": "one sentence in the REPLY LANGUAGE: what it would mean to really understand this", "size": "small|ok|wide" }
   ],
   "terms": ["short term", "..."],
   "topic_passages": ["verbatim sentence from source", "..."]
@@ -447,7 +449,14 @@ function coerceTerms(raw, source, concepts, topicHay) {
     else phrases.push(s);
   };
   for (const item of Array.isArray(raw) ? raw : []) take(item, true);
-  for (const c of Array.isArray(concepts) ? concepts : []) take(c?.name, false);
+  for (const c of Array.isArray(concepts) ? concepts : []) {
+    const name = String(c?.name || "");
+    const src = scriptCounts(source);
+    const nm = scriptCounts(name);
+    const letters = nm.cyr + nm.lat;
+    if (letters >= 8 && src.cyr > src.lat && nm.lat > nm.cyr) continue;
+    take(name, false);
+  }
   return [...singles, ...phrases].slice(0, 8);
 }
 
@@ -590,6 +599,93 @@ async function handleTest(request, env, body) {
   }
 }
 
+function scriptCounts(text) {
+  let cyr = 0;
+  let lat = 0;
+  let uk = 0;
+  let ru = 0;
+  for (const ch of String(text || "")) {
+    const c = ch.toLowerCase();
+    if (/[а-яёіїєґ]/.test(c)) {
+      cyr++;
+      if ("іїєґ".includes(c)) uk++;
+      if ("ыэъё".includes(c)) ru++;
+    } else if (c >= "a" && c <= "z") lat++;
+  }
+  return { cyr, lat, uk, ru };
+}
+
+export function sourceReplyLang(source, ui) {
+  const { cyr, lat, uk, ru } = scriptCounts(source);
+  const letters = cyr + lat;
+  if (letters >= 40 && cyr >= 20 && cyr / letters >= 0.45) {
+    if (uk >= 4 && uk > ru) return "uk";
+    return "ru";
+  }
+  return ui === "uk" || ui === "ru" ? ui : "en";
+}
+
+function replyName(code) {
+  if (code === "uk") return "Ukrainian";
+  if (code === "ru") return "Russian";
+  return "English";
+}
+
+function composedBits(step, data) {
+  if (!data || typeof data !== "object") return [];
+  const out = [];
+  const add = (v) => {
+    const s = String(v || "").trim();
+    if (s) out.push(s);
+  };
+  if (step === "focus") {
+    add(data.warning);
+    for (const c of data.concepts || []) {
+      add(c?.name);
+      add(c?.hook);
+    }
+  } else if (step === "young" || step === "review") {
+    add(data.question);
+  } else if (step === "young_hint" || step === "quiz_hint") {
+    add(data.answer);
+  } else if (step === "gaps") {
+    add(data.summary);
+    for (const h of data.holes || []) {
+      add(h?.why);
+      add(h?.look_for);
+      add(h?.in_text);
+    }
+  } else if (step === "material") {
+    for (const row of data.passages || []) add(row?.pointer);
+  } else if (step === "analogy") {
+    for (const s of data.maps || []) add(s);
+    for (const s of data.breaks || []) add(s);
+    add(data.question);
+  } else if (step === "analogy_other") {
+    add(data.analogy);
+  } else if (step === "quiz") {
+    for (const q of data.questions || []) add(q?.prompt);
+  } else if (step === "grade") {
+    add(data.verdict);
+    add(data.next);
+    for (const s of data.owned || []) add(s);
+    for (const s of data.still_fake || []) add(s);
+    for (const f of data.answer_faults || []) add(f?.fault);
+  }
+  return out;
+}
+
+export function proseOk(code, step, data) {
+  if (code === "en") return true;
+  for (const bit of composedBits(step, data)) {
+    const { cyr, lat } = scriptCounts(bit);
+    const letters = cyr + lat;
+    if (letters < 8) continue;
+    if (cyr / letters < 0.4) return false;
+  }
+  return true;
+}
+
 async function handleStep(request, env, body) {
   const t0 = Date.now();
   const step = body?.step;
@@ -630,6 +726,8 @@ async function handleStep(request, env, body) {
   }
   const uiLang =
     body?.lang === "uk" ? "Ukrainian" : body?.lang === "ru" ? "Russian" : "English";
+  const replyCode = sourceReplyLang(source, body?.lang);
+  const replyWord = replyName(replyCode);
 
   const userParts = [];
   if (source) userParts.push(`SOURCE:\n${source}`);
@@ -717,25 +815,53 @@ async function handleStep(request, env, body) {
     userParts.push(`ANSWER FAULTS:\n${JSON.stringify(p.answer_faults, null, 2)}`);
   }
   userParts.push(
-    `UI language: ${uiLang}. Write warning, hook, question, why, look_for, in_text, pointer, summary, verdict, quiz prompts, maps, breaks, owned, still_fake, next in this language — unless the learner is clearly writing in another language, then follow the learner. Quoted source stays verbatim.`
+    `REPLY LANGUAGE: ${replyWord}. This is law for the whole lesson, because the pasted source is ${replyWord}. Write every string you compose in ${replyWord}: name, warning, hook, question, why, look_for, in_text, pointer, summary, verdict, quiz prompt, maps, breaks, owned, still_fake, next, answer, analogy, fault. Concept names and hooks too. Do not use English for them when REPLY LANGUAGE is ${replyWord}. Terms and quoted source stay verbatim. The site buttons are ${uiLang}. Ignore the buttons for your reply.`
   );
   userParts.push(`Do the ${step} task. JSON only.`);
 
+  const temperature =
+    step === "young" || step === "analogy" || step === "analogy_other" || step === "review"
+      ? 0.5
+      : 0.25;
+  const messages = [
+    { role: "system", content: `${SYSTEM}\n\n${inst}` },
+    { role: "user", content: userParts.join("\n\n") },
+  ];
+
   try {
-    const { json: data, model } = await openrouter({
+    let { json: data, model } = await openrouter({
       key,
       model: body?.model,
       reasoning: body?.reasoning,
       env,
-      temperature:
-        step === "young" || step === "analogy" || step === "analogy_other" || step === "review"
-          ? 0.5
-          : 0.25,
-      messages: [
-        { role: "system", content: `${SYSTEM}\n\n${inst}` },
-        { role: "user", content: userParts.join("\n\n") },
-      ],
+      temperature,
+      messages,
     });
+    if (!proseOk(replyCode, step, data)) {
+      try {
+        const again = await openrouter({
+          key,
+          model: body?.model,
+          reasoning: body?.reasoning,
+          env,
+          temperature: 0.2,
+          messages: [
+            ...messages,
+            { role: "assistant", content: JSON.stringify(data) },
+            {
+              role: "user",
+              content: `WRONG LANGUAGE. Rewrite that JSON. Every composed string, including name and hook, must be ${replyWord}. Quoted source stays verbatim.`,
+            },
+          ],
+        });
+        if (proseOk(replyCode, step, again.json)) {
+          data = again.json;
+          model = again.model;
+        }
+      } catch {
+        // Keep the first reply. A failed retry must not drop the lesson.
+      }
+    }
     if (step === "quiz" && Array.isArray(data?.questions) && data.questions[1]) {
       data.questions[1].kind = siblings.length ? "contrast" : "whatif";
     }
