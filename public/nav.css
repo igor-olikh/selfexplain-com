@@ -14,12 +14,19 @@
   text-decoration: none;
   background: none;
   border: 0;
+  color: #ff0000;
+}
+.brand:link,
+.brand:visited,
+.brand:hover,
+.brand:active {
+  color: #ff0000;
 }
 .brand strong {
   letter-spacing: 0.38em;
   font-weight: 500;
   font-size: 13px;
-  color: inherit;
+  color: #ff0000;
 }
 .brand span {
   letter-spacing: 0.04em;
