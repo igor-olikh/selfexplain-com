@@ -143,7 +143,7 @@ async function youtubeDirectOnce(id, lang, endpoint) {
       contentCheckOk: true,
       racyCheckOk: true,
     }),
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(7000),
   });
   if (!res.ok) throw fail("VIDEO_FETCH");
   const data = await res.json();
@@ -163,7 +163,7 @@ async function youtubeDirectOnce(id, lang, endpoint) {
     const url = base.includes("fmt=") ? base : `${base}&fmt=json3`;
     let cap;
     try {
-      cap = await fetch(url, { headers: { "User-Agent": YT_UA }, signal: AbortSignal.timeout(12000) });
+      cap = await fetch(url, { headers: { "User-Agent": YT_UA }, signal: AbortSignal.timeout(7000) });
     } catch {
       sawHttpFail = true;
       continue;
@@ -178,25 +178,6 @@ async function youtubeDirectOnce(id, lang, endpoint) {
     return title ? `${title}\n\n${text}` : text;
   }
   throw fail(sawHttpFail ? "VIDEO_FETCH" : "VIDEO_NO_CAPTIONS");
-}
-
-async function youtubeDirect(id, lang) {
-  const hosts = [
-    "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
-    "https://youtubei.googleapis.com/youtubei/v1/player?prettyPrint=false",
-  ];
-  let last = fail("VIDEO_FETCH");
-  for (const endpoint of hosts) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        return await youtubeDirectOnce(id, lang, endpoint);
-      } catch (e) {
-        last = e?.code ? e : fail("VIDEO_FETCH");
-        if (last.code === "VIDEO_NO_CAPTIONS") throw last;
-      }
-    }
-  }
-  throw last;
 }
 
 const CAPTION_MS = 7 * 24 * 60 * 60 * 1000;
@@ -252,17 +233,21 @@ async function storeCaption(env, id, lang, text) {
 
 async function youtubeTranscript(id, lang, env) {
   const key = wantLang(lang);
-  try {
-    const text = await youtubeDirect(id, lang);
-    await storeCaption(env, id, key, text);
-    return { text, kind: "youtube" };
-  } catch (e) {
-    if (e?.code !== "VIDEO_NO_CAPTIONS") {
+  const endpoint = "https://www.youtube.com/youtubei/v1/player?prettyPrint=false";
+  let last = fail("VIDEO_FETCH");
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const text = await youtubeDirectOnce(id, lang, endpoint);
+      await storeCaption(env, id, key, text);
+      return { text, kind: "youtube" };
+    } catch (e) {
+      last = e?.code ? e : fail("VIDEO_FETCH");
+      if (last.code === "VIDEO_NO_CAPTIONS") throw last;
       const saved = await cachedCaption(env, id, key);
       if (saved.length >= 80) return { text: saved, kind: "youtube" };
     }
-    throw e?.code ? e : fail("VIDEO_FETCH");
   }
+  throw last;
 }
 
 function extractArray(html, key) {
