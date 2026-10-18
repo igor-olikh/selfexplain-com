@@ -5,7 +5,7 @@ import { dispatchTranscript } from "../../api/transcript.mjs";
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
   if (path.startsWith("/api/transcript")) {
-    return dispatchTranscript(context.request);
+    return dispatchTranscript(context.request, context.env);
   }
   if (
     path.startsWith("/api/auth") ||
