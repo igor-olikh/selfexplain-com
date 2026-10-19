@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DEMO } from "./demo";
+import { nextStar, starLevel } from "./star";
 import {
   authMe,
   fetchBook,
@@ -272,8 +273,22 @@ function daysSince(at: number, now = Date.now()) {
   return Math.floor((now - at) / DAY_MS);
 }
 
-function dueAgain(starred: boolean | undefined, at: number, now = Date.now()) {
-  return Boolean(starred) && daysSince(at, now) >= DUE_DAYS;
+function dueAgain(starred: unknown, at: number, now = Date.now()) {
+  return starLevel(starred) > 0 && daysSince(at, now) >= DUE_DAYS;
+}
+
+function starClass(v: unknown) {
+  const n = starLevel(v);
+  if (n === 2) return "star more";
+  if (n === 1) return "star on";
+  return "star";
+}
+
+function starTip(lang: Lang, v: unknown) {
+  const n = starLevel(v);
+  if (n === 2) return t(lang, "book.unstar");
+  if (n === 1) return t(lang, "book.starMore");
+  return t(lang, "book.star");
 }
 
 function dueLabel(lang: Lang, at: number, now = Date.now()) {
@@ -368,7 +383,7 @@ function groupChains(pages: Page[]) {
   });
   groups.sort(
     (a, b) =>
-      Number(Boolean(b.latest.starred)) - Number(Boolean(a.latest.starred)) ||
+      starLevel(b.latest.starred) - starLevel(a.latest.starred) ||
       b.latest.at - a.latest.at
   );
   return groups;
@@ -385,7 +400,7 @@ export function App() {
   const [sourceUrl, setSourceUrl] = useState(boot?.sourceUrl || "");
   const linkRef = useRef(boot?.sourceUrl || "");
   const [repeatChain, setRepeatChain] = useState(boot?.chain || "");
-  const [repeatStar, setRepeatStar] = useState(Boolean(boot?.keepStar));
+  const [repeatStar, setRepeatStar] = useState(starLevel(boot?.keepStar));
   const [repeatHead, setRepeatHead] = useState(boot?.chainSource || "");
   const [stepI, setStepI] = useState(boot?.stepI || 0);
   const [viewI, setViewI] = useState(boot?.stepI || 0);
@@ -662,7 +677,7 @@ export function App() {
     const drop = Boolean(repeatChain) && !sameHead(text, repeatHead);
     if (drop) {
       setRepeatChain("");
-      setRepeatStar(false);
+      setRepeatStar(0);
       setRepeatHead("");
     }
     setSource(text);
@@ -738,7 +753,7 @@ export function App() {
     setSource(r.source);
     setSourceUrl(r.sourceUrl || "");
     setRepeatChain(r.chain || "");
-    setRepeatStar(Boolean(r.keepStar));
+    setRepeatStar(starLevel(r.keepStar));
     setRepeatHead(r.chainSource || "");
     setStepI(r.stepI);
     setViewI(r.stepI);
@@ -868,7 +883,7 @@ export function App() {
     const keptUrl = fromUrl || (linked ? sourceUrl || linkRef.current : "");
     if (!linked) {
       setRepeatChain("");
-      setRepeatStar(false);
+      setRepeatStar(0);
       setRepeatHead("");
     }
     resetRun();
@@ -1249,14 +1264,14 @@ export function App() {
         analogyFb,
         altAnalogy,
         young: qa,
-        starred: still ? repeatStar : false,
+        starred: still ? starLevel(repeatStar) : 0,
         source,
         sourceUrl: savedUrl,
         ...(still ? { chain: repeatChain } : {}),
       };
       if (still) {
         setRepeatChain("");
-        setRepeatStar(false);
+        setRepeatStar(0);
         setRepeatHead("");
       }
       addPage(page);
@@ -1276,7 +1291,7 @@ export function App() {
   }
 
   function toggleStar(p: Page) {
-    persistPage({ ...p, starred: !p.starred });
+    persistPage({ ...p, starred: nextStar(p.starred) });
   }
 
   function studyAgain(p: Page) {
@@ -1285,10 +1300,13 @@ export function App() {
     if (!seed) return;
     const id = chainKey(p);
     if (!p.chain) void persistPage({ ...p, chain: id });
-    const anyStar = book.some((x) => chainKey(x) === id && x.starred);
+    const kept = book.reduce(
+      (max, x) => (chainKey(x) === id ? Math.max(max, starLevel(x.starred)) : max),
+      0
+    );
     const url = isVideoUrl(seed) ? seed : "";
     setRepeatChain(id);
-    setRepeatStar(anyStar);
+    setRepeatStar(starLevel(kept));
     setRepeatHead(seed.slice(0, 80));
     resetRun();
     linkRef.current = url;
@@ -1727,9 +1745,9 @@ export function App() {
                     <div className="page-top">
                       <button
                         type="button"
-                        className={g.latest.starred ? "star on" : "star"}
-                        aria-pressed={Boolean(g.latest.starred)}
-                        aria-label={t(lang, g.latest.starred ? "book.unstar" : "book.star")}
+                        className={starClass(g.latest.starred)}
+                        aria-pressed={starLevel(g.latest.starred) > 0}
+                        aria-label={starTip(lang, g.latest.starred)}
                         onClick={(e) => {
                           e.stopPropagation();
                           toggleStar(g.latest);
@@ -1786,9 +1804,9 @@ export function App() {
               <h1 className="station">
                 <button
                   type="button"
-                  className={reading.starred ? "star on" : "star"}
-                  aria-pressed={Boolean(reading.starred)}
-                  aria-label={t(lang, reading.starred ? "book.unstar" : "book.star")}
+                  className={starClass(reading.starred)}
+                  aria-pressed={starLevel(reading.starred) > 0}
+                  aria-label={starTip(lang, reading.starred)}
                   onClick={() => toggleStar(reading)}
                 >
                   ★

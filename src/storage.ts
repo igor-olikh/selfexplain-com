@@ -1,4 +1,5 @@
 import type { Lang } from "./i18n";
+import { starLevel } from "./star";
 import type { CompassQ } from "./compass";
 import type {
   Concept,
@@ -55,7 +56,7 @@ export type RunSave = {
   sourceUrl?: string;
   compassQs?: CompassQ[];
   chain?: string;
-  keepStar?: boolean;
+  keepStar?: boolean | 0 | 1 | 2;
   chainSource?: string;
   at?: number;
 };
@@ -139,14 +140,14 @@ function normalizePageChat(p: Page): Page {
     }
   }
   if (lastKid) pending = lastKid;
-  return { ...p, chat, pendingQ: pending, chatSeed: seed, starred: Boolean(p.starred) };
+  return { ...p, chat, pendingQ: pending, chatSeed: seed, starred: starLevel(p.starred) };
 }
 
 export function getBook(): Page[] {
   try {
     const raw = localStorage.getItem(BOOK);
     const list = raw ? (JSON.parse(raw) as Page[]) : [];
-    return list.map((p) => ({ ...normalizePageChat(p), starred: Boolean(p.starred) }));
+    return list.map((p) => ({ ...normalizePageChat(p), starred: starLevel(p.starred) }));
   } catch {
     return [];
   }
@@ -228,7 +229,7 @@ export function parseRun(raw: unknown): RunSave | null {
       ? (o.compassQs as RunSave["compassQs"])
       : [],
     chain: String(o.chain || "").slice(0, 80),
-    keepStar: Boolean(o.keepStar),
+    keepStar: starLevel(o.keepStar),
     chainSource: String(o.chainSource || "").slice(0, 80),
     at: Number(o.at) || 0,
   };

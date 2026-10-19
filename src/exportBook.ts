@@ -1,3 +1,4 @@
+import { starLevel } from "./star";
 import type { Page } from "./types";
 
 function bullets(title: string, items?: string[]) {
@@ -14,7 +15,7 @@ function block(title: string, text?: string) {
 
 export function notebookMarkdown(pages: Page[]) {
   const ordered = [...pages].sort(
-    (a, b) => Number(Boolean(b.starred)) - Number(Boolean(a.starred)) || b.at - a.at
+    (a, b) => starLevel(b.starred) - starLevel(a.starred) || b.at - a.at
   );
   const when = new Date().toISOString();
   let out = `# SelfExplain notebook
@@ -23,7 +24,7 @@ This file is one learner's finished rounds from selfexplain.com.
 Each \`##\` section is one notebook page. Read the field names below before the pages.
 
 - **Concept** — the single idea of that round.
-- **Starred** — the learner marked this page as a favorite.
+- **Starred** — no, yes, or more. more is the stronger favorite.
 - **Score** — 0 to 10, after the closed-book quiz at the end (Nail).
 - **Verdict** — the examiner's short judgment.
 - **You own this** — what the examiner thinks the learner actually understands.
@@ -52,7 +53,8 @@ Exported: ${when}
     const date = new Date(p.at).toISOString();
     out += `## ${i + 1}. ${p.concept || "Untitled"}\n\n`;
     out += `- **When:** ${date}\n`;
-    out += `- **Starred:** ${p.starred ? "yes" : "no"}\n`;
+    const mark = starLevel(p.starred);
+    out += `- **Starred:** ${mark === 2 ? "more" : mark === 1 ? "yes" : "no"}\n`;
     out += `- **Score:** ${p.score ?? 0}/10\n\n`;
     out += block("Verdict", p.verdict);
     out += bullets("You own this", p.owned);

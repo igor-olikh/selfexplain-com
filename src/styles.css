@@ -952,6 +952,11 @@ span.term.miss {
   color: var(--amber);
   opacity: 1;
 }
+.star.more {
+  color: transparent;
+  -webkit-text-stroke: 1.6px var(--amber);
+  opacity: 1;
+}
 .due {
   flex-shrink: 0;
   font-size: 11px;
@@ -972,6 +977,10 @@ h1.station .star {
   color: var(--chalk-dim);
 }
 h1.station .star.on { color: var(--amber); }
+h1.station .star.more {
+  color: transparent;
+  -webkit-text-stroke: 1.6px var(--amber);
+}
 .page-score {
   flex-shrink: 0;
   font-size: 22px;

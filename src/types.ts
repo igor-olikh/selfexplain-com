@@ -66,7 +66,7 @@ export type Page = {
   chat?: QA[];
   pendingQ?: string;
   chatSeed?: string;
-  starred?: boolean;
+  starred?: boolean | 0 | 1 | 2;
   source?: string;
   sourceUrl?: string;
   chain?: string;

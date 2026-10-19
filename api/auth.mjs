@@ -40,6 +40,11 @@ function clearCookie(name, request, sameSite = "Lax") {
   return cookie(name, "", request, { maxAge: 0, sameSite });
 }
 
+function starLevel(v) {
+  const n = v === true ? 1 : Number(v);
+  return n === 2 ? 2 : n === 1 ? 1 : 0;
+}
+
 function readCookie(request, name) {
   const raw = request.headers.get("Cookie") || "";
   for (const part of raw.split(";")) {
@@ -394,7 +399,7 @@ function pageFromRow(row) {
     chat: Array.isArray(extra.chat) ? extra.chat.slice(0, 40).map(asQa).filter((t) => t.q && t.a) : [],
     pendingQ: String(extra.pendingQ || "").slice(0, 800),
     chatSeed: String(extra.chatSeed || "").slice(0, 800),
-    starred: Boolean(extra.starred),
+    starred: starLevel(extra.starred),
     source: String(extra.source || "").slice(0, 100000),
     sourceUrl: String(extra.sourceUrl || "").slice(0, 500),
     chain: String(extra.chain || "").slice(0, 80) || undefined,
@@ -496,7 +501,7 @@ async function handleBookPost(request, env, user) {
         : [],
       pendingQ: String(p.pendingQ || "").slice(0, 800),
       chatSeed: String(p.chatSeed || "").slice(0, 800),
-      starred: Boolean(p.starred),
+      starred: starLevel(p.starred),
       source: clip(p.source, 100000),
       sourceUrl,
       chain: clip(p.chain, 80),
@@ -669,7 +674,7 @@ function sanitizeRun(raw) {
       : null,
     readingId: raw.readingId ? clip(raw.readingId, 80) : null,
     chain: clip(raw.chain, 80),
-    keepStar: Boolean(raw.keepStar),
+    keepStar: starLevel(raw.keepStar),
     chainSource: clip(raw.chainSource, 80),
     at: Number(raw.at) || Date.now(),
   };
