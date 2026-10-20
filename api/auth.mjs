@@ -565,6 +565,25 @@ function clip(s, n) {
   return String(s || "").slice(0, n);
 }
 
+export function runMatters(raw) {
+  if (!raw || typeof raw !== "object") return false;
+  if (raw.grade) return true;
+  if (raw.concept) return true;
+  if (Array.isArray(raw.concepts) && raw.concepts.length) return true;
+  if (Number(raw.stepI) > 0) return true;
+  if (String(raw.explanation || "").trim()) return true;
+  if (Array.isArray(raw.qa) && raw.qa.length) return true;
+  if (String(raw.pendingQ || "").trim()) return true;
+  if (Array.isArray(raw.holes) && raw.holes.length) return true;
+  if (Array.isArray(raw.compassQs) && raw.compassQs.length) return true;
+  if (String(raw.materialNotes || "").trim()) return true;
+  if (String(raw.analogy || "").trim()) return true;
+  if (String(raw.finalText || "").trim()) return true;
+  if (String(raw.source || "").trim()) return true;
+  if (String(raw.answer || "").trim()) return true;
+  return false;
+}
+
 function sanitizeRun(raw) {
   if (!raw || typeof raw !== "object") return null;
   const screen =
@@ -700,23 +719,27 @@ async function handleRunPut(request, env, user) {
   const body = await request.json().catch(() => ({}));
   const run = sanitizeRun(body.run);
   if (!run) return json({ error: "EMPTY" }, 400);
-  if (!run.sourceUrl) {
-    const prev = await env.DB.prepare("SELECT run_json FROM runs WHERE user_id = ?")
-      .bind(user.id)
-      .first();
-    if (prev?.run_json) {
-      try {
-        const old = JSON.parse(prev.run_json);
-        const oldUrl = clip(old.sourceUrl, 500);
-        const sameText =
-          oldUrl &&
-          String(old.source || "").slice(0, 80) &&
-          String(old.source || "").slice(0, 80) === String(run.source || "").slice(0, 80);
-        if (sameText) run.sourceUrl = oldUrl;
-      } catch {
-        /* keep empty */
-      }
+  const prev = await env.DB.prepare("SELECT run_json, updated_at FROM runs WHERE user_id = ?")
+    .bind(user.id)
+    .first();
+  let old = null;
+  if (prev?.run_json) {
+    try {
+      old = JSON.parse(prev.run_json);
+    } catch {
+      old = null;
     }
+  }
+  if (old && runMatters(old) && !runMatters(run)) {
+    return json({ ok: true, updatedAt: Number(prev.updated_at) || 0, kept: true });
+  }
+  if (!run.sourceUrl && old) {
+    const oldUrl = clip(old.sourceUrl, 500);
+    const sameText =
+      oldUrl &&
+      String(old.source || "").slice(0, 80) &&
+      String(old.source || "").slice(0, 80) === String(run.source || "").slice(0, 80);
+    if (sameText) run.sourceUrl = oldUrl;
   }
   const at = Date.now();
   run.at = at;

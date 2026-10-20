@@ -34,6 +34,9 @@ import {
   getVideoLinks,
   parseRun,
   runIsOpen,
+  runMatters,
+  sameRun,
+  takeRemoteRun,
   type RunSave,
   setBook as cacheBook,
   setKey,
@@ -521,11 +524,15 @@ export function App() {
       chain: repeatChain,
       keepStar: repeatStar,
       chainSource: repeatHead,
-      at: Date.now(),
+      at: 0,
     };
     packed.screen = runIsOpen(packed) ? "run" : screen;
-    setRun(packed);
-    if (!user || skipCloud.current) return;
+    const prev = getRun();
+    if (prev && runMatters(prev) && !runMatters(packed)) return;
+    const same = Boolean(prev && sameRun(prev, packed));
+    packed.at = same ? prev?.at || Date.now() : Date.now();
+    if (!same) setRun(packed);
+    if (!user || skipCloud.current || !runMatters(packed) || same) return;
     const id = setTimeout(() => {
       pushRun(packed).catch(() => {});
     }, 1500);
@@ -642,17 +649,17 @@ export function App() {
         }
         const localRun = getRun();
         const remoteRun = await fetchRun();
-        const localAt = localRun?.at || 0;
-        if (remoteRun.run && (remoteRun.updatedAt || 0) >= localAt) {
+        const parsed = remoteRun.run ? parseRun(remoteRun.run) : null;
+        if (parsed) parsed.at = remoteRun.updatedAt || parsed.at || 0;
+        if (parsed && takeRemoteRun(localRun, parsed, remoteRun.updatedAt || 0)) {
           skipCloud.current = true;
-          const parsed = parseRun(remoteRun.run);
-          if (parsed) applyRun(parsed);
+          applyRun(parsed);
           setTimeout(() => {
             skipCloud.current = false;
           }, 400);
         } else {
           skipCloud.current = false;
-          if (localRun) pushRun(localRun).catch(() => {});
+          if (localRun && runMatters(localRun)) pushRun(localRun).catch(() => {});
         }
       } catch {
         skipCloud.current = true;

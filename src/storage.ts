@@ -189,6 +189,67 @@ export function runIsOpen(r: RunSave | null | undefined): boolean {
   return false;
 }
 
+export function runMatters(r: RunSave | null | undefined): boolean {
+  if (!r) return false;
+  if (r.grade) return true;
+  if (runIsOpen(r)) return true;
+  if (String(r.source || "").trim()) return true;
+  if (String(r.answer || "").trim()) return true;
+  return false;
+}
+
+function runFingerprint(r: RunSave): string {
+  return JSON.stringify([
+    r.source,
+    r.sourceUrl || "",
+    r.stepI,
+    Boolean(r.tooBroad),
+    r.warning,
+    r.concepts,
+    r.terms,
+    r.picked,
+    r.topicPassages,
+    r.concept,
+    r.explanation,
+    r.qa,
+    r.pendingQ,
+    r.answer,
+    r.holes,
+    r.gapSummary,
+    Boolean(r.solid),
+    r.passages,
+    r.materialNotes,
+    r.analogy,
+    r.analogyFb,
+    r.altAnalogy || "",
+    r.finalText,
+    r.questions,
+    r.answers,
+    r.grade,
+    r.readingId,
+    r.compassQs || [],
+    r.chain || "",
+    starLevel(r.keepStar),
+    r.chainSource || "",
+  ]);
+}
+
+export function sameRun(a: RunSave, b: RunSave): boolean {
+  return runFingerprint(a) === runFingerprint(b);
+}
+
+export function takeRemoteRun(
+  local: RunSave | null | undefined,
+  remote: RunSave | null | undefined,
+  remoteAt = 0,
+): boolean {
+  if (!remote || !runMatters(remote)) return false;
+  if (!local || !runMatters(local)) return true;
+  const localAt = local.at || 0;
+  const remoteStamp = remoteAt || remote.at || 0;
+  return remoteStamp >= localAt;
+}
+
 export function parseRun(raw: unknown): RunSave | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
