@@ -252,7 +252,28 @@ async function main() {
   const score = Number(grade.score);
   if (!Number.isFinite(score) || score < 0 || score > 10) fail(`grade score ${grade.score}`);
   if (!String(grade.verdict || "").trim()) fail("grade missing verdict");
+  const evidence = Array.isArray(grade.mastery_evidence)
+    ? grade.mastery_evidence.map((x) => String(x || "").trim()).filter(Boolean)
+    : [];
+  if (evidence.length < 2 || evidence.length > 3) {
+    fail(`grade mastery_evidence count ${evidence.length}, want 2–3`);
+  }
+  if (!String(grade.check_question || "").trim()) fail("grade missing check_question");
   ok(`grade  ${score}/10`);
+  ok(`mastery  ${evidence.length} criteria + check`);
+
+  const mastery = await step("mastery", {
+    ...base,
+    final: finalText,
+  });
+  const again = Array.isArray(mastery.mastery_evidence)
+    ? mastery.mastery_evidence.map((x) => String(x || "").trim()).filter(Boolean)
+    : [];
+  if (again.length < 2 || again.length > 3) {
+    fail(`mastery mastery_evidence count ${again.length}, want 2–3`);
+  }
+  if (!String(mastery.check_question || "").trim()) fail("mastery missing check_question");
+  ok(`mastery step  ${again.length} criteria`);
 
   console.log("");
   if (fails.length) {

@@ -50,6 +50,8 @@ export type Grade = {
   still_fake: string[];
   next: string;
   answer_faults?: AnswerFault[];
+  mastery_evidence?: string[];
+  check_question?: string;
 };
 
 export type Page = {
@@ -76,6 +78,10 @@ export type Page = {
   analogyFb?: { maps: string[]; breaks: string[]; question: string; usable: boolean } | null;
   altAnalogy?: string;
   young?: QA[];
+  /** 2–3 concrete, observable criteria of real mastery (not feelings). */
+  masteryEvidence?: string[];
+  /** One application question that cannot be answered by repeating the source. */
+  checkQuestion?: string;
 };
 
 export const MODELS = [

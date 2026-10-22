@@ -29,6 +29,8 @@ Each \`##\` section is one notebook page. Read the field names below before the 
 - **Verdict** — the examiner's short judgment.
 - **You own this** — what the examiner thinks the learner actually understands.
 - **Still lying to yourself** — what the examiner thinks the learner still fakes.
+- **How I know I own it** — 2–3 concrete, observable mastery criteria (not feelings). Empty on old pages that never got them.
+- **Check question** — one application question that cannot be answered by repeating the source. Empty on old pages.
 - **Wrong in an answer** — a serious mistake in one Nail quiz answer. The label is the question kind: why, contrast (not the neighbor), whatif, or teach. The sentence says what was wrong. It is not the correct answer.
 - **Nail quiz** — the three closed-book questions and the learner's answers. This is what the score was based on, together with the final explanation.
 - **Learner analogy** — the image the learner wrote.
@@ -59,6 +61,8 @@ Exported: ${when}
     out += block("Verdict", p.verdict);
     out += bullets("You own this", p.owned);
     out += bullets("Still lying to yourself", p.still_fake);
+    out += bullets("How I know I own it", p.masteryEvidence);
+    out += block("Check question", p.checkQuestion);
     const faults = (p.answer_faults || [])
       .map((f) => {
         const kind = String(f.kind || f.id || "").trim();

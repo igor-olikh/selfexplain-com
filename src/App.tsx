@@ -258,6 +258,45 @@ function quizLabel(lang: Lang, kind: string) {
   return label === key ? kind : label;
 }
 
+function cleanEvidence(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    const s = String(item || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 400);
+    if (!s) continue;
+    const key = s.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(s);
+    if (out.length >= 3) break;
+  }
+  return out;
+}
+
+function evidenceText(items?: string[]) {
+  return (items || []).map((x) => String(x).trim()).filter(Boolean).join("\n");
+}
+
+function evidenceFromText(text: string) {
+  return cleanEvidence(
+    text
+      .split(/\n+/)
+      .map((line) => line.replace(/^[-*•]\s*/, "").trim())
+      .filter(Boolean)
+  );
+}
+
+function hasMasteryBars(page: { masteryEvidence?: string[]; checkQuestion?: string }) {
+  return Boolean(
+    (page.masteryEvidence || []).some((x) => String(x).trim()) ||
+      String(page.checkQuestion || "").trim()
+  );
+}
+
 function GoogleMark() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -405,6 +444,9 @@ export function App() {
   const [repeatChain, setRepeatChain] = useState(boot?.chain || "");
   const [repeatStar, setRepeatStar] = useState(starLevel(boot?.keepStar));
   const [repeatHead, setRepeatHead] = useState(boot?.chainSource || "");
+  const [repeatCheck, setRepeatCheck] = useState("");
+  const [evidenceDraft, setEvidenceDraft] = useState("");
+  const [checkDraft, setCheckDraft] = useState("");
   const [stepI, setStepI] = useState(boot?.stepI || 0);
   const [viewI, setViewI] = useState(boot?.stepI || 0);
   const [busy, setBusy] = useState(false);
@@ -467,6 +509,18 @@ export function App() {
   const reviewLastRef = useRef<HTMLDivElement>(null);
   const [reviewDraft, setReviewDraft] = useState("");
   const skipCloud = useRef(true);
+
+  const readingId = reading?.id || "";
+  useEffect(() => {
+    if (!readingId) {
+      setEvidenceDraft("");
+      setCheckDraft("");
+      return;
+    }
+    const page = getBook().find((p) => p.id === readingId);
+    setEvidenceDraft(evidenceText(page?.masteryEvidence));
+    setCheckDraft(String(page?.checkQuestion || ""));
+  }, [readingId]);
 
   const current = STEPS[viewI] || STEPS[stepI];
   const lookBack = screen === "run" && viewI < stepI;
@@ -686,6 +740,7 @@ export function App() {
       setRepeatChain("");
       setRepeatStar(0);
       setRepeatHead("");
+      setRepeatCheck("");
     }
     setSource(text);
     if (url !== undefined) setSourceUrl(url);
@@ -893,6 +948,7 @@ export function App() {
       setRepeatStar(0);
       setRepeatHead("");
     }
+    setRepeatCheck("");
     resetRun();
     linkRef.current = keptUrl;
     setSource(text);
@@ -1261,6 +1317,8 @@ export function App() {
         terms: picked,
         next: data.next,
         answer_faults: data.answer_faults || [],
+        masteryEvidence: cleanEvidence(data.mastery_evidence),
+        checkQuestion: String(data.check_question || "").trim().slice(0, 800),
         quiz: questions.slice(0, 3).map((q, i) => ({
           id: q.id,
           kind: q.kind,
@@ -1280,6 +1338,7 @@ export function App() {
         setRepeatChain("");
         setRepeatStar(0);
         setRepeatHead("");
+        setRepeatCheck("");
       }
       addPage(page);
       let next = getBook();
@@ -1312,14 +1371,53 @@ export function App() {
       0
     );
     const url = isVideoUrl(seed) ? seed : "";
+    const check = String(p.checkQuestion || "").trim();
     setRepeatChain(id);
     setRepeatStar(starLevel(kept));
     setRepeatHead(seed.slice(0, 80));
+    setRepeatCheck(check);
     resetRun();
     linkRef.current = url;
     setSource(seed);
     setSourceUrl(url);
     goHome();
+  }
+
+  async function makeMasteryBars(page: Page) {
+    try {
+      const data = await run<{
+        mastery_evidence?: string[];
+        check_question?: string;
+      }>("mastery", {
+        source: page.source || "",
+        concept: page.concept,
+        final: page.final,
+      });
+      const masteryEvidence = cleanEvidence(data.mastery_evidence);
+      const checkQuestion = String(data.check_question || "").trim().slice(0, 800);
+      await persistPage({ ...page, masteryEvidence, checkQuestion });
+      setEvidenceDraft(evidenceText(masteryEvidence));
+      setCheckDraft(checkQuestion);
+    } catch {
+      /* keep */
+    }
+  }
+
+  function saveMasteryFields(
+    page: Page,
+    next: { masteryEvidence?: string[]; checkQuestion?: string }
+  ) {
+    const evidence = next.masteryEvidence ?? page.masteryEvidence ?? [];
+    const check = next.checkQuestion ?? page.checkQuestion ?? "";
+    const same =
+      evidenceText(evidence) === evidenceText(page.masteryEvidence) &&
+      String(check).trim() === String(page.checkQuestion || "").trim();
+    if (same) return;
+    void persistPage({
+      ...page,
+      masteryEvidence: cleanEvidence(evidence),
+      checkQuestion: String(check).trim().slice(0, 800),
+    });
   }
 
   async function persistPage(page: Page) {
@@ -1647,6 +1745,9 @@ export function App() {
               <div className="paste">
                 <h2>{t(lang, "home.pasteTitle")}</h2>
                 <p>{t(lang, videoLinks ? "home.pasteHintVideo" : "home.pasteHint")}</p>
+                {repeatCheck ? (
+                  <p className="again-check">{t(lang, "home.againCheck", { text: repeatCheck })}</p>
+                ) : null}
                 <textarea
                   value={source}
                   onChange={(e) => putSource(e.target.value)}
@@ -1912,6 +2013,53 @@ export function App() {
                   {reading.next && (
                     <p className="hint">{t(lang, "nail.next", { text: reading.next })}</p>
                   )}
+                  <div className="mastery-bars">
+                    <p className="okmsg">{t(lang, "read.evidence")}</p>
+                    <textarea
+                      className="mastery-edit"
+                      rows={3}
+                      value={evidenceDraft}
+                      placeholder={t(lang, "read.evidencePh")}
+                      onChange={(e) => setEvidenceDraft(e.target.value)}
+                      onBlur={() => {
+                        const masteryEvidence = evidenceFromText(evidenceDraft);
+                        setEvidenceDraft(evidenceText(masteryEvidence));
+                        saveMasteryFields(reading, { masteryEvidence });
+                      }}
+                    />
+                    {!evidenceDraft.trim() && (
+                      <p className="hint">{t(lang, "read.evidenceEmpty")}</p>
+                    )}
+                    <p className="okmsg">{t(lang, "read.check")}</p>
+                    <textarea
+                      className="mastery-edit"
+                      rows={2}
+                      value={checkDraft}
+                      placeholder={t(lang, "read.checkPh")}
+                      onChange={(e) => setCheckDraft(e.target.value)}
+                      onBlur={() => {
+                        const checkQuestion = checkDraft.trim().slice(0, 800);
+                        setCheckDraft(checkQuestion);
+                        saveMasteryFields(reading, { checkQuestion });
+                      }}
+                    />
+                    {!checkDraft.trim() && (
+                      <p className="hint">{t(lang, "read.checkEmpty")}</p>
+                    )}
+                    {!hasMasteryBars(reading) && (
+                      <div className="row" style={{ marginTop: 8 }}>
+                        <button
+                          type="button"
+                          className="ghost"
+                          disabled={busy}
+                          title={t(lang, "read.makeBarsHint")}
+                          onClick={() => makeMasteryBars(reading)}
+                        >
+                          {t(lang, "read.makeBars")}
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
               <div className="paper fit">
@@ -2686,6 +2834,24 @@ export function App() {
                           )}
                           {grade.next && (
                             <p className="hint">{t(lang, "nail.next", { text: grade.next })}</p>
+                          )}
+                          {cleanEvidence(grade.mastery_evidence).length > 0 && (
+                            <>
+                              <p className="okmsg">{t(lang, "nail.evidence")}</p>
+                              <ul>
+                                {cleanEvidence(grade.mastery_evidence).map((x, i) => (
+                                  <li key={i}>{x}</li>
+                                ))}
+                              </ul>
+                            </>
+                          )}
+                          {String(grade.check_question || "").trim() && (
+                            <>
+                              <p className="okmsg">{t(lang, "nail.check")}</p>
+                              <p className="lede" style={{ maxWidth: "none", fontSize: 18 }}>
+                                {String(grade.check_question).trim()}
+                              </p>
+                            </>
                           )}
                           <div className="row">
                             <button className="primary" onClick={goHome}>
