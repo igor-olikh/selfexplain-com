@@ -37,6 +37,8 @@ const en: Record<string, string> = {
   "auth.hint": "Sign in to open the notebook on your phone and other computers.",
   "nav.steps": "Steps",
   "look.hint": "This step is done. You can read it. You cannot change it.",
+  "home.purpose":
+    "Usually little of what we study stays with us. Here you explain until you understand — and keep what you need.",
   "home.lede": "If you cannot say it simply, you do not understand it yet.",
   "home.sub":
     "Paste a text. Then you teach, and the AI is the student. It will not explain the topic for you. It catches jargon, holes, and the lies you tell yourself. Seven letters, seven steps. This is not a chat.",
@@ -71,7 +73,8 @@ const en: Record<string, string> = {
   "book.hint": "Final explanations land here. Empty means you have not finished a round yet.",
   "book.cloud": "Saved in the cloud.",
   "book.local": "Saved only in this browser.",
-  "book.empty": "Empty.",
+  "book.empty": "No pages yet. Start a round — paste a text on the study screen.",
+  "book.emptyGo": "Go study",
   "book.score": "{score}/10",
   "book.star": "Star this page",
   "book.starMore": "Mark as a stronger favorite",
@@ -316,6 +319,8 @@ const uk: Record<string, string> = {
   "auth.hint": "Увійди, щоб відкрити зошит на телефоні й інших комп'ютерах.",
   "nav.steps": "Кроки",
   "look.hint": "Цей крок уже пройдено. Можна читати. Змінити не можна.",
+  "home.purpose":
+    "З того, що вчимо, мало що лишається. Тут пояснюєш, доки не зрозумієш — і тримаєш те, що треба.",
   "home.lede": "Якщо не можеш пояснити просто — ти ще не зрозумів.",
   "home.sub":
     "Встав текст. Далі вчиш ти, ШІ — учень. Він не розкаже тему за тебе. Він ловить жаргон, діри й брехню собі. Сім літер — сім кроків. Це не чат.",
@@ -350,7 +355,8 @@ const uk: Record<string, string> = {
   "book.hint": "Сюди падають фінальні пояснення. Якщо порожньо — ще нічого не довів до кінця.",
   "book.cloud": "Збережено в хмарі.",
   "book.local": "Збережено лише в цьому браузері.",
-  "book.empty": "Порожньо.",
+  "book.empty": "Поки порожньо. Почни коло — встав текст на екрані навчання.",
+  "book.emptyGo": "До навчання",
   "book.score": "{score}/10",
   "book.star": "Позначити сторінку",
   "book.starMore": "Зробити сильніше обраним",
@@ -595,6 +601,8 @@ const ru: Record<string, string> = {
   "auth.hint": "Войди, чтобы открыть тетрадь на телефоне и других компьютерах.",
   "nav.steps": "Шаги",
   "look.hint": "Этот шаг уже пройден. Можно читать. Менять нельзя.",
+  "home.purpose":
+    "Из того, что учим, мало что остаётся. Здесь объясняешь, пока не поймёшь — и оставляешь то, что нужно.",
   "home.lede": "Если не можешь объяснить просто — ты ещё не понял.",
   "home.sub":
     "Вставь текст. Дальше ты учишь, ИИ — ученик. Он не расскажет тему за тебя. Он ловит жаргон, дыры и ложь самому себе. Семь букв — семь шагов. Это не чат.",
@@ -629,7 +637,8 @@ const ru: Record<string, string> = {
   "book.hint": "Сюда падают финальные объяснения. Если пусто — ещё ничего не добил до конца.",
   "book.cloud": "Сохранено в облаке.",
   "book.local": "Сохранено только в этом браузере.",
-  "book.empty": "Пусто.",
+  "book.empty": "Пока пусто. Начни круг — вставь текст на экране учёбы.",
+  "book.emptyGo": "К учёбе",
   "book.score": "{score}/10",
   "book.star": "Пометить страницу",
   "book.starMore": "Сделать сильнее избранным",

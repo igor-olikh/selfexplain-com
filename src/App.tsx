@@ -33,9 +33,9 @@ import {
   getCompass,
   getVideoLinks,
   parseRun,
-  runIsOpen,
   runMatters,
   sameRun,
+  studyScreen,
   takeRemoteRun,
   type RunSave,
   setBook as cacheBook,
@@ -435,8 +435,10 @@ export function App() {
   const [boot] = useState(getRun);
   const [lang, setLangState] = useState<Lang>(getLang);
   const [screen, setScreen] = useState<Screen>(() => {
+    // /book is the notebook URL. Never restore screen "book"/"read" on /.
+    // Those were saved into the run and hid the paste box for returning visitors.
     if (window.location.pathname === "/book") return "book";
-    return runIsOpen(boot) ? "run" : boot?.screen || "home";
+    return studyScreen(boot);
   });
   const [source, setSource] = useState(boot?.source || "");
   const [sourceUrl, setSourceUrl] = useState(boot?.sourceUrl || "");
@@ -580,13 +582,16 @@ export function App() {
       chainSource: repeatHead,
       at: 0,
     };
-    packed.screen = runIsOpen(packed) ? "run" : screen;
+    // Persist only study screens. Notebook navigation lives at /book, not in the run.
+    packed.screen = studyScreen(packed, screen);
     const prev = getRun();
     if (prev && runMatters(prev) && !runMatters(packed)) return;
     const same = Boolean(prev && sameRun(prev, packed));
-    packed.at = same ? prev?.at || Date.now() : Date.now();
-    if (!same) setRun(packed);
-    if (!user || skipCloud.current || !runMatters(packed) || same) return;
+    const healNav =
+      Boolean(prev) && (prev!.screen === "book" || prev!.screen === "read");
+    packed.at = same && !healNav ? prev?.at || Date.now() : Date.now();
+    if (!same || healNav) setRun(packed);
+    if (!user || skipCloud.current || !runMatters(packed) || (same && !healNav)) return;
     const id = setTimeout(() => {
       pushRun(packed).catch(() => {});
     }, 1500);
@@ -789,7 +794,7 @@ export function App() {
       if (where === "/key") return;
       setScreen((cur) => {
         if (cur !== "book" && cur !== "read") return cur;
-        return runIsOpen(getRun()) ? "run" : "home";
+        return studyScreen(getRun());
       });
     };
     window.addEventListener("popstate", sync);
@@ -810,7 +815,7 @@ export function App() {
 
   function applyRun(r: RunSave) {
     if (window.location.pathname !== "/book") {
-      setScreen(runIsOpen(r) ? "run" : r.screen);
+      setScreen(studyScreen(r));
     }
     setSource(r.source);
     setSourceUrl(r.sourceUrl || "");
@@ -1732,6 +1737,7 @@ export function App() {
                 <h1 className="word">
                   FEYN<i>MAN</i>
                 </h1>
+                <p className="purpose">{t(lang, "home.purpose")}</p>
                 <p className="lede">{t(lang, "home.lede")}</p>
                 <p className="sub">{t(lang, "home.sub")}</p>
                 <div className="letters-legend">
@@ -1838,7 +1844,14 @@ export function App() {
               {!user && providers.google && (
                 <p className="hint">{t(lang, "auth.hint")}</p>
               )}
-              {book.length === 0 && <p className="hint">{t(lang, "book.empty")}</p>}
+              {book.length === 0 && (
+                <div className="book-empty">
+                  <p className="hint">{t(lang, "book.empty")}</p>
+                  <button type="button" className="secondary" onClick={goHome}>
+                    {t(lang, "book.emptyGo")}
+                  </button>
+                </div>
+              )}
               <div className="book">
                 {groupChains(book).map((g) => (
                   <div

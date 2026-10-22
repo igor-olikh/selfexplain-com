@@ -212,6 +212,13 @@ textarea { resize: vertical; }
   font-weight: 400;
   color: var(--amber);
 }
+.purpose {
+  color: var(--chalk);
+  max-width: 42ch;
+  line-height: 1.45;
+  margin: 0 0 16px;
+  font-size: 16px;
+}
 .lede {
   font-size: 22px;
   font-weight: 400;
@@ -225,6 +232,16 @@ textarea { resize: vertical; }
   line-height: 1.55;
   margin: 0 0 22px;
   font-size: 15px;
+}
+.book-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin: 8px 0 18px;
+}
+.book-empty .hint {
+  margin: 0;
 }
 .letters-legend {
   display: flex;
