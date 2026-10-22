@@ -226,6 +226,10 @@ answer_faults: for each LEARNER ANSWER that is seriously wrong about the mechani
 
 Score cap (law): 1 fault → score at most 6. 2 or 3 faults → score at most 4. Zero faults → score 0–10 as usual. Do not hide a serious error to keep the score high.
 
+Also write mastery bars for the notebook page (same REPLY LANGUAGE):
+- mastery_evidence: EXACTLY 2 or 3 short criteria. Each is something observable they can DO, EXPLAIN, or SHOW — not a feeling ("I understand"). Concrete. First person is fine ("explain in my own words why…", "name which…", "did one action…").
+- check_question: ONE application question. Cannot be answered by repeating a phrase from the SOURCE. Must force applying the idea to a situation. Not a definition. Not "what is X".
+
 JSON:
 {
   "score": 0,
@@ -233,7 +237,20 @@ JSON:
   "owned": ["what they actually understand"],
   "still_fake": ["what they still hide behind words, or empty if none"],
   "answer_faults": [{ "id": "q2", "kind": "contrast", "fault": "one sentence, no correct answer" }],
-  "next": "one specific thing to restudy, or empty string if they can stop"
+  "next": "one specific thing to restudy, or empty string if they can stop",
+  "mastery_evidence": ["observable criterion 1", "observable criterion 2", "optional criterion 3"],
+  "check_question": "one situation question that requires applying the idea"
+}`,
+
+  mastery: `Task MASTERY BARS. The learner already finished a round. Write two notebook fields for THIS concept from the SOURCE and their FINAL EXPLANATION. Do not grade. Do not lecture. Do not rewrite their explanation.
+
+- mastery_evidence: EXACTLY 2 or 3 short criteria. Each is something observable they can DO, EXPLAIN, or SHOW — not a feeling ("I understand"). Concrete. First person is fine ("explain in my own words why…", "name which…", "did one action…").
+- check_question: ONE application question. Cannot be answered by repeating a phrase from the SOURCE. Must force applying the idea to a situation. Not a definition. Not "what is X".
+
+JSON:
+{
+  "mastery_evidence": ["observable criterion 1", "observable criterion 2", "optional criterion 3"],
+  "check_question": "one situation question that requires applying the idea"
 }`,
 
   review: `Task REVIEW. The learner opened a finished notebook page. The page IS your memory. You already have: SCORE, VERDICT, FINAL EXPLANATION (what they wrote), OWNED ("you own this"), STILL FAKE ("still lying to yourself"), NEXT, SEED, and the chat so far. Do not pretend you lack this.
@@ -671,8 +688,40 @@ function composedBits(step, data) {
     for (const s of data.owned || []) add(s);
     for (const s of data.still_fake || []) add(s);
     for (const f of data.answer_faults || []) add(f?.fault);
+    for (const s of data.mastery_evidence || []) add(s);
+    add(data.check_question);
+  } else if (step === "mastery") {
+    for (const s of data.mastery_evidence || []) add(s);
+    add(data.check_question);
   }
   return out;
+}
+
+function coerceMastery(data) {
+  if (!data || typeof data !== "object") return;
+  const raw = Array.isArray(data.mastery_evidence)
+    ? data.mastery_evidence
+    : Array.isArray(data.masteryEvidence)
+      ? data.masteryEvidence
+      : [];
+  const evidence = [];
+  const seen = new Set();
+  for (const item of raw) {
+    const s = String(item || "").replace(/\s+/g, " ").trim().slice(0, 400);
+    if (!s) continue;
+    const key = s.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    evidence.push(s);
+    if (evidence.length >= 3) break;
+  }
+  data.mastery_evidence = evidence;
+  data.check_question = String(
+    data.check_question || data.checkQuestion || ""
+  )
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 800);
 }
 
 export function proseOk(code, step, data) {
@@ -815,7 +864,7 @@ async function handleStep(request, env, body) {
     userParts.push(`ANSWER FAULTS:\n${JSON.stringify(p.answer_faults, null, 2)}`);
   }
   userParts.push(
-    `REPLY LANGUAGE: ${replyWord}. This is law for the whole lesson, because the pasted source is ${replyWord}. Write every string you compose in ${replyWord}: name, warning, hook, question, why, look_for, in_text, pointer, summary, verdict, quiz prompt, maps, breaks, owned, still_fake, next, answer, analogy, fault. Concept names and hooks too. Do not use English for them when REPLY LANGUAGE is ${replyWord}. Terms and quoted source stay verbatim. The site buttons are ${uiLang}. Ignore the buttons for your reply.`
+    `REPLY LANGUAGE: ${replyWord}. This is law for the whole lesson, because the pasted source is ${replyWord}. Write every string you compose in ${replyWord}: name, warning, hook, question, why, look_for, in_text, pointer, summary, verdict, quiz prompt, maps, breaks, owned, still_fake, next, answer, analogy, fault, mastery_evidence, check_question. Concept names and hooks too. Do not use English for them when REPLY LANGUAGE is ${replyWord}. Terms and quoted source stay verbatim. The site buttons are ${uiLang}. Ignore the buttons for your reply.`
   );
   userParts.push(`Do the ${step} task. JSON only.`);
 
@@ -889,6 +938,10 @@ async function handleStep(request, env, body) {
     }
     if (step === "grade" && data && typeof data === "object") {
       capGrade(data, p.questions);
+      coerceMastery(data);
+    }
+    if (step === "mastery" && data && typeof data === "object") {
+      coerceMastery(data);
     }
     return json({ ok: true, model, data });
   } catch (e) {

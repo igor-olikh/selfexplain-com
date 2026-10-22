@@ -431,6 +431,13 @@ function pageFromRow(row) {
     young: Array.isArray(extra.young)
       ? extra.young.slice(0, 6).map(asQa).filter((t) => t.q || t.a)
       : [],
+    masteryEvidence: Array.isArray(extra.masteryEvidence)
+      ? extra.masteryEvidence
+          .slice(0, 3)
+          .map((x) => String(x).slice(0, 400))
+          .filter(Boolean)
+      : [],
+    checkQuestion: String(extra.checkQuestion || "").slice(0, 800),
   };
 }
 
@@ -533,6 +540,10 @@ async function handleBookPost(request, env, user) {
       young: Array.isArray(p.young)
         ? p.young.slice(0, 6).map((t) => ({ q: clip(t?.q, 2000), a: clip(t?.a, 8000) })).filter((t) => t.q || t.a)
         : [],
+      masteryEvidence: Array.isArray(p.masteryEvidence)
+        ? p.masteryEvidence.slice(0, 3).map((x) => clip(x, 400)).filter(Boolean)
+        : [],
+      checkQuestion: clip(p.checkQuestion, 800),
     });
     await env.DB.prepare(
       `INSERT INTO pages (id, user_id, at, concept, final, score, grade_json)
