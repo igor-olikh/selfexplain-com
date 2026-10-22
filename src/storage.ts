@@ -189,6 +189,21 @@ export function runIsOpen(r: RunSave | null | undefined): boolean {
   return false;
 }
 
+/**
+ * Notebook uses /book. Saved runs only restore study screens (home | run),
+ * never book/read — those hid the paste box when / was opened again.
+ * After a grade, keep "run" so the Nail result still reloads.
+ */
+export function studyScreen(
+  r: RunSave | null | undefined,
+  ui?: "home" | "run" | "book" | "read"
+): "home" | "run" {
+  if (runIsOpen(r)) return "run";
+  if (ui === "run") return "run";
+  if (r?.screen === "run" && r.grade) return "run";
+  return "home";
+}
+
 export function runMatters(r: RunSave | null | undefined): boolean {
   if (!r) return false;
   if (r.grade) return true;
