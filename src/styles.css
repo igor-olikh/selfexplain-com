@@ -667,7 +667,23 @@ span.term.miss {
   border-color: var(--amber);
   background: rgba(224, 174, 82, 0.22);
 }
+.hint-dot.quiet {
+  border-color: rgba(242, 234, 216, 0.28);
+  background: transparent;
+  color: var(--chalk-dim);
+}
+.hint-dot.quiet.on {
+  border-color: rgba(224, 174, 82, 0.55);
+  color: var(--amber);
+  background: rgba(224, 174, 82, 0.1);
+}
 .hint-dot:disabled { opacity: 0.4; }
+.nudge {
+  margin: 4px 88px 0 2px;
+  color: var(--chalk-dim);
+  font-size: 13.5px;
+  line-height: 1.35;
+}
 
 .talk-list { padding-left: 1.2em; margin: 8px 0 0; }
 .talk-item {

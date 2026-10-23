@@ -97,28 +97,59 @@ function kindLabel(lang: Lang, kind: string) {
   return label === key ? kind : label;
 }
 
+function shortNudge(raw: string) {
+  let t = raw.replace(/\s+/g, " ").trim();
+  t = t.replace(/^(hint|nudge|подсказка|підказка)\s*[:.—-]\s*/i, "");
+  t = (t.split(/(?<=[.!?])\s+/)[0] || t).trim();
+  const words = t.split(" ").filter(Boolean);
+  if (words.length > 12) t = words.slice(0, 12).join(" ");
+  if (t.length > 80) {
+    const slice = t.slice(0, 80);
+    const sp = slice.lastIndexOf(" ");
+    t = sp > 24 ? slice.slice(0, sp) : slice;
+  }
+  return t.replace(/[,:;.—-]+$/, "").trim();
+}
+
 function HintDot({
   label,
   onClick,
   disabled,
+  quiet,
+  on,
 }: {
   label: string;
   onClick: () => void;
   disabled?: boolean;
+  quiet?: boolean;
+  on?: boolean;
 }) {
   return (
     <button
       type="button"
-      className="hint-dot"
+      className={`hint-dot${quiet ? " quiet" : ""}${on ? " on" : ""}`}
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
+      aria-pressed={quiet ? Boolean(on) : undefined}
       title={label}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
-        <path fill="currentColor" d="M11 10h2v7h-2zm0-3.5h2V8h-2z" />
-      </svg>
+      {quiet ? (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+            d="M9 18h6M10 21h4M12 3a5 5 0 0 0-3 9c.6.6 1 1.4 1 2h4c0-.6.4-1.4 1-2a5 5 0 0 0-3-9z"
+          />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path fill="currentColor" d="M11 10h2v7h-2zm0-3.5h2V8h-2z" />
+        </svg>
+      )}
     </button>
   );
 }
@@ -474,6 +505,7 @@ export function App() {
   const [qa, setQa] = useState<QA[]>(boot?.qa || []);
   const [pendingQ, setPendingQ] = useState(boot?.pendingQ || "");
   const [youngWait, setYoungWait] = useState(false);
+  const [youngNudge, setYoungNudge] = useState("");
   const [answer, setAnswer] = useState(boot?.answer || "");
   const [holes, setHoles] = useState<Hole[]>(boot?.holes || []);
   const [compassQs, setCompassQs] = useState<CompassQ[]>(boot?.compassQs || []);
@@ -1105,6 +1137,32 @@ export function App() {
         setAnswers(n);
         requestAnimationFrame(() => quizAnswerRefs.current[i]?.focus());
       }
+    } catch {
+      /* keep */
+    }
+  }
+
+  useEffect(() => {
+    setYoungNudge("");
+  }, [pendingQ]);
+
+  async function askYoungNudge() {
+    if (lookBack || !pendingQ) return;
+    if (!getKey() && !envKey) {
+      openKey();
+      setErr(t(lang, "err.needKey"));
+      return;
+    }
+    try {
+      const data = await run<{ nudge: string }>("young_nudge", {
+        source,
+        concept: concept?.name,
+        explanation,
+        qa,
+        question: pendingQ,
+      });
+      const text = shortNudge(String(data?.nudge || ""));
+      if (text) setYoungNudge(text);
     } catch {
       /* keep */
     }
@@ -2367,13 +2425,25 @@ export function App() {
                         <div className="kid-row">
                           <div className="bubble kid">— {pendingQ}</div>
                           {!lookBack && (
+                          <>
+                          <HintDot
+                            quiet
+                            on={Boolean(youngNudge)}
+                            label={t(lang, "young.nudge")}
+                            onClick={askYoungNudge}
+                            disabled={busy}
+                          />
                           <HintDot
                             label={t(lang, "young.fromText")}
                             onClick={fillYoungFromSource}
                             disabled={busy}
                           />
+                          </>
                           )}
                         </div>
+                      )}
+                      {youngHasNewQ && youngNudge && !lookBack && (
+                        <p className="nudge" aria-live="polite">{youngNudge}</p>
                       )}
                       <div ref={youngLastRef} />
                     </div>

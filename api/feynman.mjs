@@ -102,6 +102,18 @@ JSON:
   "answer": "string"
 }`,
 
+  young_nudge: `Task TINY NUDGE. The child asked a question. The learner tapped a hint. They still have to answer themselves.
+
+Write ONE nudge. At most 12 words. Same language as the question.
+- Name the piece to look at, or the two things to put side by side. Do not say how they differ.
+- Do not define the word. Do not answer the question. Do not quote the sentence that would answer it.
+- No second sentence. No preamble. No label like "Hint:".
+
+JSON:
+{
+  "nudge": "string"
+}`,
+
   quiz_hint: `Task HINT ANSWER. Closed-book quiz. The learner wants the answer filled as if THEY typed it.
 
 This task is an exception to “never fill in the answer”: they tapped the hint. Fill it. Do not return an empty string.
@@ -632,6 +644,20 @@ function scriptCounts(text) {
   return { cyr, lat, uk, ru };
 }
 
+export function clipNudge(raw) {
+  let t = String(raw || "").replace(/\s+/g, " ").trim();
+  t = t.replace(/^(hint|nudge|подсказка|підказка)\s*[:.—-]\s*/i, "");
+  t = (t.split(/(?<=[.!?])\s+/)[0] || t).trim();
+  const words = t.split(" ").filter(Boolean);
+  if (words.length > 12) t = words.slice(0, 12).join(" ");
+  if (t.length > 80) {
+    const slice = t.slice(0, 80);
+    const sp = slice.lastIndexOf(" ");
+    t = sp > 24 ? slice.slice(0, sp) : slice;
+  }
+  return t.replace(/[,:;.—-]+$/, "").trim();
+}
+
 export function sourceReplyLang(source, ui) {
   const { cyr, lat, uk, ru } = scriptCounts(source);
   const letters = cyr + lat;
@@ -665,6 +691,8 @@ function composedBits(step, data) {
     add(data.question);
   } else if (step === "young_hint" || step === "quiz_hint") {
     add(data.answer);
+  } else if (step === "young_nudge") {
+    add(data.nudge);
   } else if (step === "gaps") {
     add(data.summary);
     for (const h of data.holes || []) {
@@ -864,7 +892,7 @@ async function handleStep(request, env, body) {
     userParts.push(`ANSWER FAULTS:\n${JSON.stringify(p.answer_faults, null, 2)}`);
   }
   userParts.push(
-    `REPLY LANGUAGE: ${replyWord}. This is law for the whole lesson, because the pasted source is ${replyWord}. Write every string you compose in ${replyWord}: name, warning, hook, question, why, look_for, in_text, pointer, summary, verdict, quiz prompt, maps, breaks, owned, still_fake, next, answer, analogy, fault, mastery_evidence, check_question. Concept names and hooks too. Do not use English for them when REPLY LANGUAGE is ${replyWord}. Terms and quoted source stay verbatim. The site buttons are ${uiLang}. Ignore the buttons for your reply.`
+    `REPLY LANGUAGE: ${replyWord}. This is law for the whole lesson, because the pasted source is ${replyWord}. Write every string you compose in ${replyWord}: name, warning, hook, question, why, look_for, in_text, pointer, summary, verdict, quiz prompt, maps, breaks, owned, still_fake, next, answer, nudge, analogy, fault, mastery_evidence, check_question. Concept names and hooks too. Do not use English for them when REPLY LANGUAGE is ${replyWord}. Terms and quoted source stay verbatim. The site buttons are ${uiLang}. Ignore the buttons for your reply.`
   );
   userParts.push(`Do the ${step} task. JSON only.`);
 
@@ -932,6 +960,9 @@ async function handleStep(request, env, body) {
     }
     if ((step === "quiz_hint" || step === "young_hint") && data && typeof data === "object") {
       data.answer = String(data.answer || data.text || data.reply || data.hint || "").trim();
+    }
+    if (step === "young_nudge" && data && typeof data === "object") {
+      data.nudge = clipNudge(data.nudge || data.hint || "");
     }
     if (step === "material" && data && typeof data === "object") {
       coercePassages(data, source);
