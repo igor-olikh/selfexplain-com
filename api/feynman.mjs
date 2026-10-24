@@ -551,7 +551,17 @@ function messageText(msg) {
   return "";
 }
 
-async function openrouter({ key, model, messages, temperature, env, reasoning }) {
+export function creditCode(status, metadata) {
+  if (status !== 402) return "";
+  const source = String(metadata?.limit_source || "");
+  const reason = String(metadata?.reason || "");
+  if (source === "openrouter_key_limit") return "KEY_LIMIT";
+  if (source === "openrouter_in_flight_budget") return "IN_FLIGHT";
+  if (reason === "weight_exceeds_budget") return "TOO_BIG";
+  return "NO_CREDITS";
+}
+
+async function openrouterOnce({ key, model, messages, temperature, env, reasoning }) {
   const chosen = model || env?.OPENROUTER_MODEL || DEFAULT_MODEL;
   const useReasoning = reasoning !== false;
   const body = {
@@ -586,11 +596,25 @@ async function openrouter({ key, model, messages, temperature, env, reasoning })
     const msg = data?.error?.message || data?.error || `OpenRouter ${res.status}`;
     const err = new Error(String(msg));
     err.status = res.status;
+    err.metadata = data?.error?.metadata || {};
+    const retry = Number(res.headers.get("retry-after"));
+    err.retryAfter = Number.isFinite(retry) ? retry : 0;
     throw err;
   }
   const content = messageText(data?.choices?.[0]?.message);
   if (!content) throw new Error("no model content");
   return { json: extractJson(content), model: data.model || chosen };
+}
+
+async function openrouter(opts) {
+  try {
+    return await openrouterOnce(opts);
+  } catch (e) {
+    if (creditCode(e.status, e.metadata) !== "IN_FLIGHT") throw e;
+    const wait = Math.min(Math.max(Number(e.retryAfter) || 2, 1), 6);
+    await new Promise((r) => setTimeout(r, wait * 1000));
+    return await openrouterOnce(opts);
+  }
 }
 
 async function handleStatus(env) {
@@ -979,7 +1003,7 @@ async function handleStep(request, env, body) {
     const status = e.status || 500;
     let code = "MODEL";
     if (status === 401) code = "BAD_KEY";
-    if (status === 402) code = "NO_CREDITS";
+    if (status === 402) code = creditCode(status, e.metadata);
     if (status === 429) code = "RATE_LIMIT";
     rec.error = code;
     return json(
