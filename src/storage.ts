@@ -19,6 +19,7 @@ const LANG = "feynman.lang";
 const RUN = "feynman.run";
 const VIDEO = "feynman.videoLinks";
 const COMPASS = "feynman.compass";
+const FILL = "feynman.fillAnswer";
 
 export type RunSave = {
   screen: "home" | "run" | "book" | "read";
@@ -100,6 +101,12 @@ export function getCompass(): boolean {
 }
 export function setCompass(v: boolean) {
   localStorage.setItem(COMPASS, v ? "1" : "0");
+}
+export function getFillAnswer(): boolean {
+  return localStorage.getItem(FILL) === "1";
+}
+export function setFillAnswer(v: boolean) {
+  localStorage.setItem(FILL, v ? "1" : "0");
 }
 function normalizePageChat(p: Page): Page {
   const raw = p.chat as unknown;

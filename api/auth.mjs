@@ -777,7 +777,11 @@ async function ensurePrefs(env) {
 
 function sanitizePrefs(raw) {
   const o = raw && typeof raw === "object" ? raw : {};
-  return { videoLinks: Boolean(o.videoLinks), compass: Boolean(o.compass) };
+  return {
+    videoLinks: Boolean(o.videoLinks),
+    compass: Boolean(o.compass),
+    fillAnswer: Boolean(o.fillAnswer),
+  };
 }
 
 async function handlePrefsGet(env, user) {
@@ -786,7 +790,7 @@ async function handlePrefsGet(env, user) {
     .bind(user.id)
     .first();
   if (!row) return json({ prefs: null });
-  let prefs = { videoLinks: false };
+  let prefs = sanitizePrefs({});
   try {
     prefs = sanitizePrefs(JSON.parse(row.prefs_json));
   } catch {

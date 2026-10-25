@@ -31,6 +31,7 @@ import {
   getReasoning,
   getRun,
   getCompass,
+  getFillAnswer,
   getVideoLinks,
   parseRun,
   runMatters,
@@ -45,6 +46,7 @@ import {
   setReasoning,
   setRun,
   setCompass as saveCompass,
+  setFillAnswer as saveFillAnswer,
   setVideoLinks as saveVideoLinks,
 } from "./storage";
 import { isVideoUrl } from "./media";
@@ -491,6 +493,7 @@ export function App() {
   const [reasoningDraft, setReasoningDraft] = useState(getReasoning);
   const [videoLinks, setVideoLinksState] = useState(getVideoLinks);
   const [compass, setCompassState] = useState(getCompass);
+  const [fillAnswer, setFillAnswerState] = useState(getFillAnswer);
   const [keyOk, setKeyOk] = useState("");
 
   const [tooBroad, setTooBroad] = useState(Boolean(boot?.tooBroad));
@@ -732,8 +735,14 @@ export function App() {
             saveVideoLinks(remotePrefs.prefs.videoLinks);
             setCompassState(remotePrefs.prefs.compass);
             saveCompass(remotePrefs.prefs.compass);
-          } else if (getVideoLinks() || getCompass()) {
-            pushPrefs({ videoLinks: getVideoLinks(), compass: getCompass() }).catch(() => {});
+            setFillAnswerState(remotePrefs.prefs.fillAnswer);
+            saveFillAnswer(remotePrefs.prefs.fillAnswer);
+          } else if (getVideoLinks() || getCompass() || getFillAnswer()) {
+            pushPrefs({
+              videoLinks: getVideoLinks(),
+              compass: getCompass(),
+              fillAnswer: getFillAnswer(),
+            }).catch(() => {});
           }
         } catch {
           /* keep local */
@@ -836,13 +845,19 @@ export function App() {
   function setVideoLinksPref(v: boolean) {
     setVideoLinksState(v);
     saveVideoLinks(v);
-    if (user) pushPrefs({ videoLinks: v, compass }).catch(() => {});
+    if (user) pushPrefs({ videoLinks: v, compass, fillAnswer }).catch(() => {});
   }
 
   function setCompassPref(v: boolean) {
     setCompassState(v);
     saveCompass(v);
-    if (user) pushPrefs({ videoLinks, compass: v }).catch(() => {});
+    if (user) pushPrefs({ videoLinks, compass: v, fillAnswer }).catch(() => {});
+  }
+
+  function setFillAnswerPref(v: boolean) {
+    setFillAnswerState(v);
+    saveFillAnswer(v);
+    if (user) pushPrefs({ videoLinks, compass, fillAnswer: v }).catch(() => {});
   }
 
   function applyRun(r: RunSave) {
@@ -1775,6 +1790,15 @@ export function App() {
                 <span>{t(lang, "settings.compass")}</span>
               </label>
               <p className="settings-note">{t(lang, "settings.compassHint")}</p>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={fillAnswer}
+                  onChange={(e) => setFillAnswerPref(e.target.checked)}
+                />
+                <span>{t(lang, "settings.fillAnswer")}</span>
+              </label>
+              <p className="settings-note">{t(lang, "settings.fillAnswerHint")}</p>
               {keyOk && <p className="okmsg">{keyOk}</p>}
               <div className="row">
                 <button className="primary" onClick={saveSettings} disabled={busy}>
@@ -2433,11 +2457,13 @@ export function App() {
                             onClick={askYoungNudge}
                             disabled={busy}
                           />
-                          <HintDot
-                            label={t(lang, "young.fromText")}
-                            onClick={fillYoungFromSource}
-                            disabled={busy}
-                          />
+                          {fillAnswer && (
+                            <HintDot
+                              label={t(lang, "young.fromText")}
+                              onClick={fillYoungFromSource}
+                              disabled={busy}
+                            />
+                          )}
                           </>
                           )}
                         </div>
@@ -2833,11 +2859,13 @@ export function App() {
                               <label>{quizLabel(lang, q.kind)}</label>
                               <div className="q-row">
                                 <p>{q.prompt}</p>
-                                <HintDot
-                                  label={t(lang, "young.fromText")}
-                                  onClick={() => fillQuizFromSource(i)}
-                                  disabled={busy}
-                                />
+                                {fillAnswer && (
+                                  <HintDot
+                                    label={t(lang, "young.fromText")}
+                                    onClick={() => fillQuizFromSource(i)}
+                                    disabled={busy}
+                                  />
+                                )}
                               </div>
                               <textarea
                                 ref={(el) => {

@@ -128,17 +128,18 @@ export async function fetchPrefs() {
   const res = await fetch("/api/prefs");
   const data = await parse(res);
   if (data.prefs == null) {
-    return { prefs: null as { videoLinks: boolean; compass: boolean } | null };
+    return { prefs: null as { videoLinks: boolean; compass: boolean; fillAnswer: boolean } | null };
   }
   return {
     prefs: {
       videoLinks: Boolean(data.prefs.videoLinks),
       compass: Boolean(data.prefs.compass),
+      fillAnswer: Boolean(data.prefs.fillAnswer),
     },
   };
 }
 
-export async function pushPrefs(prefs: { videoLinks: boolean; compass: boolean }) {
+export async function pushPrefs(prefs: { videoLinks: boolean; compass: boolean; fillAnswer: boolean }) {
   const res = await fetch("/api/prefs", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },

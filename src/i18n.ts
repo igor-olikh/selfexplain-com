@@ -231,6 +231,9 @@ const en: Record<string, string> = {
   "settings.compass": "Confusion Compass",
   "settings.compassHint":
     "Off until you turn it on. After holes, you write questions, then open the source only for those. Remembered for your account.",
+  "settings.fillAnswer": "Fill the answer for me",
+  "settings.fillAnswerHint":
+    "Off until you turn it on. The info circle writes the answer into the box. Remembered for your account.",
   "compass.title": "Your confusion questions",
   "compass.copy":
     "Confusion stays useless as a feeling. Turn holes into questions, then answer only those.",
@@ -517,6 +520,9 @@ const uk: Record<string, string> = {
   "settings.compass": "Компас плутанини",
   "settings.compassHint":
     "Вимкнено, поки не увімкнеш. Після дір пишеш питання, потім відкриваєш текст лише для них. Запам'ятовується для акаунта.",
+  "settings.fillAnswer": "Підставити відповідь за мене",
+  "settings.fillAnswerHint":
+    "Вимкнено, поки не увімкнеш. Кружок «i» пише відповідь у поле. Запам'ятовується для акаунта.",
   "compass.title": "Твої питання з плутанини",
   "compass.copy":
     "Плутанина як почуття нічого не дає. Зроби з дір питання, тоді відповідай лише на них.",
@@ -803,6 +809,9 @@ const ru: Record<string, string> = {
   "settings.compass": "Компас путаницы",
   "settings.compassHint":
     "Выключено, пока не включишь. После дыр пишешь вопросы, потом открываешь текст только для них. Запоминается для аккаунта.",
+  "settings.fillAnswer": "Подставить ответ за меня",
+  "settings.fillAnswerHint":
+    "Выключено, пока не включишь. Кружок «i» пишет ответ в поле. Запоминается для аккаунта.",
   "compass.title": "Твои вопросы из путаницы",
   "compass.copy":
     "Путаница как чувство ничего не даёт. Сделай из дыр вопросы, потом отвечай только на них.",
