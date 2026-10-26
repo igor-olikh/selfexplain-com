@@ -255,16 +255,31 @@ textarea { resize: vertical; }
   letter-spacing: 0.06em;
 }
 
+.paste-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 .paste {
   background: var(--paper);
   color: var(--ink);
   border-radius: 4px 18px 8px 8px;
   padding: 18px 18px 14px;
   box-shadow: var(--shadow);
-  transform: rotate(-0.6deg);
   position: relative;
 }
-.paste::after {
+.paste-stack > .paste:first-child {
+  transform: rotate(-0.5deg);
+}
+.paste.steer-card {
+  transform: rotate(0.35deg);
+}
+.paste.actions {
+  transform: rotate(-0.2deg);
+  padding-top: 14px;
+  padding-bottom: 12px;
+}
+.paste-stack > .paste:first-child::after {
   content: "";
   position: absolute;
   top: -8px;
@@ -281,12 +296,11 @@ textarea { resize: vertical; }
 }
 .paste p { margin: 0 0 10px; color: var(--ink-soft); font-size: 13.5px; }
 .paste textarea.steer {
-  min-height: 56px;
+  min-height: 84px;
   margin-top: 0;
 }
-.paste .steer-title {
-  margin-top: 14px;
-  font-size: 16px;
+.paste.actions .row {
+  margin-top: 0;
 }
 .paste textarea {
   width: 100%;

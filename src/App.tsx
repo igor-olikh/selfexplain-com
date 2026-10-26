@@ -1832,6 +1832,7 @@ export function App() {
                   ))}
                 </div>
               </div>
+              <div className="paste-stack">
               <div className="paste">
                 <h2>{t(lang, "home.pasteTitle")}</h2>
                 <p>{t(lang, videoLinks ? "home.pasteHintVideo" : "home.pasteHint")}</p>
@@ -1845,7 +1846,9 @@ export function App() {
                     videoLinks ? t(lang, "home.pastePhVideo") : t(lang, "home.pastePh")
                   }
                 />
-                <h2 className="steer-title">{t(lang, "home.steerTitle")}</h2>
+              </div>
+              <div className="paste steer-card">
+                <h2>{t(lang, "home.steerTitle")}</h2>
                 <p>{t(lang, "home.steerHint")}</p>
                 <textarea
                   className="steer"
@@ -1854,6 +1857,8 @@ export function App() {
                   onChange={(e) => setInstruction(e.target.value)}
                   placeholder={t(lang, "home.steerPh")}
                 />
+              </div>
+              <div className="paste actions">
                 <div className="row">
                   <button
                     className="primary"
@@ -1912,6 +1917,7 @@ export function App() {
                   <span>{t(lang, "home.words", { n: countWords(source) })}</span>
                   <span>{getKey() || envKey ? t(lang, "home.hasKey") : t(lang, "home.noKey")}</span>
                 </div>
+              </div>
               </div>
             </div>
           )}
