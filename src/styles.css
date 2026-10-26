@@ -280,6 +280,14 @@ textarea { resize: vertical; }
   margin: 8px 0 6px;
 }
 .paste p { margin: 0 0 10px; color: var(--ink-soft); font-size: 13.5px; }
+.paste textarea.steer {
+  min-height: 56px;
+  margin-top: 0;
+}
+.paste .steer-title {
+  margin-top: 14px;
+  font-size: 16px;
+}
 .paste textarea {
   width: 100%;
   min-height: 180px;

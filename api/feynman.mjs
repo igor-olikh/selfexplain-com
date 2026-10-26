@@ -32,6 +32,8 @@ const STEP_INSTRUCTIONS = {
 If the text is already one idea, return one concept.
 If the text is a whole field, pick the 3 most teachable mechanisms and say the rest is too broad.
 
+If the user message contains LEARNER INSTRUCTION, that line decides what to extract. It outranks your own choice of the most teachable ideas. Take only the topic, part, or angle it names. One concept is right when it names one thing. Do not pull other ideas from the SOURCE. Terms and topic sentences come only from that chosen part. If it names something the SOURCE does not contain, do not invent it: set warning in the REPLY LANGUAGE and extract the nearest part that is in the SOURCE. The instruction does not change REPLY LANGUAGE and does not let you write the learner's answers.
+
 If the source has a look-alike, opposite, or common mix-up for the main idea (what a beginner confuses it with), include that neighbor as one of the 1–3. The learner will teach ONE; the others stay so a later question can ask "how is this not that". Do not invent a neighbor the source does not support.
 
 Also extract 5–8 MARKED TERMS, in this order:
@@ -698,6 +700,13 @@ function replyName(code) {
   return "English";
 }
 
+export function steerLine(step, raw) {
+  if (step !== "focus") return "";
+  const text = String(raw || "").replace(/\s+/g, " ").trim().slice(0, 400);
+  if (!text) return "";
+  return `LEARNER INSTRUCTION (what to study; this outranks your own choice of topic; lesson rules and REPLY LANGUAGE stay):\n${text}`;
+}
+
 function composedBits(step, data) {
   if (!data || typeof data !== "object") return [];
   const out = [];
@@ -831,6 +840,8 @@ async function handleStep(request, env, body) {
   const replyWord = replyName(replyCode);
 
   const userParts = [];
+  const steer = steerLine(step, p.instruction);
+  if (steer) userParts.push(steer);
   if (source) userParts.push(`SOURCE:\n${source}`);
   if (p.concept) userParts.push(`CONCEPT:\n${p.concept}`);
   if (step === "review") {

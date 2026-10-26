@@ -48,6 +48,10 @@ const en: Record<string, string> = {
     "A YouTube, TikTok or Instagram link, or paste the text. We pull captions, not the picture.",
   "home.pastePh": "Paste it here…",
   "home.pastePhVideo": "Paste a YouTube, TikTok or Instagram link, or the text…",
+  "home.steerTitle": "Instruction",
+  "home.steerHint":
+    "Optional. What to study from this text: a topic, a part, or an angle. The model follows it only at the start. The lesson then goes on as usual.",
+  "home.steerPh": "For example: only the second part",
   "home.start": "Begin",
   "wait.source": "Paste more text first.",
   "wait.video": "Pulling the text from the video…",
@@ -337,6 +341,10 @@ const uk: Record<string, string> = {
     "Посилання на YouTube, TikTok чи Instagram, або встав текст. Беремо субтитри, не картинку.",
   "home.pastePh": "Встав сюди…",
   "home.pastePhVideo": "Встав посилання на YouTube, TikTok чи Instagram, або текст…",
+  "home.steerTitle": "Вказівка",
+  "home.steerHint":
+    "Необов'язково. Що з цього тексту вчити: тема, частина або кут. Модель слухається лише на початку. Далі урок іде як завжди.",
+  "home.steerPh": "Наприклад: лише друга частина",
   "home.start": "Почати",
   "wait.source": "Спочатку встав більше тексту.",
   "wait.video": "Знімаємо текст із відео…",
@@ -626,6 +634,10 @@ const ru: Record<string, string> = {
     "Ссылка на YouTube, TikTok или Instagram, или вставь текст. Берём субтитры, не картинку.",
   "home.pastePh": "Вставь сюда…",
   "home.pastePhVideo": "Вставь ссылку на YouTube, TikTok или Instagram, или текст…",
+  "home.steerTitle": "Указание",
+  "home.steerHint":
+    "Необязательно. Что из этого текста учить: тема, часть или угол. Модель слушается только в начале. Дальше урок идёт как обычно.",
+  "home.steerPh": "Например: только вторая часть",
   "home.start": "Начать",
   "wait.source": "Сначала вставь больше текста.",
   "wait.video": "Снимаем текст с видео…",

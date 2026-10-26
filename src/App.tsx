@@ -474,6 +474,7 @@ export function App() {
     return studyScreen(boot);
   });
   const [source, setSource] = useState(boot?.source || "");
+  const [instruction, setInstruction] = useState("");
   const [sourceUrl, setSourceUrl] = useState(boot?.sourceUrl || "");
   const linkRef = useRef(boot?.sourceUrl || "");
   const [repeatChain, setRepeatChain] = useState(boot?.chain || "");
@@ -1013,7 +1014,8 @@ export function App() {
         concepts: Concept[];
         terms?: string[];
         topic_passages?: string[];
-      }>("focus", { source: text });
+      }>("focus", { source: text, instruction: instruction.trim() });
+      setInstruction("");
       setTooBroad(Boolean(data.too_broad));
       setWarning(data.warning || null);
       setConcepts(data.concepts || []);
@@ -1842,6 +1844,15 @@ export function App() {
                   placeholder={
                     videoLinks ? t(lang, "home.pastePhVideo") : t(lang, "home.pastePh")
                   }
+                />
+                <h2 className="steer-title">{t(lang, "home.steerTitle")}</h2>
+                <p>{t(lang, "home.steerHint")}</p>
+                <textarea
+                  className="steer"
+                  value={instruction}
+                  maxLength={400}
+                  onChange={(e) => setInstruction(e.target.value)}
+                  placeholder={t(lang, "home.steerPh")}
                 />
                 <div className="row">
                   <button
