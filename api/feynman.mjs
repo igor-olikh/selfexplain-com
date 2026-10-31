@@ -962,11 +962,12 @@ async function handleStep(request, env, body) {
     { role: "user", content: userParts.join("\n\n") },
   ];
 
+  const think = step === "young" ? false : body?.reasoning;
   try {
     let { json: data, model } = await openrouter({
       key,
       model: body?.model,
-      reasoning: body?.reasoning,
+      reasoning: think,
       env,
       temperature,
       messages,
@@ -976,7 +977,7 @@ async function handleStep(request, env, body) {
         const again = await openrouter({
           key,
           model: body?.model,
-          reasoning: body?.reasoning,
+          reasoning: think,
           env,
           temperature: 0.2,
           messages: [
@@ -1028,7 +1029,7 @@ async function handleStep(request, env, body) {
           const again = await openrouter({
             key,
             model: body?.model,
-            reasoning: body?.reasoning,
+            reasoning: false,
             env,
             temperature: 0.2,
             messages: [

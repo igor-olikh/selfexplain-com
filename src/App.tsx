@@ -1191,6 +1191,11 @@ export function App() {
     goStep(1);
   }
 
+  function stayWithError(e: unknown, fallback: string) {
+    const msg = e instanceof Error ? e.message.trim() : "";
+    setErr(msg || fallback);
+  }
+
   async function goYoung() {
     if (lookBack) return;
     if (countWords(explanation) < 40) {
@@ -1211,8 +1216,8 @@ export function App() {
       if (!q) throw new Error(t(lang, "young.continueHint"));
       setPendingQ(q);
       goStep(2);
-    } catch {
-      /* stay */
+    } catch (e) {
+      stayWithError(e, t(lang, "young.continueHint"));
     }
   }
 
@@ -1232,8 +1237,9 @@ export function App() {
       const q = String(data.question || "").trim();
       if (!q) throw new Error(t(lang, "young.continueHint"));
       setPendingQ(q);
-    } catch {
+    } catch (e) {
       setPendingQ("");
+      stayWithError(e, t(lang, "young.continueHint"));
     } finally {
       setYoungWait(false);
     }
@@ -1355,8 +1361,8 @@ export function App() {
       setHoles(nextHoles);
       if (compass) setCompassQs(questionsFromHoles(nextHoles));
       goStep(3);
-    } catch {
-      /* stay */
+    } catch (e) {
+      stayWithError(e, t(lang, "err.generic"));
     }
   }
 
@@ -1375,8 +1381,8 @@ export function App() {
       });
       setPassages(data.passages || []);
       goStep(4);
-    } catch {
-      /* stay */
+    } catch (e) {
+      stayWithError(e, t(lang, "err.generic"));
     }
   }
 
