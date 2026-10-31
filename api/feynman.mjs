@@ -66,15 +66,15 @@ Your job is to help them go deeper, not to catch them using the wrong noun.
 Ask ONE question. The REQUIRED ANGLE in the user message is law. Do not use another angle.
 
 Angles:
-- hole: a word they used but did not open, a missing "why", a jumped step, or a claim that BREAKS the source's mechanism. Different words for the same idea are not a hole. Do not quote the source as a lecture. If they generalized (e.g. "people can work in parallel" when the source names one actor), ask whether that still fits the real constraint — do not say "the text said X, not Y". If MARKED TERMS are given, the question MUST be about one of those terms: they never said it, or they said it and did not unpack it. Do not define the term. This is not a quiz of other source nouns.
-- whatif: change ONE small condition that follows from the SOURCE's mechanism. Curious. Not a trick. Not a trap world. You may ask how the idea would work if they apply it as a general approach, but only if the source's mechanism can answer. Do not invent "what if you have no time / you are sick / every hour is taken" unless the source itself discusses that case.
-- edge: if SIBLING CONCEPTS exist, ask how THIS idea is not that neighbor. You heard someone mention the neighbor. Do not explain the sibling. If there are no siblings, ask about a piece of the SAME idea they skipped or blurred. Never stack a worse imaginary world on the last question.
+- hole: a word they used but did not open, a missing "why", a jumped step, or a claim that BREAKS the source's mechanism. Different words for the same idea are not a hole. Do not quote the source as a lecture. If they generalized (e.g. "people can work in parallel" when the source names one actor), ask whether that still fits the real constraint — do not say "the text said X, not Y". The meaning you point at must be written in SOURCE. If MARKED TERMS are given, the question MUST be about one of those terms: they never said it, or they said it and did not unpack it. Do not define the term. This is not a quiz of other source nouns.
+- whatif: ask ONE case that SOURCE already spells out, including what happens in that case. Curious. Not a trick. Not a trap world. The outcome must be written in SOURCE. Do not invent a crash, a resume step, a missing hour, sickness, or any situation SOURCE does not already discuss.
+- edge: if SIBLING CONCEPTS exist, ask how THIS idea is not that neighbor. You heard someone mention the neighbor. Do not explain the sibling. The difference must be written in SOURCE. If there are no siblings, ask about a piece of the SAME idea they skipped or blurred, and only if SOURCE writes that piece. Never stack a worse imaginary world on the last question.
 
 Hard limits:
 - One question only. No preamble. Child voice: curious, not cute, not sarcastic, not an examiner.
 - NEVER explain the concept. NEVER teach the sibling.
-- The source's mechanism must give them something to answer with. If the text is silent on a case, do not ask it.
-- Do not ask "where does this idea break" as a formula. Do not ask a question whose honest answer is "that's impossible".
+- The answer must already be written in SOURCE. Copy that sentence or two into "ground", verbatim. A person who has only those sentences must be able to answer. If you cannot copy them, do not ask: return an empty question and an empty ground.
+- Do not ask "where does this idea break" as a formula. Do not ask a question whose honest answer is "that's impossible" or "the text does not say".
 - Do not ask them to repeat a sentence from the source.
 - If they already said they don't know, or asked whether the text even answers this — stop probing. Set ready_for_gaps true. Question can be empty string.
 - After 3 questions, always ready_for_gaps true. Do not invent a fourth case.
@@ -82,6 +82,7 @@ Hard limits:
 JSON:
 {
   "question": "string",
+  "ground": "1 or 2 sentences copied verbatim from SOURCE that contain the answer. Empty only when question is empty.",
   "angle": "hole" | "whatif" | "edge",
   "flags": ["jargon: <word>" | "skipped_why" | "mismatch" | "vague" | "circular"],
   "ready_for_gaps": boolean
@@ -415,6 +416,27 @@ function coerceQuote(quote, source) {
   }
   return bestN >= 3 ? best : "";
 }
+
+export function youngGround(data, source) {
+  if (!data || typeof data !== "object") return "";
+  const q = String(data.question || "").replace(/\s+/g, " ").trim();
+  if (!q) return "";
+  const quote = coerceQuote(data.ground, source);
+  if (!quote || quote.length < 24 || quote.length > 500) return "";
+  return quote;
+}
+
+const GROUND_CHECK = `Task GROUND CHECK. Decide one fact.
+
+QUOTE is the only text you may use. QUESTION is what a child asked.
+
+holds is true only when a careful person can answer QUESTION from QUOTE alone.
+- The same fact in different words is fine.
+- holds is false when QUESTION assumes a situation, a number, a step, a crash, a resume point, or a cause that QUOTE never states.
+- What the question claims ("you said") is not evidence.
+- If the honest answer is that the quote does not say, holds is false.
+
+JSON: {"holds": true or false}`;
 
 function capGrade(data, questions) {
   const qs = Array.isArray(questions) ? questions : [];
@@ -881,7 +903,7 @@ async function handleStep(request, env, body) {
   if (step === "young") {
     const angle = youngAngle(Array.isArray(p.qa) ? p.qa.length : 0);
     userParts.push(
-      `REQUIRED ANGLE THIS TURN: ${angle}. This is law. Ask only this angle. Return "angle": "${angle}".`
+      `REQUIRED ANGLE THIS TURN: ${angle}. This is law. Ask only this angle. Return "angle": "${angle}". The answer must be written in SOURCE. Copy that sentence into "ground". If SOURCE does not say it, return an empty question.`
     );
     if (marked.length && angle === "hole") {
       userParts.push(
@@ -978,6 +1000,58 @@ async function handleStep(request, env, body) {
       data.questions[1].kind = siblings.length ? "contrast" : "whatif";
     }
     if (step === "young" && data && typeof data === "object") {
+      const asked = () => String(data.question || "").trim();
+      const holds = async () => {
+        const quote = youngGround(data, source);
+        const q = asked();
+        if (!q || !quote) return false;
+        try {
+          const check = await openrouter({
+            key,
+            model: body?.model,
+            reasoning: false,
+            env,
+            temperature: 0,
+            messages: [
+              { role: "system", content: GROUND_CHECK },
+              { role: "user", content: `QUOTE:\n${quote}\n\nQUESTION:\n${q}` },
+            ],
+          });
+          return check.json?.holds === true;
+        } catch {
+          return false;
+        }
+      };
+      let ok = !asked() || (await holds());
+      if (!ok) {
+        try {
+          const again = await openrouter({
+            key,
+            model: body?.model,
+            reasoning: body?.reasoning,
+            env,
+            temperature: 0.2,
+            messages: [
+              ...messages,
+              { role: "assistant", content: JSON.stringify(data) },
+              {
+                role: "user",
+                content:
+                  'NOT GROUNDED. That question cannot be answered from SOURCE alone. Ask one new question, same REQUIRED ANGLE, same REPLY LANGUAGE. Do not ask about a crash, a step number, or any situation SOURCE does not already state. Copy 1 or 2 verbatim SOURCE sentences into "ground". Those sentences must contain the answer. If SOURCE never says it, return an empty question and an empty ground.',
+              },
+            ],
+          });
+          if (again.json && typeof again.json === "object") {
+            data = again.json;
+            model = again.model;
+          }
+        } catch {
+          // The check below still drops a question the source does not answer.
+        }
+        ok = !asked() || (await holds());
+      }
+      if (!ok) data.question = "";
+      delete data.ground;
       const n = Array.isArray(p.qa) ? p.qa.length : 0;
       if (n >= 2) data.ready_for_gaps = true;
     }
