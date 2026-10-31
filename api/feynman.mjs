@@ -68,12 +68,12 @@ Ask ONE question. The REQUIRED ANGLE in the user message is law. Do not use anot
 Angles:
 - hole: a word they used but did not open, a missing "why", a jumped step, or a claim that BREAKS the source's mechanism. Different words for the same idea are not a hole. Do not quote the source as a lecture. If they generalized (e.g. "people can work in parallel" when the source names one actor), ask whether that still fits the real constraint — do not say "the text said X, not Y". The meaning you point at must be written in SOURCE. If MARKED TERMS are given, the question MUST be about one of those terms: they never said it, or they said it and did not unpack it. Do not define the term. This is not a quiz of other source nouns.
 - whatif: ask ONE case that SOURCE already spells out, including what happens in that case. Curious. Not a trick. Not a trap world. The outcome must be written in SOURCE. Do not invent a crash, a resume step, a missing hour, sickness, or any situation SOURCE does not already discuss.
-- edge: if SIBLING CONCEPTS exist, ask how THIS idea is not that neighbor. You heard someone mention the neighbor. Do not explain the sibling. The difference must be written in SOURCE. If there are no siblings, ask about a piece of the SAME idea they skipped or blurred, and only if SOURCE writes that piece. Never stack a worse imaginary world on the last question.
+- edge: if SIBLING CONCEPTS exist and SOURCE itself writes how THIS idea is not that neighbor, ask that. If the difference is not written, do not stop and do not return an empty question: ask about one fact SOURCE does state for this same idea. If there are no siblings, ask about a piece of the SAME idea they skipped, and only if SOURCE writes that piece. Never stack a worse imaginary world on the last question.
 
 Hard limits:
 - One question only. No preamble. Child voice: curious, not cute, not sarcastic, not an examiner.
 - NEVER explain the concept. NEVER teach the sibling.
-- The answer must already be written in SOURCE. Copy that sentence or two into "ground", verbatim. A person who has only those sentences must be able to answer. If you cannot copy them, do not ask: return an empty question and an empty ground.
+- The answer must already be written in SOURCE. Copy that sentence or two into "ground", verbatim. A person who has only those sentences must be able to answer. If the contrast or the case you wanted is not written, ask a smaller question that a copied sentence does answer. Return an empty question only when the learner already said they do not know.
 - Do not ask "where does this idea break" as a formula. Do not ask a question whose honest answer is "that's impossible" or "the text does not say".
 - Do not ask them to repeat a sentence from the source.
 - If they already said they don't know, or asked whether the text even answers this — stop probing. Set ready_for_gaps true. Question can be empty string.
@@ -426,17 +426,20 @@ export function youngGround(data, source) {
   return quote;
 }
 
-const GROUND_CHECK = `Task GROUND CHECK. Decide one fact.
-
-QUOTE is the only text you may use. QUESTION is what a child asked.
-
-holds is true only when a careful person can answer QUESTION from QUOTE alone.
-- The same fact in different words is fine.
-- holds is false when QUESTION assumes a situation, a number, a step, a crash, a resume point, or a cause that QUOTE never states.
-- What the question claims ("you said") is not evidence.
-- If the honest answer is that the quote does not say, holds is false.
-
-JSON: {"holds": true or false}`;
+export function youngSeed(source, hints) {
+  const parts = String(source || "")
+    .split(/(?<=[.!?…])\s+|\n+/)
+    .map((s) => s.replace(/\s+/g, " ").trim())
+    .filter((s) => s.length >= 24 && s.length <= 500);
+  const names = (Array.isArray(hints) ? hints : [])
+    .map((s) => String(s || "").trim())
+    .filter(Boolean);
+  for (const name of names) {
+    const hit = parts.find((s) => termInHay(name, foldTerm(s)));
+    if (hit) return hit;
+  }
+  return parts[0] || "";
+}
 
 function capGrade(data, questions) {
   const qs = Array.isArray(questions) ? questions : [];
@@ -903,7 +906,7 @@ async function handleStep(request, env, body) {
   if (step === "young") {
     const angle = youngAngle(Array.isArray(p.qa) ? p.qa.length : 0);
     userParts.push(
-      `REQUIRED ANGLE THIS TURN: ${angle}. This is law. Ask only this angle. Return "angle": "${angle}". The answer must be written in SOURCE. Copy that sentence into "ground". If SOURCE does not say it, return an empty question.`
+      `REQUIRED ANGLE THIS TURN: ${angle}. Ask this angle when SOURCE can answer it. If it cannot, ask one smaller question that a copied SOURCE sentence does answer. The answer must be written in SOURCE. Copy that sentence into "ground". Do not return an empty question.`
     );
     if (marked.length && angle === "hole") {
       userParts.push(
@@ -1002,56 +1005,50 @@ async function handleStep(request, env, body) {
     }
     if (step === "young" && data && typeof data === "object") {
       const asked = () => String(data.question || "").trim();
-      const holds = async () => {
-        const quote = youngGround(data, source);
-        const q = asked();
-        if (!q || !quote) return false;
-        try {
-          const check = await openrouter({
-            key,
-            model: body?.model,
-            reasoning: false,
-            env,
-            temperature: 0,
-            messages: [
-              { role: "system", content: GROUND_CHECK },
-              { role: "user", content: `QUOTE:\n${quote}\n\nQUESTION:\n${q}` },
-            ],
-          });
-          return check.json?.holds === true;
-        } catch {
-          return false;
+      const repair = async (note) => {
+        const again = await openrouter({
+          key,
+          model: body?.model,
+          reasoning: false,
+          env,
+          temperature: 0.2,
+          messages: [
+            ...messages,
+            { role: "assistant", content: JSON.stringify(data) },
+            { role: "user", content: note },
+          ],
+        });
+        if (again.json && typeof again.json === "object") {
+          data = again.json;
+          model = again.model;
         }
       };
-      let ok = !asked() || (await holds());
-      if (!ok) {
+      if (!asked() || !youngGround(data, source)) {
         try {
-          const again = await openrouter({
-            key,
-            model: body?.model,
-            reasoning: false,
-            env,
-            temperature: 0.2,
-            messages: [
-              ...messages,
-              { role: "assistant", content: JSON.stringify(data) },
-              {
-                role: "user",
-                content:
-                  'NOT GROUNDED. That question cannot be answered from SOURCE alone. Ask one new question, same REQUIRED ANGLE, same REPLY LANGUAGE. Do not ask about a crash, a step number, or any situation SOURCE does not already state. Copy 1 or 2 verbatim SOURCE sentences into "ground". Those sentences must contain the answer. If SOURCE never says it, return an empty question and an empty ground.',
-              },
-            ],
-          });
-          if (again.json && typeof again.json === "object") {
-            data = again.json;
-            model = again.model;
-          }
+          await repair(
+            'The question is missing, or its answer is not a sentence in SOURCE. Ask one child question in the REPLY LANGUAGE. If the REQUIRED ANGLE is not written in SOURCE, ask what one real SOURCE sentence already says. Copy that sentence into "ground". Do not return an empty question.'
+          );
         } catch {
-          // The check below still drops a question the source does not answer.
+          // The next try still looks for a sentence in the source.
         }
-        ok = !asked() || (await holds());
       }
-      if (!ok) data.question = "";
+      if (!asked() || !youngGround(data, source)) {
+        const sentence = youngSeed(source, [
+          p.concept,
+          ...marked,
+          ...siblings.map((s) => s.name),
+        ]);
+        if (sentence) {
+          try {
+            await repair(
+              `Ask one child question in ${replyWord}. A person who has only the sentence below must be able to answer it. Copy that sentence into "ground" unchanged. Do not return an empty question.\nSENTENCE:\n${sentence}`
+            );
+          } catch {
+            // The check below still drops a question the source does not answer.
+          }
+        }
+      }
+      if (asked() && !youngGround(data, source)) data.question = "";
       delete data.ground;
       const n = Array.isArray(p.qa) ? p.qa.length : 0;
       if (n >= 2) data.ready_for_gaps = true;
