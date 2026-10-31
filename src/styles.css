@@ -999,14 +999,91 @@ span.term.miss {
   justify-content: space-between;
   gap: 16px;
 }
+.book-head { flex-wrap: wrap; }
 .book-head h1 { flex: 1; min-width: 0; }
+.book-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
 .book-find {
   flex-shrink: 0;
-  margin-top: 6px;
+  margin-top: 0;
   padding: 6px 12px;
   min-height: 0;
   font-size: 13px;
 }
+.picture {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 4px;
+  padding: 16px 16px 20px;
+}
+.picture-back {
+  margin: 0 0 12px;
+  padding: 6px 12px;
+  color: var(--ink);
+  border-color: rgba(27, 23, 19, 0.28);
+}
+.picture .station { margin-top: 0; }
+.picture .hint { color: var(--ink-soft); }
+.picture-bar {
+  display: flex;
+  height: 16px;
+  margin: 14px 0 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(27, 23, 19, 0.08);
+}
+.picture-bar i,
+.picture-key i {
+  display: block;
+}
+.picture-bar i.solid,
+.picture-key i.solid { background: var(--ok); }
+.picture-bar i.mid,
+.picture-key i.mid { background: var(--amber); }
+.picture-bar i.thin,
+.picture-key i.thin { background: var(--gap); }
+.picture-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.picture-key li { display: flex; align-items: center; gap: 6px; }
+.picture-key i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.picture h2 {
+  margin: 18px 0 4px;
+  font-size: 16px;
+}
+.picture h2.solid { color: #2f6a3a; }
+.picture h2.mid { color: #8a5a12; }
+.picture h2.thin { color: #8d3f36; }
+.picture h2.rose { color: var(--ink); }
+.picture-none { margin: 0; color: var(--ink-soft); font-size: 14px; }
+.picture-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(27, 23, 19, 0.1);
+  padding: 8px 0;
+  color: var(--ink);
+}
+.picture-row b { font-weight: 600; white-space: nowrap; }
 .book { display: flex; flex-direction: column; gap: 10px; }
 .page {
   text-align: left;

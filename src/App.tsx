@@ -51,6 +51,7 @@ import {
 } from "./storage";
 import { isVideoUrl } from "./media";
 import { downloadNotebook } from "./exportBook";
+import { learnPicture, type TopicLine } from "./picture";
 import { pptxToText } from "./pptx";
 import {
   COMPASS_CAP,
@@ -464,6 +465,113 @@ function groupChains(pages: Page[]) {
   return groups;
 }
 
+function PicturePage({
+  lang,
+  pages,
+  onBack,
+  onOpen,
+}: {
+  lang: Lang;
+  pages: Page[];
+  onBack: () => void;
+  onOpen: (id: string) => void;
+}) {
+  const pic = learnPicture(pages);
+  const parts = [
+    { key: "solid" as const, items: pic.solid },
+    { key: "mid" as const, items: pic.mid },
+    { key: "thin" as const, items: pic.thin },
+  ];
+  return (
+    <div className="picture">
+      <button type="button" className="ghost picture-back" onClick={onBack}>
+        {t(lang, "book.pictureBack")}
+      </button>
+      <h1 className="station">{t(lang, "book.picture")}</h1>
+      <p className="hint">
+        {t(lang, "book.pictureLead", { topics: pic.topics, rounds: pic.rounds })}
+      </p>
+      {pic.topics > 0 && (
+        <div
+          className="picture-bar"
+          role="img"
+          aria-label={t(lang, "book.pictureLead", { topics: pic.topics, rounds: pic.rounds })}
+        >
+          {parts.map((part) =>
+            part.items.length ? (
+              <i
+                key={part.key}
+                className={part.key}
+                style={{ width: `${(part.items.length / pic.topics) * 100}%` }}
+              />
+            ) : null
+          )}
+        </div>
+      )}
+      <ul className="picture-key">
+        {parts.map((part) => (
+          <li key={part.key}>
+            <i className={part.key} />
+            {t(lang, `book.${part.key}`)} · {part.items.length}
+          </li>
+        ))}
+      </ul>
+      {parts.map((part) => (
+        <section key={part.key}>
+          <h2 className={part.key}>{t(lang, `book.${part.key}`)}</h2>
+          {part.items.length === 0 ? (
+            <p className="picture-none">{t(lang, "book.none")}</p>
+          ) : (
+            part.items.map((row) => (
+              <TopicRow key={row.id} lang={lang} row={row} onOpen={onOpen} />
+            ))
+          )}
+        </section>
+      ))}
+      <section>
+        <h2 className="rose">{t(lang, "book.rose")}</h2>
+        {pic.rose.length === 0 ? (
+          <p className="picture-none">{t(lang, "book.roseNone")}</p>
+        ) : (
+          pic.rose.map((row) => (
+            <button
+              key={row.id}
+              type="button"
+              className="picture-row"
+              onClick={() => onOpen(row.id)}
+            >
+              <span>{row.name}</span>
+              <b>
+                {row.first} → {row.score}
+              </b>
+            </button>
+          ))
+        )}
+      </section>
+    </div>
+  );
+}
+
+function TopicRow({
+  lang,
+  row,
+  onOpen,
+}: {
+  lang: Lang;
+  row: TopicLine;
+  onOpen: (id: string) => void;
+}) {
+  return (
+    <button type="button" className="picture-row" onClick={() => onOpen(row.id)}>
+      <span>{row.name}</span>
+      <b>
+        {t(lang, "book.score", { score: row.score })}
+        {row.rounds > 1 ? ` · ${countLabel(lang, row.rounds)}` : ""}
+      </b>
+    </button>
+  );
+}
+
 export function App() {
   const [boot] = useState(getRun);
   const [lang, setLangState] = useState<Lang>(getLang);
@@ -575,9 +683,11 @@ export function App() {
     document.title =
       path === "/key"
         ? t(lang, "settings.title")
-        : path === "/book"
-          ? t(lang, "book.title")
-          : t(lang, "meta.title");
+        : path === "/summary"
+          ? t(lang, "book.picture")
+          : path === "/book"
+            ? t(lang, "book.title")
+            : t(lang, "meta.title");
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute("content", t(lang, "meta.description"));
   }, [lang, path]);
@@ -796,7 +906,7 @@ export function App() {
 
   function goHome() {
     const where = window.location.pathname;
-    if (where === "/key" || where === "/book") {
+    if (where === "/key" || where === "/book" || where === "/summary") {
       window.history.pushState({}, "", `/?lang=${lang}`);
     }
     setPath("/");
@@ -809,6 +919,23 @@ export function App() {
     }
     setPath("/book");
     setScreen("book");
+  }
+
+  function openSummary() {
+    if (window.location.pathname !== "/summary") {
+      window.history.pushState({}, "", `/summary?lang=${lang}`);
+    }
+    setPath("/summary");
+  }
+
+  function openTopic(id: string) {
+    const page = book.find((p) => p.id === id);
+    if (!page) return;
+    setReading(page);
+    setReviewDraft("");
+    setScreen("read");
+    window.history.pushState({}, "", `/book?lang=${lang}`);
+    setPath("/book");
   }
 
   function openKey() {
@@ -833,7 +960,7 @@ export function App() {
         setScreen((cur) => (cur === "read" ? "read" : "book"));
         return;
       }
-      if (where === "/key") return;
+      if (where === "/key" || where === "/summary") return;
       setScreen((cur) => {
         if (cur !== "book" && cur !== "read") return cur;
         return studyScreen(getRun());
@@ -1692,9 +1819,9 @@ export function App() {
               </>
             )}
             <a
-              className={path === "/book" || (path !== "/key" && (screen === "book" || screen === "read")) ? "ghost on" : "ghost"}
+              className={path === "/book" || path === "/summary" || (path !== "/key" && (screen === "book" || screen === "read")) ? "ghost on" : "ghost"}
               href={`/book?lang=${lang}`}
-              aria-current={path === "/book" || (path !== "/key" && (screen === "book" || screen === "read")) ? "page" : undefined}
+              aria-current={path === "/book" || path === "/summary" || (path !== "/key" && (screen === "book" || screen === "read")) ? "page" : undefined}
               onClick={(e) => {
                 e.preventDefault();
                 openBook();
@@ -1811,6 +1938,13 @@ export function App() {
                 </button>
               </div>
             </div>
+          ) : path === "/summary" ? (
+            <PicturePage
+              lang={lang}
+              pages={book}
+              onBack={openBook}
+              onOpen={openTopic}
+            />
           ) : (
             <>
           {keyOk && <p className="okmsg">{keyOk}</p>}
@@ -1928,14 +2062,24 @@ export function App() {
               <div className="book-head">
                 <h1 className="station">{t(lang, "book.title")}</h1>
                 {book.length > 0 && (
-                  <button
-                    type="button"
-                    className="ghost book-find"
-                    onClick={() => downloadNotebook(book)}
-                    title={t(lang, "book.findTip")}
-                  >
-                    {t(lang, "book.find")}
-                  </button>
+                  <div className="book-actions">
+                    <button
+                      type="button"
+                      className="ghost book-find"
+                      onClick={openSummary}
+                      title={t(lang, "book.pictureTip")}
+                    >
+                      {t(lang, "book.picture")}
+                    </button>
+                    <button
+                      type="button"
+                      className="ghost book-find"
+                      onClick={() => downloadNotebook(book)}
+                      title={t(lang, "book.findTip")}
+                    >
+                      {t(lang, "book.find")}
+                    </button>
+                  </div>
                 )}
               </div>
               <p className="hint">{t(lang, "book.hint")}</p>
