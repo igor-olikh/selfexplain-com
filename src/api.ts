@@ -4,9 +4,11 @@ import { getKey, getLang, getModel, getReasoning } from "./storage";
 function fail(data: { error?: string; message?: string }, status: number, lang: Lang): never {
   if (status === 524) throw new Error(t(lang, "err.TIMEOUT"));
   const code = data.error || "";
+  const fromModel = String(data.message || "").trim();
+  if (code === "MODEL" && fromModel) throw new Error(fromModel.slice(0, 400));
   const mapped = t(lang, `err.${code}`);
   const msg =
-    mapped !== `err.${code}` ? mapped : data.message || t(lang, "err.generic") + ` (${status})`;
+    mapped !== `err.${code}` ? mapped : fromModel || t(lang, "err.generic") + ` (${status})`;
   throw new Error(msg);
 }
 
