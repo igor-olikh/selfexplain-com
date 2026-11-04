@@ -255,6 +255,39 @@ textarea { resize: vertical; }
   letter-spacing: 0.06em;
 }
 
+.home-work {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.before-gate h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+.before-gate p {
+  margin: 0 0 14px;
+  line-height: 1.45;
+}
+.before-steps {
+  margin: 8px 0 18px;
+  padding-left: 1.2em;
+}
+.before-steps li {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+.before-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.before-actions a.primary {
+  display: inline-block;
+  text-decoration: none;
+  text-align: center;
+}
 .paste-stack {
   display: flex;
   flex-direction: column;

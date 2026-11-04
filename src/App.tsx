@@ -465,6 +465,45 @@ function groupChains(pages: Page[]) {
   return groups;
 }
 
+function BeforePage({
+  lang,
+  onBack,
+  onKey,
+}: {
+  lang: Lang;
+  onBack: () => void;
+  onKey: () => void;
+}) {
+  const steps = ["before.s1", "before.s2", "before.s3", "before.s4"] as const;
+  return (
+    <div className="picture before-page">
+      <button type="button" className="ghost picture-back" onClick={onBack}>
+        {t(lang, "before.back")}
+      </button>
+      <h1 className="station">{t(lang, "before.title")}</h1>
+      <p className="hint">{t(lang, "before.lead")}</p>
+      <ol className="before-steps">
+        {steps.map((key) => (
+          <li key={key}>{t(lang, key)}</li>
+        ))}
+      </ol>
+      <div className="before-actions">
+        <a
+          className="primary"
+          href="https://openrouter.ai/keys"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t(lang, "before.open")}
+        </a>
+        <button type="button" className="secondary" onClick={onKey}>
+          {t(lang, "before.paste")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function PicturePage({
   lang,
   pages,
@@ -675,6 +714,7 @@ export function App() {
   const youngHasNewQ = Boolean(youngLiveQ && youngLiveQ !== youngLastQ);
   const compassLive = liveCompass(compassQs);
   const compassOn = compass && compassLive.length >= 1;
+  const needsKey = !getKey() && !envKey;
   const stepTitle = t(lang, `steps.${current.key}.title`);
   const stepHint = t(lang, `steps.${current.key}.hint`);
 
@@ -683,11 +723,13 @@ export function App() {
     document.title =
       path === "/key"
         ? t(lang, "settings.title")
-        : path === "/summary"
-          ? t(lang, "book.picture")
-          : path === "/book"
-            ? t(lang, "book.title")
-            : t(lang, "meta.title");
+        : path === "/before"
+          ? t(lang, "before.title")
+          : path === "/summary"
+            ? t(lang, "book.picture")
+            : path === "/book"
+              ? t(lang, "book.title")
+              : t(lang, "meta.title");
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute("content", t(lang, "meta.description"));
   }, [lang, path]);
@@ -884,7 +926,7 @@ export function App() {
     setErr("");
     setKeyOk("");
     const where = window.location.pathname;
-    if (where === "/key" || where === "/book") {
+    if (where === "/key" || where === "/book" || where === "/before") {
       const u = new URL(window.location.href);
       u.searchParams.set("lang", next);
       window.history.replaceState({}, "", u.pathname + u.search);
@@ -906,7 +948,7 @@ export function App() {
 
   function goHome() {
     const where = window.location.pathname;
-    if (where === "/key" || where === "/book" || where === "/summary") {
+    if (where === "/key" || where === "/book" || where === "/summary" || where === "/before") {
       window.history.pushState({}, "", `/?lang=${lang}`);
     }
     setPath("/");
@@ -938,6 +980,13 @@ export function App() {
     setPath("/book");
   }
 
+  function openBefore() {
+    if (window.location.pathname !== "/before") {
+      window.history.pushState({}, "", `/before?lang=${lang}`);
+    }
+    setPath("/before");
+  }
+
   function openKey() {
     if (window.location.pathname !== "/key") {
       window.history.pushState({}, "", `/key?lang=${lang}`);
@@ -960,7 +1009,7 @@ export function App() {
         setScreen((cur) => (cur === "read" ? "read" : "book"));
         return;
       }
-      if (where === "/key" || where === "/summary") return;
+      if (where === "/key" || where === "/summary" || where === "/before") return;
       setScreen((cur) => {
         if (cur !== "book" && cur !== "read") return cur;
         return studyScreen(getRun());
@@ -1095,8 +1144,7 @@ export function App() {
     let fromUrl = "";
     const pulling = (videoLinks || linked) && isVideoUrl(pasted);
     if (!getKey() && !envKey) {
-      openKey();
-      setErr(t(lang, "err.needKey"));
+      openBefore();
       return;
     }
     if (pulling) {
@@ -1774,7 +1822,7 @@ export function App() {
           <a
             className="brand"
             href={`/?lang=${lang}`}
-            aria-current={path !== "/key" && path !== "/book" && screen === "home" ? "page" : undefined}
+            aria-current={path !== "/key" && path !== "/book" && path !== "/before" && path !== "/summary" && screen === "home" ? "page" : undefined}
             onClick={(e) => {
               e.preventDefault();
               goHome();
@@ -1861,6 +1909,11 @@ export function App() {
           {path === "/key" ? (
             <div className="sheet">
               <h2>{t(lang, "settings.title")}</h2>
+              <p>
+                <button type="button" className="ghost" onClick={openBefore}>
+                  {t(lang, "before.fromKey")}
+                </button>
+              </p>
               <p>{t(lang, "settings.body")}</p>
               <p>
                 <a
@@ -1944,6 +1997,8 @@ export function App() {
                 </button>
               </div>
             </div>
+          ) : path === "/before" ? (
+            <BeforePage lang={lang} onBack={goHome} onKey={openKey} />
           ) : path === "/summary" ? (
             <PicturePage
               lang={lang}
@@ -1972,6 +2027,16 @@ export function App() {
                   ))}
                 </div>
               </div>
+              <div className="home-work">
+              {needsKey && (
+                <div className="paste before-gate">
+                  <h2>{t(lang, "before.homeTitle")}</h2>
+                  <p>{t(lang, "before.homeLead")}</p>
+                  <button type="button" className="primary" onClick={openBefore}>
+                    {t(lang, "before.homeGo")}
+                  </button>
+                </div>
+              )}
               <div className="paste-stack">
               <div className="paste">
                 <h2>{t(lang, "home.pasteTitle")}</h2>
@@ -2002,11 +2067,17 @@ export function App() {
                 <div className="row">
                   <button
                     className="primary"
-                    onClick={start}
-                    disabled={busy || !readyToStart(source)}
-                    title={!readyToStart(source) ? t(lang, "wait.source") : undefined}
+                    onClick={() => {
+                      if (needsKey) {
+                        openBefore();
+                        return;
+                      }
+                      start();
+                    }}
+                    disabled={busy || (!needsKey && !readyToStart(source))}
+                    title={!needsKey && !readyToStart(source) ? t(lang, "wait.source") : undefined}
                   >
-                    {t(lang, "home.start")}
+                    {needsKey ? t(lang, "before.homeGo") : t(lang, "home.start")}
                   </button>
                   <button
                     className="secondary"
@@ -2047,7 +2118,7 @@ export function App() {
                     text={
                       busy && isVideoUrl(source) && (videoLinks || Boolean(repeatChain))
                         ? t(lang, "wait.video")
-                        : !busy && !readyToStart(source)
+                        : !busy && !needsKey && !readyToStart(source)
                           ? t(lang, "wait.source")
                           : undefined
                     }
@@ -2057,6 +2128,7 @@ export function App() {
                   <span>{t(lang, "home.words", { n: countWords(source) })}</span>
                   <span>{getKey() || envKey ? t(lang, "home.hasKey") : t(lang, "home.noKey")}</span>
                 </div>
+              </div>
               </div>
               </div>
             </div>
@@ -3178,7 +3250,7 @@ export function App() {
           )}
         </div>
 
-        {path !== "/key" && (
+        {path !== "/key" && path !== "/before" && (
         <nav className="rail" aria-label={t(lang, "nav.steps")}>
           {STEPS.map((s, i) => (
             <button
