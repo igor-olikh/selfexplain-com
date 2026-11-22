@@ -351,17 +351,31 @@ function isYouTerm(s) {
   );
 }
 
+function textWords(text) {
+  return foldTerm(text)
+    .split(/[^a-z0-9а-яіїєґ]+/i)
+    .filter(Boolean);
+}
+
+function wordHitsTerm(term, word) {
+  if (word === term) return true;
+  const short = term.length <= word.length ? term : word;
+  const long = term.length <= word.length ? word : term;
+  if (short.length >= 3 && long.startsWith(short) && long.length - short.length <= 3) return true;
+  if (term.length > 5 && word.length > 5 && Math.abs(term.length - word.length) <= 3) {
+    const termStem = term.slice(0, -2);
+    const wordStem = word.slice(0, -2);
+    if (termStem.length >= 4 && word.startsWith(termStem) && term.startsWith(wordStem)) return true;
+  }
+  return false;
+}
+
 function termInHay(term, hay) {
   const t = foldTerm(term).trim();
   if (!t) return false;
-  if (hay.includes(t)) return true;
   const parts = t.split(/\s+/).filter(Boolean);
   if (parts.length > 1) return parts.every((p) => termInHay(p, hay));
-  if (t.length > 5) {
-    const stem = t.slice(0, -2);
-    if (stem.length >= 4 && hay.includes(stem)) return true;
-  }
-  return false;
+  return textWords(hay).some((w) => wordHitsTerm(t, w));
 }
 
 function markedFrom(list) {
