@@ -48,3 +48,7 @@ https://selfexplain.com
 Выкладка на Cloudflare Pages: `npm run deploy`
 
 Перед важной выкладкой полный круг на демо: `npm run walk` (ключ OpenRouter в `.env`).
+
+## Лицензия
+
+MIT — см. [LICENSE](LICENSE).
