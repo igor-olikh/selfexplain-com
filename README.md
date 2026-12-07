@@ -1,54 +1,88 @@
-# FEYNMAN
+# SelfExplain
 
-Сайт, чтобы учить техникой Фейнмана.
+**You explain. The AI catches the holes.** A web app for learning with the Feynman technique.
 
-Ты вставляешь текст. Дальше семь шагов: F-E-Y-N-M-A-N.
-ИИ не объясняет за тебя. Ты учитель. ИИ ловит дыры.
+Live: **https://selfexplain.com**
 
-## Запуск
+Most AI study tools explain things to you. Reading a good explanation feels like learning, but it isn't. SelfExplain flips the roles: **you are the teacher, the AI is the student.** It never writes the explanation for you. It asks questions, points at the places where your explanation breaks, and grades you honestly.
 
-1. Нужен ключ [OpenRouter](https://openrouter.ai/keys).
-2. В терминале:
+The name comes from *self-explanation*, the term learning science uses for the same thing Feynman did: explain an idea in plain words, and if you can't, you don't understand it yet.
+
+## How it works
+
+Paste a text, upload a `.pptx`, or (optionally) give a YouTube / TikTok link with captions. Then walk seven stations, F-E-Y-N-M-A-N:
+
+| | Station | What you do | Why it works |
+| --- | --- | --- | --- |
+| F | Focus | Pick one idea, not a whole chapter | In a big chunk, gaps hide |
+| E | From memory | Write it down with the source closed | Retrieval beats rereading |
+| Y | Young mind | Answer a curious 12-year-old: three questions from three angles | One gap shouldn't be counted three times |
+| N | Note the holes | See where you stumbled: jargon, missing "why", circular talk | Jargon ≠ understanding |
+| M | Material | Reread only the parts of the source that cover your holes | Targeted, not start-over |
+| A | Analogy | Invent your own image; the AI shows where it breaks | A borrowed analogy doesn't count |
+| N | Nail it | Rewrite without the source, then three test questions | Testing locks it in |
+
+Feynman never published "seven letters". The classic method has four steps; here they are split into seven so the hard parts can't be skipped.
+
+Finished explanations go to a **notebook**: score, holes, your final text, a link back to the source, two-level stars, and a 21-day return for starred pages. The notebook can be exported to Markdown.
+
+## The one rule
+
+If the AI writes the explanation for you, you learned nothing. So the prompts forbid it: the model only probes, flags holes, quotes short passages from *your* source, stress-tests your analogy, and grades.
+
+## Features
+
+- UI in English, Ukrainian and Russian
+- Bring your own [OpenRouter](https://openrouter.ai/keys) key, or set one on the server
+- Model is selectable in settings (default `deepseek/deepseek-v4.1-flash`; any OpenRouter model id can be pasted)
+- Optional Google / Apple sign-in to sync the notebook and an unfinished run across browsers
+- Works without an account: everything stays in the browser's local storage
+
+## Stack
+
+- Frontend: React 19 + TypeScript, Vite
+- API: plain ES modules in [`api/`](api), served two ways:
+  - locally by an Express server ([`server.mjs`](server.mjs))
+  - in production by Cloudflare Pages Functions ([`functions/api/[[path]].js`](functions/api/%5B%5Bpath%5D%5D.js))
+- Storage: Cloudflare D1 ([`schema.sql`](schema.sql)) for users, sessions, notebook pages, runs, preferences and a caption cache
+- LLM: OpenRouter chat completions
+
+## Run locally
+
+Requires Node.js 20+.
 
 ```bash
 npm install
+cp .env.example .env   # optional, see below
 npm run dev
 ```
 
-3. Открой http://localhost:5173
-4. Вставь ключ в кнопку «Ключ» (или в файл `.env`, см. `.env.example`).
+Open http://localhost:5173 (the API runs on port 3001).
 
-Модель по умолчанию: `openai/gpt-4o-mini`. Можно сменить в настройках.
+You need an OpenRouter key. Either paste it in the app ("Key" button) or put `OPENROUTER_API_KEY` in `.env`. Sign-in buttons stay hidden until the Google / Apple variables in `.env` are filled. See [`.env.example`](.env.example) for all variables.
 
-## Семь букв
+## End-to-end check
 
-Фейнман не писал этот акроним. Классика — четыре шага. Здесь они разложены на семь станций, чтобы нельзя было проскочить работу.
+```bash
+npm run walk
+```
 
-| | | Что делаешь | Зачем это работает |
-| --- | --- | --- | --- |
-| F | Фокус | Одна идея, не глава | Иначе дыры прячутся в объёме |
-| E | Из памяти | Пишешь без текста | Вспоминание сильнее перечитывания |
-| Y | Юный ум | Отвечаешь «ребёнку» с трёх сторон | Одна дыра трижды не считается |
-| N | Найти дыры | Смотришь, где запнулся | Жаргон ≠ понимание |
-| M | Материал | Читаешь только дыры | Целенаправленно, не всё сначала |
-| A | Аналогия | Сам придумываешь образ | Чужой образ не считается |
-| N | Намертво | Снова без книги + 3 вопроса | Проверка закрепляет лучше всего |
+Runs the full seven-station loop on the built-in English demo text against the real model. Needs `OPENROUTER_API_KEY` in `.env`. If the run doesn't reach the final grade, don't deploy.
 
-## Важно
+## Deploy (Cloudflare Pages)
 
-Если ИИ напишет объяснение за тебя — ты ничего не выучил. Поэтому он только спрашивает и указывает дыры.
+```bash
+npm run deploy
+```
 
-## Сайт
+Builds to `dist/` and deploys with Wrangler to the `selfexplain` Pages project. The D1 binding and `APP_URL` are in [`wrangler.toml`](wrangler.toml); apply [`schema.sql`](schema.sql) to the database once. Secrets (`OPENROUTER_API_KEY`, Google / Apple credentials) go to the Pages project settings, not to the repo.
 
-https://selfexplain.com
+## More
 
-Что добавили с прошлого релиза — в [CHANGELOG.md](CHANGELOG.md).
-Что делать дальше — в [TODO.md](TODO.md).
+- What changed: [CHANGELOG.md](CHANGELOG.md)
+- What's next: [TODO.md](TODO.md)
+- About the method: https://selfexplain.com/about, studies behind it: https://selfexplain.com/why
 
-Выкладка на Cloudflare Pages: `npm run deploy`
+## License
 
-Перед важной выкладкой полный круг на демо: `npm run walk` (ключ OpenRouter в `.env`).
-
-## Лицензия
-
-MIT — см. [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
